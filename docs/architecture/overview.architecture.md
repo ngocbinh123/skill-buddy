@@ -13,7 +13,7 @@ skill-buddy/
 ├── docs/                                # see docs/README.md
 │   ├── architecture/
 │   ├── rules/
-│   ├── guidelines/                      # planned
+│   ├── guidelines/
 │   ├── templates/
 │   └── specs/<plugin>/
 ├── .claude-plugin/marketplace.json      # planned: list of plugins for Claude
@@ -60,10 +60,27 @@ flowchart TD
 | Plugin manifest | `.claude-plugin/plugin.json`, `name` required ([docs](https://code.claude.com/docs/en/plugins-reference)) | `.cursor-plugin/plugin.json`, `name` required ([schema](https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json)) |
 | Marketplace list | `.claude-plugin/marketplace.json` ([docs](https://code.claude.com/docs/en/plugin-marketplaces)) | `.cursor-plugin/marketplace.json` ([example](https://github.com/cursor/plugins/blob/main/.cursor-plugin/marketplace.json)) |
 | Skill path | `skills/<name>/SKILL.md` | `skills/<name>/SKILL.md` ([scaffold guide](https://github.com/cursor/plugins/blob/main/create-plugin/skills/create-plugin-scaffold/SKILL.md)) |
-| Install and update steps | Documented ([docs](https://code.claude.com/docs/en/plugins/install)) | Not checked yet |
-| Both manifests in one folder | Not tested yet | Not tested yet |
+| Required marketplace fields | `name`, `owner.name`, `plugins`. Each entry needs `name` and `source` ([docs](https://code.claude.com/docs/en/plugins/marketplace-reference)) | `name`, `owner.name`, `plugins`. Each entry needs `name` ([docs](https://docs.grok.com/build/agents-window/reference/plugins#marketplace-manifest-fields)) |
+| Install | `claude plugin marketplace add <owner>/<repo>`, then `claude plugin install <plugin>@<marketplace>` ([docs](https://code.claude.com/docs/en/plugins/install)) | In the app: **Customize**, **From GitHub Repository** ([docs](https://docs.grok.com/build/agents-window/skills#installing-skills-from-a-repository)). Then **Install**, and choose project or user scope ([docs](https://docs.grok.com/build/agents-window/plugins#installing-plugins)) |
+| Update | `claude plugin update <plugin>@<marketplace>`. Auto-update is off by default for our kind of marketplace ([docs](https://code.claude.com/docs/en/plugins/install)) | Team marketplace: **Refresh**, or **Enable Auto Refresh** ([docs](https://docs.grok.com/build/agents-window/plugins#keep-plugins-up-to-date)). Public marketplace: each update is reviewed first ([docs](https://docs.grok.com/build/agents-window/help/security-and-privacy/marketplace-security)). Repo imported by one user: not documented |
+| Serve a tagged version | Yes, with `ref` or `sha` on the plugin entry ([docs](https://code.claude.com/docs/en/plugins/marketplace-reference#plugin-sources)). Tested with a tag | Not documented. Auto Refresh follows a branch ([docs](https://docs.grok.com/build/agents-window/plugins#keep-plugins-up-to-date)) |
+| Files outside the plugin folder | Not copied on install, so a script cannot find them ([docs](https://code.claude.com/docs/en/plugins/loading)). Tested. Exception: a marketplace added from a local path loads in place | Manifest paths must not contain `..` ([docs](https://docs.grok.com/build/agents-window/reference/plugins#submission-checklist)). Reading such files at run time: not documented |
+| Both manifests in one folder | Works. Tested | Not tested. The docs say only that Cursor looks for `.cursor-plugin/plugin.json` ([docs](https://docs.grok.com/build/agents-window/reference/plugins#how-resolution-works)) |
 
-The two open rows must be settled before the first plugin is built.
+Checked on 2026-12-24. The Claude tests used Claude Code 2.1.358 and a throwaway plugin with both manifests:
+
+- `claude plugin validate --strict` passed. Install and update worked, and the version came from the Claude manifest.
+- A broken `.cursor-plugin/plugin.json` did not change the validation result, so Claude does not check that file.
+- An entry with `ref` set to a tag installed the tagged version, not the newer commit.
+- The installed copy held both manifests and the skill, but not a file that lay next to the plugin folder.
+
+What this means for the design:
+
+- One folder with both manifests stays the plan. The Cursor half must be tested in the app before the first plugin is built.
+- Claude users get a new version only when `version` in `.claude-plugin/plugin.json` changes.
+- Open question: [RELEASE-2](../rules/releases.rule.md#steps) expects the Cursor marketplace to serve the tag. We found no documented way to do that.
+- The Cursor docs moved to `docs.grok.com` and now call the product "Grok Build". The manifest folder is still `.cursor-plugin/`. We keep the name Cursor here until the project owner decides.
+- That product also has a terminal version. It reads Claude marketplaces and plugins without setup ([docs](https://docs.grok.com/build/features/skills-plugins-marketplaces#claude-code-compatibility)). We have not tested this.
 
 ## First use and health check
 

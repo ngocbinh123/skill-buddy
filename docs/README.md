@@ -1,0 +1,44 @@
+# Documents
+
+This is the map of `docs/`. Every document has one home. Nothing else lies loose in this folder.
+
+```text
+docs/
+├── README.md                              # this map
+├── architecture/<topic>.architecture.md   # how the library is designed
+├── rules/<topic>.rule.md                  # what must or must not happen
+├── guidelines/<topic>.guideline.md        # how to do a task well (created with the first guideline)
+├── templates/<name>.template.md           # forms to copy and fill in
+└── specs/<plugin>/                        # everything about one plugin
+    ├── spec.md
+    ├── validation.md
+    ├── plan.md
+    └── benchmark.md
+```
+
+## Where does a document go?
+
+```mermaid
+flowchart TD
+    Q[New document] --> A{About one plugin only?}
+    A -->|yes| S[specs/]
+    A -->|no| B{A form to fill in?}
+    B -->|yes| T[templates/]
+    B -->|no| C{Must it be followed?}
+    C -->|yes| R[rules/]
+    C -->|no| D{Does it explain how to do a task?}
+    D -->|yes| G[guidelines/]
+    D -->|no, it explains the design| H[architecture/]
+```
+
+| Folder | Question it answers | Example | Start from |
+| --- | --- | --- | --- |
+| [architecture/](architecture/overview.architecture.md) | How is it designed, and why? | How the second brain works | None yet |
+| [rules/](rules/README.md) | What must I do or not do? | How to name a branch | [rule.template.md](templates/rule.template.md) |
+| `guidelines/` | How do I do this well? | How to write a good trigger phrase | None yet |
+| [templates/](templates) | What form do I fill in? | The form of a plan | [template.template.md](templates/template.template.md) |
+| [specs/](specs) | What does this plugin do? How was it planned and measured? | The spec of `repo-brain` | [spec.template.md](templates/spec.template.md) |
+
+A rule and a guideline are different. A rule must be followed, and someone can check it. A guideline is advice. If advice must be followed, make it a rule.
+
+Two files stay in the root of the repo: `README.md` for users, and `AGENTS.md` for AI agents.

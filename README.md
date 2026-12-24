@@ -82,6 +82,7 @@ flowchart LR
 Nothing can be installed yet. The plan:
 
 - Install from the Claude marketplace, the Cursor marketplace, or manually with a script.
+- In Claude, you add the marketplace and install a plugin with two commands. In Cursor, you do both in the app, under **Customize**. See the [checked facts](docs/architecture/overview.architecture.md#what-we-checked) and the [draft guide for Cursor](docs/guidelines/install-from-cursor.guideline.md).
 - Each skill is a separate plugin. You install only what you choose. `skill-builder` is the one exception: it is a set of five skills.
 - Each skill has its own install script and declares its dependencies.
 
@@ -107,6 +108,8 @@ The health check reports one state per skill, with the reason.
 ## Update
 
 - Update from the marketplace you installed from, or run the manual script again.
+- In Claude, you update a plugin with one command, or turn on auto-update for the marketplace.
+- In Cursor, the steps depend on the marketplace. For a repo that you import yourself, they are not documented, so we still have to test them.
 - An update never changes the `.skill-buddy/` folder in your repo.
 
 ## Second brain

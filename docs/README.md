@@ -7,7 +7,7 @@ docs/
 ├── README.md                              # this map
 ├── architecture/<topic>.architecture.md   # how the library is designed
 ├── rules/<topic>.rule.md                  # what must or must not happen
-├── guidelines/<topic>.guideline.md        # how to do a task well (created with the first guideline)
+├── guidelines/<topic>.guideline.md        # how to do a task well
 ├── templates/<name>.template.md           # forms to copy and fill in
 └── specs/<plugin>/                        # everything about one plugin
     ├── spec.md
@@ -35,7 +35,7 @@ flowchart TD
 | --- | --- | --- | --- |
 | [architecture/](architecture/overview.architecture.md) | How is it designed, and why? | How the second brain works | None yet |
 | [rules/](rules/README.md) | What must I do or not do? | How to name a branch | [rule.template.md](templates/rule.template.md) |
-| `guidelines/` | How do I do this well? | How to write a good trigger phrase | None yet |
+| [guidelines/](guidelines) | How do I do this well? | [How to deliver a plugin to Cursor](guidelines/deliver-to-cursor.guideline.md) | None yet |
 | [templates/](templates) | What form do I fill in? | The form of a plan | [template.template.md](templates/template.template.md) |
 | [specs/](specs) | What does this plugin do? How was it planned and measured? | The spec of `repo-brain` | [spec.template.md](templates/spec.template.md) |
 

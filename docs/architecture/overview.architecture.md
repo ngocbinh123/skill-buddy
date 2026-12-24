@@ -16,6 +16,7 @@ skill-buddy/
 │   ├── guidelines/                      # planned
 │   ├── templates/
 │   └── specs/<plugin>/
+├── manual_install.py                    # planned: list, install and update skills by hand
 ├── .claude-plugin/marketplace.json      # planned: list of plugins for Claude
 ├── .cursor-plugin/marketplace.json      # planned: list of plugins for Cursor
 └── plugins/                             # planned
@@ -90,9 +91,152 @@ flowchart TD
 ```
 
 - When several problems exist, the worst state wins: `BLOCKED`, then `MISSING`, then `READY`.
-- `AVAILABLE` is not in this diagram. A skill that is not installed cannot check itself. Which part of skill-buddy reports it is an open question.
+- `AVAILABLE` is not in this diagram. A skill that is not installed cannot check itself. See [Who reports AVAILABLE](#who-reports-available).
 - The scripts need Python 3.9+. If Python is not there, the health check cannot run. `SKILL.md` then tells the agent to report `BLOCKED`.
 - A dependency that needs `sudo` or an account login is `BLOCKED`, never `MISSING`.
+
+### Who reports AVAILABLE
+
+> **Decided** by the project owner on 2026-12-24. Not built yet.
+
+| Option | For | Against |
+| --- | --- | --- |
+| **A. Whoever holds the list of skills (chosen)** | It knows skills that are not installed. No skill reads another skill. | Two places: the marketplace and the manual script |
+| B. `repo-brain` | One place to ask | Must read the folders of other skills, which breaks [SKILL-1](../rules/skills.rule.md#skill-1-self-contained-skills). Does not help if it is not installed. |
+| C. Nobody. Drop the state. | No work | A user of the manual script cannot see what there is to install |
+
+| Who | Reports |
+| --- | --- |
+| The health check of a skill | `READY`, `MISSING` or `BLOCKED`, for itself only |
+| The marketplace, for its users | Plugins that are not installed, in its own words. We build nothing. |
+| `manual_install.py`, for manual users | One state per skill |
+
+`manual_install.py` lies in the root of this repo. It is a repo tool, not a skill, so it may read every plugin in its own copy of the repo. For each skill it does this:
+
+- **No manual copy found:** report `AVAILABLE`, or `BLOCKED` if the OS is not supported.
+- **Manual copy found:** run the health check of that copy and show its answer.
+
+It does not see marketplace installs. So the reason says "no manual copy found", not "not installed".
+
+### Manual install and update
+
+> **Decided** by the project owner on 2026-12-24. Not built yet.
+
+| Option | For | Against |
+| --- | --- | --- |
+| **A. Copy to the personal skills folder (chosen)** | One copy for all projects. Never writes to the user's repo. | Cloud sessions do not read this folder |
+| B. Copy to the skills folder of the project | The team gets it through Git | Adds our files to the user's repo. One copy to update per repo. |
+| C. Add a local copy of this repo as a marketplace | No copy step of our own | It is the marketplace route again, not a manual one |
+
+| Tool | OS | Folder |
+| --- | --- | --- |
+| Claude Code | macOS, Linux | `~/.claude/skills/<skill>/` |
+| Claude Code | Windows | `%USERPROFILE%\.claude\skills\<skill>\` |
+| Claude Code, if `CLAUDE_CONFIG_DIR` is set | All | `skills/<skill>/` in that folder |
+| Cursor only | macOS, Linux | `~/.cursor/skills/<skill>/` |
+| Cursor only | Windows | Not documented. Test it before the script supports it. |
+
+Someone who uses both tools installs for Claude Code only, because Cursor also reads `~/.claude/skills/`. If a skill is already there, `--tool cursor` stops and says so. Otherwise Cursor would find two copies. With `CLAUDE_CONFIG_DIR` set, Cursor may not find the Claude Code copy.
+
+The user gets a copy of this repo, then runs the script from it:
+
+```text
+python3 manual_install.py --tool claude              # list the skills and their states; or --tool cursor
+python3 manual_install.py --tool claude <plugin>     # install or update one plugin
+```
+
+On Windows the Python command can differ. The script copies each folder in `plugins/<plugin>/skills/`, so `skill-builder` gives five folders. It does not install dependencies. The skill does that on first use, the same as after a marketplace install.
+
+```mermaid
+flowchart TD
+    A[Run the script for a plugin] --> B{Skill folder exists?}
+    B -->|No| C[Copy to a temporary folder]
+    B -->|Yes| D{installed.json from this plugin?}
+    D -->|No, or the folder is a link| Z[Stop. Change nothing.]
+    D -->|Yes| E{Same version?}
+    E -->|Yes| Y[Done. Change nothing.]
+    E -->|No| C
+    C --> F[Swap the folders]
+    F --> G[Delete the old copy]
+```
+
+- **Update:** get the new version of this repo, then run the same command.
+- **`installed.json`:** the script writes it into each copy, with the plugin name and version. It protects a skill of the user that has the same name.
+- **Swap:** the temporary folder is next to `skills/`, not in it, so no half copy is ever loaded. If the swap fails, the script puts the old copy back.
+- **`.skill-buddy/`:** the script takes no path to a user repo and writes only to the folders above. A test compares `.skill-buddy/` before and after, byte for byte ([SKILL-6](../rules/skills.rule.md#skill-6-updates-never-change-skill-buddy)).
+- **Changes made by hand** in an installed copy are lost in an update. Customization belongs in `.skill-buddy/`.
+- **Use one route per skill.** If a plugin is also installed from the marketplace, Claude Code loads both copies.
+
+### Dependency file
+
+> **Decided** by the project owner on 2026-12-24. Not built yet.
+
+| Option | For | Against |
+| --- | --- | --- |
+| **A. JSON with the commands in it (chosen)** | The scripts stay the same for every skill. Python 3.9 can read it. | No comments in the file |
+| B. JSON with names and versions, commands in Python | Can handle any special case | Each skill needs its own code and tests |
+| C. TOML | Easier to read, allows comments | The standard library reads it only [from Python 3.11](https://docs.python.org/3/library/tomllib.html) |
+
+The tools in this example are made up:
+
+```json
+{
+  "supported_os": ["macos", "linux", "windows"],
+  "dependencies": [
+    {
+      "name": "example-tool",
+      "check": ["example-tool", "--version"],
+      "version": "1.2.3",
+      "install": ["npm", "install", "--global", "example-tool@1.2.3"]
+    },
+    {
+      "name": "npm",
+      "check": ["npm", "--version"],
+      "min_version": "10.0",
+      "help": "Install Node.js, which includes npm."
+    },
+    {
+      "name": "example-tool login",
+      "check": ["example-tool", "whoami"],
+      "help": "Run: example-tool login"
+    }
+  ]
+}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `supported_os` | Yes | `macos`, `linux`, `windows`. Any other OS is `BLOCKED`. |
+| `dependencies` | Yes | Can be an empty list |
+| `name` | Yes | Shown to the user |
+| `check` | Yes | Command that must end with exit code 0 |
+| `version` | With `install` | Pinned version. The check must find exactly this one. |
+| `install` | Either this or `help` | Command that adds the pinned version. Never `sudo`. |
+| `min_version` | No, only with `help` | Lowest version, for a tool that the user installs |
+| `help` | Either this or `install` | What the user must do |
+
+- **State:** if a check fails, a dependency with `install` is `MISSING`, and one with `help` is `BLOCKED`. No field for the state is needed.
+- **Version:** the first number with a dot in the output of `check`, such as `1.2.3`.
+- **Another version is installed:** also `MISSING`. The question to the user shows the version found and the pinned one, because the install can replace it.
+- **Commands** are lists, run without a shell ([CODE-9](../rules/coding.rule.md#code-9-safe-input)). The script finds the full path of the program first, because on Windows it can be a `.cmd` file.
+- **Python** is not in the file. `health_check.py` checks its own interpreter first.
+- **Order:** checks and installs run from top to bottom.
+
+### What we checked for these decisions
+
+| Fact | Source or test | Result |
+| --- | --- | --- |
+| Personal skills folder of Claude Code | [Skills docs](https://code.claude.com/docs/en/skills#where-skills-live), [folder docs](https://code.claude.com/docs/en/claude-directory) for Windows | Documented. Tested on Linux only. |
+| `CLAUDE_CONFIG_DIR` also moves `skills/` | Test with a demo skill, Claude Code 2.1.358 on Linux | Yes |
+| Cloud sessions do not read the personal folder | [Skills docs](https://code.claude.com/docs/en/skills) | Documented |
+| Claude Code lists plugins that are not installed | [Command docs](https://code.claude.com/docs/en/plugins/cli-reference), and `claude plugin list --available --json` with a demo marketplace | Yes. It does not see manual copies. |
+| The same skill from both routes | Same test | Both load, as `/<skill>` and `/<plugin>:<skill>` |
+| Swap of folders, run twice | Small Python test on Linux | Old files are gone, `.skill-buddy/` is unchanged |
+| Reading versions with one pattern | Small Python test on Linux with `node`, `npm` and `git` | Works |
+| TOML needs Python 3.11 | The linked Python docs could not be opened | Not verified |
+| Everything above on macOS and Windows | None | Not verified |
+| Cursor reads `~/.cursor/skills/`, and also `~/.claude/skills/` | [Cursor docs](https://docs.grok.com/build/agents-window/skills) | Documented. Not tested in the app. |
+| Cursor with two copies of one skill, or with `CLAUDE_CONFIG_DIR` set | None | Not verified |
 
 ## How skill-builder works
 

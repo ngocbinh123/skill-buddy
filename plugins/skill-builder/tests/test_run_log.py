@@ -1,0 +1,186 @@
+"""Tests for run_log.py. They follow the arrows of the flowchart in the spec."""
+import json
+import unittest
+from argparse import Namespace
+
+import support
+import documents
+import run_log
+from support import SPEC, RepoTest, make_eval, make_plan, make_report
+
+FOLDER = "docs/specs/note-counter/"
+
+
+class RunLogTest(RepoTest):
+    def setUp(self) -> None:
+        super().setUp()
+        self.session = run_log.run_start(self.arguments(name="note-counter"))["session"]
+
+    def arguments(self, **more):
+        return Namespace(**dict({"repo": str(self.repo), "ticket": 5, "session": getattr(self, "session", "")}, **more))
+
+    def next(self, **more):
+        return run_log.run_next(self.arguments(**more))["next"]
+
+    def step(self, skill, subject, result=None):
+        return run_log.run_step(self.arguments(skill=skill, subject=subject, result=result))
+
+    def approve(self, subject):
+        return run_log.run_approve(self.arguments(subject=subject))
+
+    def report(self, subject, **more):
+        name, kind, field = run_log.REPORTS[subject]
+        path = self.write(FOLDER + name, make_report(kind, **more))
+        documents.finish_report(path, self.repo / FOLDER / f"{subject}.md", kind, field)
+        self.step("skill-validate", subject)
+
+    def to_approved_spec(self):
+        self.write(FOLDER + "spec.md", SPEC)
+        self.step("skill-brainstorm", "spec", "passed")
+        self.report("spec")
+        self.approve("spec")
+
+    def to_approved_plan(self):
+        self.to_approved_spec()
+        self.write(FOLDER + "plan.md", make_plan(SPEC))
+        self.step("skill-plan", "plan", "passed")
+        self.report("plan")
+        self.approve("plan")
+
+    def to_built(self):
+        self.to_approved_plan()
+        self.write("skills/note-counter/SKILL.md", "x")
+        self.write("skills/note-counter/evals/E1-three.md", make_eval())
+        self.write("skills/note-counter/evals/E2-none.md", make_eval(identifier="E2"))
+        run_log.run_phase(self.arguments(id="P1", tool="Claude"))
+
+    def test_the_whole_flow_in_order(self):
+        self.assertEqual(self.next(), "write-spec")
+        self.write(FOLDER + "spec.md", SPEC)
+        self.step("skill-brainstorm", "spec", "passed")
+        self.assertEqual(self.next(), "validate-spec")
+        self.report("spec")
+        self.assertEqual(self.next(), "approve-spec")
+        self.approve("spec")
+        self.assertIn("**Status:** Approved", documents.read_text(self.repo / FOLDER / "spec.md"))
+        self.assertEqual(self.next(), "write-plan")
+        self.write(FOLDER + "plan.md", make_plan(SPEC))
+        self.assertEqual(self.next(), "validate-plan")
+        self.report("plan")
+        self.assertEqual(self.next(), "approve-plan")
+        self.approve("plan")
+        self.assertEqual(self.next(), "build")
+
+    def test_build_verify_and_approval_of_the_result(self):
+        self.to_built()
+        self.assertEqual(self.next(), "verify")
+        self.step("skill-verify", "result", "passed")
+        self.assertEqual(self.next(), "approve-result")
+        self.approve("result")
+        run = run_log.find_open_run(self.repo, 5)
+        self.assertEqual(run_log.next_step(run, self.session)["next"], "open-pull-request")
+        self.assertEqual(run_log.next_step(run, self.session, "https://example.com/1")["next"], "finished")
+
+    def test_changed_result_is_verified_again(self):
+        self.to_built()
+        self.step("skill-verify", "result", "failed")
+        self.assertEqual(self.next(), "repair")
+        self.write("skills/note-counter/SKILL.md", "better")
+        self.assertEqual(self.next(), "verify")
+
+    def test_no_go_goes_back_and_the_new_version_is_validated(self):
+        self.write(FOLDER + "spec.md", SPEC)
+        self.report("spec", severity="High")
+        self.assertEqual(self.next(), "write-spec")
+        self.write(FOLDER + "spec.md", SPEC.replace("Count notes.", "Count all notes."))
+        self.assertEqual(self.next(), "validate-spec")
+
+    def test_third_no_go_stops_until_the_user_decides(self):
+        for text in ("a", "b", "c"):
+            self.write(FOLDER + "spec.md", SPEC.replace("Count notes.", text))
+            self.report("spec", undone="X1")
+        self.assertEqual(self.next(), "stop")
+        run_log.run_reset(self.arguments(check="spec"))
+        self.assertEqual(self.next(), "write-spec")
+
+    def test_verdict_in_the_report_cannot_be_faked(self):
+        self.write(FOLDER + "spec.md", SPEC)
+        self.report("spec", severity="High")
+        path = self.repo / FOLDER / "validation.md"
+        path.write_text(documents.read_text(path).replace("NO-GO", "GO"), encoding="utf-8")
+        self.assertEqual(self.next(), "write-spec")
+
+    def test_status_without_approval_in_the_log_does_not_count(self):
+        self.write(FOLDER + "spec.md", SPEC.replace("Draft", "Approved"))
+        self.report("spec")
+        self.assertEqual(self.next(), "approve-spec")
+
+    def test_approval_is_refused_before_the_verdict(self):
+        self.write(FOLDER + "spec.md", SPEC)
+        with self.assertRaises(run_log.RunError):
+            self.approve("spec")
+
+    def test_changed_spec_loses_its_approval(self):
+        self.to_approved_plan()
+        self.write(FOLDER + "spec.md", SPEC.replace("Draft", "Approved").replace("Count notes.", "Count more."))
+        self.assertEqual(self.next(), "validate-spec")
+
+    def test_other_session_needs_a_yes_and_loses_the_pull_request(self):
+        self.to_built()
+        self.step("skill-verify", "result", "passed")
+        self.approve("result")
+        self.assertEqual(run_log.next_step(run_log.find_open_run(self.repo, 5), "")["next"], "confirm-session")
+        old = self.session
+        self.session = run_log.run_continue(self.arguments())["session"]
+        self.assertEqual(self.next(), "approve-result")
+        with self.assertRaises(run_log.RunError):
+            run_log.run_change(self.arguments(session=old, subject="spec"))
+
+    def test_change_by_the_user_goes_to_the_owner_and_is_no_retry(self):
+        self.to_approved_plan()
+        for subject, skill in (("plan", "skill-plan"), ("spec", "skill-brainstorm")):
+            self.assertEqual(run_log.run_change(self.arguments(subject=subject))["skill"], skill)
+            self.assertEqual(self.next(), f"change-{subject}")
+            self.step(skill, subject, "passed")
+        self.assertEqual(self.next(), "approve-spec")
+        log = run_log.find_open_run(self.repo, 5).log
+        self.assertEqual(log["retries"], {"spec": 0, "plan": 0})
+        self.assertEqual(len(log["user_corrections"]), 2)
+
+    def test_another_ticket_starts_a_new_run(self):
+        self.to_approved_plan()
+        self.assertEqual(self.next(ticket=6), "write-spec")
+        self.session = run_log.run_start(self.arguments(ticket=6, name="note-counter"))["session"]
+        self.assertEqual(self.next(ticket=6), "write-spec")
+        self.assertEqual(run_log.find_open_run(self.repo, 6).log["approvals"], {})
+
+    def test_phase_needs_an_approved_plan_and_passing_evals(self):
+        self.to_approved_spec()
+        with self.assertRaises(run_log.RunError):
+            run_log.run_phase(self.arguments(id="P1", tool="Claude"))
+        self.write(FOLDER + "plan.md", make_plan(SPEC))
+        self.report("plan")
+        self.approve("plan")
+        with self.assertRaises(run_log.RunError):
+            run_log.run_phase(self.arguments(id="P1", tool="Claude"))
+
+    def test_retries_of_a_phase(self):
+        answers = [run_log.run_retry(self.arguments(check="P1"))["may_try_again"] for _ in range(3)]
+        self.assertEqual(answers, [True, True, False])
+        self.assertEqual(self.next(), "stop")
+
+    def test_incomplete_spec_is_not_recorded(self):
+        self.write(FOLDER + "spec.md", SPEC.replace("## Users", "## Others"))
+        with self.assertRaises(run_log.RunError):
+            self.step("skill-brainstorm", "spec", "passed")
+
+    def test_damaged_log_and_wrong_name_are_reported(self):
+        self.write(FOLDER + "run.json", json.dumps({"ticket": 5}))
+        with self.assertRaises(run_log.RunError):
+            self.next()
+        with self.assertRaises(run_log.RunError):
+            run_log.Run(self.repo, "../other")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -30,7 +30,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [process.rule.md](process.rule.md) | Steps from ticket to pull request, with input and output | start any work |
 | [issues.rule.md](issues.rule.md) | Ticket content, titles, labels, milestones, board | write or move a ticket |
 | [branches.rule.md](branches.rule.md) | Branch names and use | create a branch |
-| [commits.rule.md](commits.rule.md) | Commit messages and content | commit |
+| [commits.rule.md](commits.rule.md) | Commit messages, content and author | commit |
 | [pull-requests.rule.md](pull-requests.rule.md) | Title, description, review, merge | open or review a pull request |
 | [coding.rule.md](coding.rule.md) | Scripts, names, errors, tests, simple design | write a script |
 | [skills.rule.md](skills.rule.md) | Harness, evals, benchmark, lessons, languages | design or build a skill |
@@ -62,12 +62,15 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [COMMIT-1](commits.rule.md#commit-1-commit-message) | Commit message | Script |
 | [COMMIT-2](commits.rule.md#commit-2-one-purpose-per-commit) | One purpose per commit | Review |
 | [COMMIT-3](commits.rule.md#commit-3-no-secrets-and-no-private-data) | No secrets and no private data | Script |
+| [COMMIT-4](commits.rule.md#commit-4-the-project-owner-is-the-author) | The project owner is the author | Script |
+| [COMMIT-5](commits.rule.md#commit-5-no-ai-signature-in-the-message) | No AI signature in the message | Script |
 | [PR-1](pull-requests.rule.md#pr-1-one-ticket-one-pull-request) | One ticket, one pull request | Script |
 | [PR-2](pull-requests.rule.md#pr-2-title) | Title | Script |
 | [PR-3](pull-requests.rule.md#pr-3-description) | Description | Review |
 | [PR-4](pull-requests.rule.md#pr-4-state-assumptions-and-open-questions) | State assumptions and open questions | Review |
 | [PR-5](pull-requests.rule.md#pr-5-before-review) | Before review | Script |
 | [PR-6](pull-requests.rule.md#pr-6-review) | Review | Review |
+| [PR-7](pull-requests.rule.md#pr-7-no-ai-signature) | No AI signature | Script |
 | [CODE-1](coding.rule.md#code-1-scripts-before-ai) | Scripts before AI | Review |
 | [CODE-2](coding.rule.md#code-2-run-anywhere) | Run anywhere | Script |
 | [CODE-3](coding.rule.md#code-3-python-39-standard-library-only) | Python 3.9+ standard library only | Script |

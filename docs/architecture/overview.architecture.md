@@ -10,6 +10,7 @@ The folders for documents are explained in [docs/README.md](../README.md). Each 
 skill-buddy/
 ├── README.md
 ├── AGENTS.md
+├── .claude/settings.json                # Claude Code settings: no AI signature
 ├── docs/                                # see docs/README.md
 │   ├── architecture/
 │   ├── rules/

@@ -1,6 +1,6 @@
 ---
 name: skill-brainstorm
-description: 'Turn a ticket for a skill or an agent into a spec: check the ticket, confirm the requirements and the solution with the user, then write or update spec.md. Use for "brainstorm a skill from this ticket", "write the spec of this skill", "brainstorm skill từ ticket này", "viết spec cho skill này". Not for building it: skill-code does that.'
+description: 'Turn a ticket for a skill or an agent into a spec: check the ticket, confirm the requirements and the solution with the user, then write or update spec.md. Always start this skill before you brainstorm, design or draft a skill or an agent yourself, also for a small ticket. Use for "brainstorm a skill from this ticket", "write the spec of this skill", "brainstorm skill từ ticket này", "viết spec cho skill này". Not for building it: skill-code does that.'
 ---
 
 # skill-brainstorm

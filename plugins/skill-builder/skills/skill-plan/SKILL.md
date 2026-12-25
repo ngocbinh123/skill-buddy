@@ -1,6 +1,6 @@
 ---
 name: skill-plan
-description: 'Split the approved spec of a skill or an agent into small phases that can be built and tested one by one, and write plan.md. Use for "plan the build of this skill", "lên plan build skill này", "chia phase cho skill này". Needs an approved spec with the verdict GO.'
+description: 'Split the approved spec of a skill or an agent into small phases that can be built and tested one by one, and write plan.md. Always start this skill before you plan such a build yourself. Use for "plan the build of this skill", "lên plan build skill này", "chia phase cho skill này". Needs an approved spec with the verdict GO.'
 ---
 
 # skill-plan

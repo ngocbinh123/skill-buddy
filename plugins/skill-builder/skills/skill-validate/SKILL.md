@@ -1,6 +1,6 @@
 ---
 name: skill-validate
-description: 'Validate the spec or the plan of a skill or an agent, and write a report with GO or NO-GO: quality, harness, security, ready for the next step. Use for "validate this skill spec", "validate this skill plan", "kiểm tra spec của skill này", "kiểm tra plan của skill này". It never changes the spec or the plan.'
+description: 'Validate the spec or the plan of a skill or an agent, and write a report with GO or NO-GO: quality, harness, security, ready for the next step. Always start this skill before you review such a spec or plan yourself. Use for "validate this skill spec", "validate this skill plan", "kiểm tra spec của skill này", "kiểm tra plan của skill này". It never changes the spec or the plan.'
 ---
 
 # skill-validate

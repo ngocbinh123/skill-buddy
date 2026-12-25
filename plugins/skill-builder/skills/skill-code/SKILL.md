@@ -1,6 +1,6 @@
 ---
 name: skill-code
-description: 'Build a skill or an agent from a ticket to a tested pull request. It leads the whole flow: it starts skill-brainstorm, skill-validate, skill-plan and skill-verify by itself, builds phase by phase with evals first, and stops only where the user decides. Use for "build a skill from this ticket", "build this skill from the plan", "continue building this skill", "làm skill từ ticket này", "build skill theo plan", "làm tiếp skill này".'
+description: 'Build a skill or an agent from a ticket to a tested pull request. It leads the whole flow: it starts skill-brainstorm, skill-validate, skill-plan and skill-verify by itself, builds phase by phase with evals first, and stops only where the user decides. Always start this skill before you build a skill or an agent yourself, also for a small ticket. Use for "build a skill from this ticket", "build this skill from the plan", "continue building this skill", "làm skill từ ticket này", "build skill theo plan", "làm tiếp skill này".'
 ---
 
 # skill-code

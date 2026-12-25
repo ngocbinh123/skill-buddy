@@ -34,13 +34,15 @@ Repeat until the script says `finished` or a rule stops you:
 | `verify`, `open-pull-request` | Start `skill-verify` |
 | `build`, `repair`, `change-result` | Build, see [Build](#build) |
 | `approve-spec`, `approve-plan`, `approve-result` | Ask the user, see [Approvals](#approvals) |
-| `confirm-session` | Show the approvals that were found, with their dates. Ask if the user wants to go on with them. After a yes: `run_log.py continue --ticket <number>`, and keep the new session ID. |
+| `confirm-session` | Show the approvals that were found, with their dates, and the files that are not committed. Ask if the user wants to go on with them. After a yes: `run_log.py continue --ticket <number>`, and keep the new session ID. |
 | `continue-session` | `run_log.py continue --ticket <number>`, without asking. Keep the new session ID. |
+| `confirm-spec`, `confirm-plan` | An approved file was changed outside the run. Show what changed, with Git. If the user keeps it: `run_log.py step --ticket <number> --session <ID> --skill skill-brainstorm --subject spec --result passed` (`skill-plan` and `plan` for the plan). It is validated and approved again. If not, restore the approved version. |
+| `not-checked` | Say "ready, pull request not checked", and why. This is the end for now. |
 | `switch-branch` | Name the branch and ask before you switch to it |
 | `stop` | Say what failed three times and what was tried, and ask how to go on. After an answer: `run_log.py reset --ticket <number> --session <ID> --check <check>`. |
 | `finished` | Show the address of the pull request. This is the end. |
 
-Say "finished" only if the script said it. In every other case say the last finished step, why you stopped and what the user can do. If GitHub could not be asked, say "ready, pull request not checked".
+Say "finished" only if the script said it. In every other case say the last finished step, why you stopped and what the user can do.
 
 ### Start another skill
 
@@ -50,6 +52,8 @@ Start it by its name, for example `skill-plan`, with the way your tool has for s
 - **It is there, but you cannot start it:** ask the user to start it, for example with `/skill-plan`, and then to say "continue". Go on with `next`.
 
 ### Approvals
+
+GO means good enough to go on. Recommend the approval, and take the findings that are left along into the next step. Recommend another round of repairs at most once for each file, and only if something would be built wrong.
 
 Show the verdict, the findings that are left and a short summary: scope items for the spec, phases for the plan, results of the evals and the trial for the result. For the result, ask for both things in one question: accept it, and open the pull request.
 
@@ -61,9 +65,9 @@ Show the verdict, the findings that are left and a short summary: scope items fo
 
 Read `docs/specs/<name>/spec.md` and `plan.md`. Work on one phase at a time, the one that `next` names. For `repair`, read the findings of the verification. For `change-result`, do what the user asked. Both change only what is needed, and go on with point 4 below for the evals that are touched. Never change a spec or a plan here.
 
-1. **Name the files.** `python3 <skill>/scripts/repository.py claim --ticket <number> --session <ID> <file> <file>` before you write any of them. If it refuses, ask the user.
+1. **Name the files.** `python3 <skill>/scripts/repository.py claim --ticket <number> --session <ID> <file> <file>` before you write, change or delete any of them. If it refuses, ask the user.
 2. **Write the evals of the phase** from `<skill>/templates/eval.template.md`, in `evals/` in the folder of the result, one file `E<number>-<short-name>.md` each. The expected result comes from the spec.
-3. **Run them before the build** and write the result into each file. Then `python3 <skill>/scripts/documents.py evals before docs/specs/<name> --phase <P> --tool Claude` (or `Cursor`). A new case that passes, or a guard case that fails, means: stop and ask.
+3. **Run them before the build** and write the result into each file. Results from an earlier version of the spec do not count. Then `python3 <skill>/scripts/documents.py evals before docs/specs/<name> --phase <P> --tool Claude` (or `Cursor`). A new case that passes, or a guard case that fails, means: stop and ask.
 4. **Build the phase.** Only what the plan says. Write the tests of a script before the script.
 5. **Run the evals again** and write down the results. If one fails, repair the result, never the eval. After each failed run: `run_log.py retry --ticket <number> --session <ID> --check <P>`. If `may_try_again` is false, stop, show what you tried, and ask.
 6. **Record the phase:** `run_log.py phase --ticket <number> --session <ID> --id <P> --tool Claude`. It checks the results in the eval files. Then commit.

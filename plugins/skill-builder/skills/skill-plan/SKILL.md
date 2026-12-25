@@ -23,8 +23,9 @@ Reply in the language of the user. Write files in the language of the repo's doc
 Find the run: `python3 <skill>/scripts/run_log.py next --ticket <number> --session <ID>`. Leave out `--session` if you have no ID from this chat, and never take one from `run.json`. 
 
 - `write-plan` or `change-plan`: go on.
-- If it says `confirm-session`, show the approvals and ask the user to go on. Only after a yes, run `run_log.py continue --ticket <number>` and keep the new ID.
+- If it says `confirm-session`, show the approvals and the files that are not committed, and ask the user to go on. Only after a yes, run `run_log.py continue --ticket <number>` and keep the new ID.
 - If it says `continue-session`, run the same command without asking.
+- If it says `confirm-spec` or `confirm-plan`, an approved file was changed outside the run. Stop, show what changed and ask if the user keeps it. A yes means that it is validated and approved again.
 - Anything else: stop and write no plan. Say why. Examples: the spec is not validated in this version, it is NO-GO, or the user has not approved it. A status `Approved` in the file is not enough if `next` says something else.
 
 If `next` names a file with findings, read it: the plan was NO-GO, so repair exactly these points.

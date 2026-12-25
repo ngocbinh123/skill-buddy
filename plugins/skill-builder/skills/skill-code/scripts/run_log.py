@@ -4,6 +4,7 @@
 Usage: python3 run_log.py <command> --help
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -21,10 +22,11 @@ OWNERS = {"spec": "skill-brainstorm", "plan": "skill-plan", "result": "skill-cod
 CHECKERS = {"spec": "skill-validate", "plan": "skill-validate", "result": "skill-verify"}
 REPORTS = {"spec": ("validation.md", "validation", "Spec fingerprint"),
            "plan": ("plan-validation.md", "plan-validation", "Plan fingerprint")}
+SESSION = re.compile(r"[0-9a-f]{12}")
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
-class RunError(Exception):
+class RunError(documents.DocumentError):
     """The run cannot go on like this."""
 
 
@@ -45,8 +47,9 @@ class Run:
             return {}
         try:
             log = json.loads(self.log_path.read_text(encoding="utf-8"))
-            valid = isinstance(log, dict) and set(new_log(0, "", "")) <= set(log)
-        except ValueError:
+            sessions = [log["session"]] + [item["session"] for item in log["approvals"].values()]
+            valid = set(new_log(0, "", "")) <= set(log) and all(SESSION.fullmatch(item) for item in sessions)
+        except (ValueError, KeyError, TypeError, AttributeError):
             valid = False
         if not valid:
             raise RunError(f"{self.log_path} is damaged. Restore it with Git, or ask the user.")
@@ -83,18 +86,47 @@ class Run:
             return False
         return subject == "result" or documents.read_status(self.text(subject)) == "Approved"
 
-    def last_step(self, subject: str) -> Optional[Dict[str, Any]]:
-        steps = [step for step in self.log["steps"] if step["subject"] == subject and step["skill"] == CHECKERS[subject]]
+    def last_step(self, subject: str, skill: str) -> Optional[Dict[str, Any]]:
+        steps = [step for step in self.log["steps"] if step["subject"] == subject and step["skill"] == skill]
         return steps[-1] if steps else None
+
+    def repaired_since_check(self, subject: str) -> bool:
+        """True if the owner of the file worked on it after the last check, even if nothing changed."""
+        skills = [step["skill"] for step in self.log["steps"] if step["subject"] == subject]
+        return bool(skills) and skills[-1] == OWNERS[subject]
+
+    def changed_outside(self, subject: str) -> bool:
+        """True if an approved file is not the version that was approved or recorded by its owner."""
+        approval, current = self.log["approvals"].get(subject), self.fingerprint(subject)
+        step = self.last_step(subject, OWNERS[subject])
+        return bool(approval and approval["fingerprint"] != current and (step is None or step["fingerprint"] != current))
+
+    def known_files(self) -> List[str]:
+        """Files whose content was recorded by a step, so they are surely the work of this run."""
+        found = [self.log_path]
+        for subject in ("spec", "plan"):
+            step = self.last_step(subject, OWNERS[subject])
+            if step and self.path(subject).is_file() and step["fingerprint"] == self.fingerprint(subject):
+                found.append(self.path(subject))
+        return [path.relative_to(self.repo).as_posix() for path in found]
 
     def open_phases(self) -> List[str]:
         phases = [row["ID"] for row in documents.build_phases(self.text("plan"))]
         plan = self.fingerprint("plan")
         return [item for item in phases if self.log["phases"].get(item, {}).get("plan") != plan]
 
+    def files_fingerprint(self) -> str:
+        """Fingerprint of every file of the run except the log, so nothing can change after the yes."""
+        digest = hashlib.sha256()
+        for name in sorted(self.log["files_written"]):
+            path = self.repo / name
+            if path != self.log_path:
+                digest.update(name.encode("utf-8") + b"\0" + (path.read_bytes() if path.is_file() else b"absent") + b"\0")
+        return digest.hexdigest()
+
     def pull_request_agreed(self, session: str) -> bool:
         agreement = self.log["approvals"].get("pull-request")
-        return bool(agreement and self.approved("result") and agreement["session"] == session
+        return bool(session and agreement and self.approved("result") and agreement["session"] == session
                     and agreement["fingerprint"] == self.fingerprint("result"))
 
 
@@ -105,6 +137,12 @@ def new_log(ticket: int, name: str, session: str) -> Dict[str, Any]:
 
 def new_session() -> str:
     return uuid.uuid4().hex[:12]
+
+
+def repository_script() -> Any:
+    """The two scripts need each other, so this one is loaded when it is used."""
+    import repository
+    return repository
 
 
 def find_runs(repo: Path, ticket: int) -> List[str]:
@@ -121,7 +159,12 @@ def answer(step: str, skill: Optional[str], reason: str, **more: Any) -> Dict[st
 
 def next_for_document(run: Run, subject: str) -> Optional[Dict[str, Any]]:
     """Return the next step for the spec or the plan, or None if it is approved."""
-    verdict = run.verdict(subject)
+    if run.changed_outside(subject):
+        return answer(f"confirm-{subject}", None, f"The approved {subject} was changed outside the run. Show what changed and "
+                                                  "ask if the user keeps it. Then it is validated again.")
+    verdict = None if run.repaired_since_check(subject) else run.verdict(subject)
+    if verdict == "NO-GO" and not documents.report_findings(documents.read_text(run.folder / REPORTS[subject][0])):
+        return answer(f"validate-{subject}", "skill-validate", "The last report has a check that was not done.")
     if verdict is None:
         return answer(f"validate-{subject}", "skill-validate", f"This version of the {subject} has no report.")
     if verdict == "NO-GO":
@@ -138,8 +181,8 @@ def next_for_result(run: Run, session: str) -> Dict[str, Any]:
     phases = run.open_phases()
     if phases:
         return answer("build", "skill-code", f"Phase {phases[0]} is not built.", phase=phases[0])
-    step = run.last_step("result")
-    if step is None or step["fingerprint"] != run.fingerprint("result"):
+    step = run.last_step("result", CHECKERS["result"])
+    if step is None or step["fingerprint"] != run.fingerprint("result") or run.repaired_since_check("result"):
         return answer("verify", "skill-verify", "This version of the result is not verified.")
     if step["result"] == "failed":
         return answer("repair", "skill-code", "The verification of this version failed. Use its findings.")
@@ -149,20 +192,22 @@ def next_for_result(run: Run, session: str) -> Dict[str, Any]:
     return answer("open-pull-request", "skill-verify", "The user agreed in this session.")
 
 
-def next_step(run: Run, session: str, pull_request: Optional[str] = None) -> Dict[str, Any]:
+def next_step(run: Run, session: str, pull_request: Optional[str] = None,
+              unknown: Optional[List[str]] = None) -> Dict[str, Any]:
     if pull_request:
         return answer("finished", None, "The pull request of this ticket exists.", pull_request=pull_request)
     exhausted = [check for check, count in run.log["retries"].items() if count > MAX_RETRIES]
     if exhausted:
         return answer("stop", None, f"The check of the {exhausted[0]} failed {MAX_RETRIES + 1} times. Say what was tried "
                                     "and ask the user.", check=exhausted[0])
-    if session != run.log["session"]:
-        if not run.log["approvals"]:
+    if not session or session != run.log["session"]:
+        if not run.log["approvals"] and not unknown:
             return answer("continue-session", None, "This run started in another session, without approvals. Use continue. "
                                                     "The user does not have to agree.")
         found = {subject: details["date"] for subject, details in run.log["approvals"].items()}
-        return answer("confirm-session", None, "This run started in another session. Show the approvals and ask the user "
-                                               "to go on.", approvals=found)
+        return answer("confirm-session", None, "This run started in another session. Show the approvals and the files "
+                                               "with changes that are not committed. Ask the user to go on with them.",
+                      approvals=found, uncommitted=unknown or [])
     if run.log["open_change"]:
         subject = run.log["open_change"]
         return answer(f"change-{subject}", OWNERS[subject], f"The user asked for a change of the {subject}.")
@@ -196,7 +241,7 @@ def find_open_run(repo: Path, ticket: int) -> Run:
 
 def load_run(arguments: argparse.Namespace, check_session: bool = True) -> Run:
     run = find_open_run(Path(arguments.repo), arguments.ticket)
-    if check_session and arguments.session != run.log["session"]:
+    if check_session and (not arguments.session or arguments.session != run.log["session"]):
         raise RunError("This session has not been confirmed by the user. Use next, then continue.")
     return run
 
@@ -207,8 +252,12 @@ def run_start(arguments: argparse.Namespace) -> Dict[str, Any]:
     if names:
         raise RunError(f"Ticket {arguments.ticket} already has a run: {names[0]}. Use next.")
     run = Run(repo, arguments.name)
+    if run.log and repository_script().is_changed(repo, run.log_path.relative_to(repo).as_posix()):
+        raise RunError(f"{run.log_path} holds the run of ticket {run.log['ticket']} and is not committed. Ask the user.")
     run.log = new_log(arguments.ticket, arguments.name, new_session())
-    run.log["files_written"].append(run.log_path.relative_to(repo).as_posix())
+    found = [run.path("spec"), run.path("plan")]
+    run.log["files_written"] += [path.relative_to(repo).as_posix() for path in [run.log_path] + found
+                                 if path == run.log_path or path.is_file()]
     run.save()
     return {"session": run.log["session"], "folder": run.folder.relative_to(repo).as_posix()}
 
@@ -224,8 +273,7 @@ def run_continue(arguments: argparse.Namespace) -> Dict[str, Any]:
 def run_next(arguments: argparse.Namespace) -> Dict[str, Any]:
     repo = Path(arguments.repo)
     if not find_runs(repo, arguments.ticket):
-        import repository
-        branches = repository.find_ticket_branches(repo, arguments.ticket)
+        branches = repository_script().find_ticket_branches(repo, arguments.ticket)
         if branches:
             return answer("switch-branch", None, "The run of this ticket is on another branch. Ask the user before "
                                                  "switching to it.", branches=branches)
@@ -233,9 +281,14 @@ def run_next(arguments: argparse.Namespace) -> Dict[str, Any]:
     run = load_run(arguments, check_session=False)
     pull_request = None
     if "pull-request" in run.log["approvals"]:
-        import repository
-        pull_request = repository.find_pull_request(repo, arguments.ticket)
-    return next_step(run, arguments.session, pull_request)
+        try:
+            pull_request = repository_script().find_pull_request(run)
+        except documents.DocumentError as error:
+            if repository_script().is_pushed(repo) or run.pull_request_agreed(arguments.session):
+                return answer("not-checked", None, f"Ready, pull request not checked. {error}")
+    known = run.known_files()
+    unknown = [path for path in run.log["files_written"] if path not in known and repository_script().is_changed(repo, path)]
+    return next_step(run, arguments.session, pull_request, unknown)
 
 
 def derive_result(run: Run, skill: str, subject: str, stated: Optional[str]) -> str:
@@ -260,8 +313,24 @@ def check_step(run: Run, skill: str, subject: str, result: str) -> None:
             raise RunError(f"The {subject} is not complete:\n- " + "\n- ".join(problems))
         if not is_for_ticket(run, subject):
             raise RunError(f"The Issue line of the {subject} does not name ticket {run.log['ticket']}.")
+    if skill == "skill-verify" and result == "passed":
+        check_all_evals(run)
     if subject == "result" and run.open_phases():
         raise RunError(f"Not built yet: {', '.join(run.open_phases())}.")
+
+
+def check_all_evals(run: Run) -> None:
+    spec = run.text("spec")
+    files = documents.find_eval_files(run.repo, documents.result_paths(spec))
+    wanted = [row["ID"] for row in documents.spec_evals(spec)]
+    problems = [documents.check_evals(files, wanted, "after", tool) for tool in documents.TOOLS]
+    if all(problems):
+        raise RunError("The evals do not pass:\n- " + "\n- ".join(min(problems, key=len)))
+
+
+def clear_phase_counts(run: Run) -> None:
+    for check in [item for item in run.log["retries"] if item not in SUBJECTS]:
+        del run.log["retries"][check]
 
 
 def run_step(arguments: argparse.Namespace) -> Dict[str, Any]:
@@ -276,6 +345,8 @@ def run_step(arguments: argparse.Namespace) -> Dict[str, Any]:
         run.log["retries"][subject] = 0 if result == "passed" else count + 1
     if skill == OWNERS[subject] and result == "passed" and run.log["open_change"] == subject:
         run.log["open_change"] = None
+    if subject == "result" and result == "passed":
+        clear_phase_counts(run)
     run.save()
     return {"recorded": result, "failures": run.log["retries"].get(subject, 0)}
 
@@ -287,9 +358,11 @@ def run_approve(arguments: argparse.Namespace) -> Dict[str, Any]:
     if step["next"] != wanted:
         raise RunError(f"The {arguments.subject} cannot be approved now. Next step: {step['next']}. {step['reason']}")
     details = {"fingerprint": run.fingerprint(arguments.subject), "date": date.today().isoformat(), "session": arguments.session}
+    for later in SUBJECTS[SUBJECTS.index(arguments.subject):] + ["pull-request"]:
+        run.log["approvals"].pop(later, None)
     run.log["approvals"][arguments.subject] = details
     if arguments.subject == "result":
-        run.log["approvals"]["pull-request"] = dict(details)
+        run.log["approvals"]["pull-request"] = dict(details, files=run.files_fingerprint())
     else:
         path = run.path(arguments.subject)
         text = re.sub(r"^- \*\*Status:\*\*.*$", "- **Status:** Approved", run.text(arguments.subject), count=1, flags=re.MULTILINE)
@@ -379,7 +452,7 @@ def create_parser() -> argparse.ArgumentParser:
         add_command(commands, name, function, text).add_argument("--subject", choices=SUBJECTS, required=True)
     phase = add_command(commands, "phase", run_phase, "record a phase as built")
     phase.add_argument("--id", required=True)
-    phase.add_argument("--tool", choices=["Claude", "Cursor"], required=True)
+    phase.add_argument("--tool", choices=documents.TOOLS, required=True)
     for name, function, text in (("retry", run_retry, "count a failed check"),
                                  ("reset", run_reset, "set a count to 0, only after the user said how to go on")):
         add_command(commands, name, function, text).add_argument("--check", required=True)
@@ -390,11 +463,13 @@ def create_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    documents.use_utf8()
     arguments = create_parser().parse_args()
     try:
+        arguments.repo = repository_script().find_root(Path(arguments.repo))
         print(json.dumps(arguments.run(arguments), indent=2))
         return 0
-    except (RunError, documents.DocumentError, OSError, UnicodeDecodeError) as error:
+    except (documents.DocumentError, OSError, UnicodeDecodeError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
 

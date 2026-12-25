@@ -98,7 +98,7 @@ class RunLogTest(RepoTest):
     def test_third_no_go_stops_until_the_user_decides(self):
         for text in ("a", "b", "c"):
             self.write(FOLDER + "spec.md", SPEC.replace("Count notes.", text))
-            self.report("spec", undone="X1")
+            self.report("spec", severity="High")
         self.assertEqual(self.next(), "stop")
         run_log.run_reset(self.arguments(check="spec"))
         self.assertEqual(self.next(), "write-spec")
@@ -123,6 +123,8 @@ class RunLogTest(RepoTest):
     def test_changed_spec_loses_its_approval(self):
         self.to_approved_plan()
         self.write(FOLDER + "spec.md", SPEC.replace("Draft", "Approved").replace("Count notes.", "Count more."))
+        self.assertEqual(self.next(), "confirm-spec")
+        self.step("skill-brainstorm", "spec", "passed")
         self.assertEqual(self.next(), "validate-spec")
 
     def test_other_session_needs_a_yes_and_loses_the_pull_request(self):
@@ -140,13 +142,68 @@ class RunLogTest(RepoTest):
         self.write(FOLDER + "spec.md", SPEC)
         self.assertEqual(self.next(session=""), "continue-session")
 
+    def test_new_plan_after_a_changed_spec_is_no_false_alarm(self):
+        self.to_approved_plan()
+        run_log.run_change(self.arguments(subject="spec"))
+        spec = SPEC.replace("Count notes.", "Count more.")
+        self.write(FOLDER + "spec.md", spec)
+        self.step("skill-brainstorm", "spec", "passed")
+        self.report("spec")
+        self.approve("spec")
+        self.write(FOLDER + "plan.md", make_plan(spec))
+        self.assertEqual(self.next(), "validate-plan")
+
+    def test_empty_or_strange_session_in_the_log_is_refused(self):
+        self.to_built()
+        self.step("skill-verify", "result", "passed")
+        self.approve("result")
+        path = self.repo / FOLDER / "run.json"
+        for session in ("", "x"):
+            path.write_text(documents.read_text(path).replace(self.session, session), encoding="utf-8")
+            with self.assertRaises(run_log.RunError):
+                self.next(session=session)
+            path.write_text(documents.read_text(path).replace(f'"session": "{session}"', f'"session": "{self.session}"'),
+                            encoding="utf-8")
+
+    def test_file_that_the_run_did_not_record_needs_a_yes_in_a_new_session(self):
+        run = run_log.find_open_run(self.repo, 5)
+        run.log["files_written"].append(".env")
+        run.save()
+        self.write(".env", "made-up")
+        answer = run_log.run_next(self.arguments(session=""))
+        self.assertEqual((answer["next"], answer["uncommitted"]), ("confirm-session", [".env"]))
+
+    def test_repair_without_a_change_is_checked_again(self):
+        self.to_built()
+        self.step("skill-verify", "result", "failed")
+        run_log.run_retry(self.arguments(check="P1"))
+        self.step("skill-code", "result", "passed")
+        self.assertEqual(self.next(), "verify")
+        self.assertEqual(run_log.find_open_run(self.repo, 5).log["retries"], {"spec": 0, "plan": 0, "result": 1})
+
+    def test_check_that_was_not_done_goes_back_to_the_validation(self):
+        self.write(FOLDER + "spec.md", SPEC)
+        self.step("skill-brainstorm", "spec", "passed")
+        self.report("spec", undone="X1")
+        self.assertEqual(self.next(), "validate-spec")
+
+    def test_verification_cannot_pass_with_a_failed_eval(self):
+        self.to_built()
+        self.write("skills/note-counter/evals/E1-three.md", make_eval(after="Fail"))
+        with self.assertRaises(run_log.RunError):
+            self.step("skill-verify", "result", "passed")
+
+    def test_unsaved_run_of_another_ticket_is_kept(self):
+        with self.assertRaises(run_log.RunError):
+            run_log.run_start(self.arguments(ticket=6, name="note-counter"))
+
     def test_change_by_the_user_goes_to_the_owner_and_is_no_retry(self):
         self.to_approved_plan()
         for subject, skill in (("plan", "skill-plan"), ("spec", "skill-brainstorm")):
             self.assertEqual(run_log.run_change(self.arguments(subject=subject))["skill"], skill)
             self.assertEqual(self.next(), f"change-{subject}")
             self.step(skill, subject, "passed")
-        self.assertEqual(self.next(), "approve-spec")
+        self.assertEqual(self.next(), "validate-spec")
         log = run_log.find_open_run(self.repo, 5).log
         self.assertEqual(log["retries"], {"spec": 0, "plan": 0})
         self.assertEqual(len(log["user_corrections"]), 2)
@@ -154,6 +211,8 @@ class RunLogTest(RepoTest):
     def test_another_ticket_starts_a_new_run(self):
         self.to_approved_plan()
         self.assertEqual(self.next(ticket=6), "write-spec")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "keep")
         self.session = run_log.run_start(self.arguments(ticket=6, name="note-counter"))["session"]
         self.assertEqual(self.next(ticket=6), "write-spec")
         self.assertEqual(run_log.find_open_run(self.repo, 6).log["approvals"], {})

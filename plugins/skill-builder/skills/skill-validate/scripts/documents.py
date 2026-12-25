@@ -6,6 +6,7 @@ Usage: python3 documents.py <command> --help
 import argparse
 import hashlib
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -18,6 +19,7 @@ CODE_SPAN = re.compile(r"`[^`\n]*`")
 PLACEHOLDER = re.compile(r"<[^<>\n]+>")
 HARNESS_LAYERS = ["Goal", "Constraints", "Feedback", "Verify", "Railguard", "Loop engineering"]
 TICKET_PARTS = ["Goal", "Scope", "Acceptance criteria"]
+TOOLS = ["Claude", "Cursor"]
 SEVERITIES = ["Critical", "High", "Medium", "Low"]
 BLOCKING_SEVERITIES = ["Critical", "High"]
 RESULT_FILES_IGNORED = {"__pycache__", ".DS_Store", ".git"}
@@ -25,6 +27,13 @@ RESULT_FILES_IGNORED = {"__pycache__", ".DS_Store", ".git"}
 
 class DocumentError(Exception):
     """A document is absent or cannot be read as expected."""
+
+
+def use_utf8() -> None:
+    """Ticket text can hold any letter. The default on Windows cannot."""
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
 
 
 def read_text(path: Path) -> str:
@@ -217,18 +226,20 @@ def report_checks(report: str, kind: str) -> Dict[str, str]:
 
 
 def report_findings(report: str) -> List[Dict[str, str]]:
-    return [row for row in read_table(read_sections(report).get("Findings", "")) if row.get("ID", "").startswith("F")]
+    return [row for row in read_table(read_sections(report).get("Findings", "")) if row]
 
 
 def check_report(report: str, kind: str) -> List[str]:
     problems = []
     findings = report_findings(report)
-    for row in findings:
+    for number, row in enumerate(findings, 1):
+        if not re.fullmatch(r"F\d+", row.get("ID", "")):
+            problems.append(f"Finding {number} needs an ID such as F{number}.")
         empty = [name for name in ("Severity", "Location", "Problem", "Proposed fix") if not row.get(name)]
-        problems += [f"{row['ID']} has no {name.lower()}." for name in empty]
+        problems += [f"{row.get('ID', '')} has no {name.lower()}." for name in empty]
         if row.get("Severity") and row["Severity"] not in SEVERITIES:
-            problems.append(f"{row['ID']} has an unknown severity: {row['Severity']}.")
-    known = {row["ID"] for row in findings}
+            problems.append(f"{row.get('ID', '')} has an unknown severity: {row['Severity']}.")
+    known = {row.get("ID") for row in findings}
     for check, result in report_checks(report, kind).items():
         if result.startswith("<"):
             problems.append(f"{check} has no result.")
@@ -268,12 +279,20 @@ def finish_report(path: Path, subject: Path, kind: str, field: str) -> str:
     return verdict
 
 
+def list_files(repo: Path, target: Path) -> List[Path]:
+    """Return the files in a folder. In a Git repo, files that Git ignores do not count."""
+    command = ["git", "--literal-pathspecs", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
+               target.relative_to(repo).as_posix()]
+    done = subprocess.run(command, cwd=str(repo), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if done.returncode != 0:
+        raise DocumentError(f"Git cannot list the files: {done.stderr.decode('utf-8', 'replace').strip()}")
+    return [repo / name for name in done.stdout.decode("utf-8").split("\0") if name]
+
+
 def list_result_files(repo: Path, paths: List[str]) -> List[Path]:
     files: List[Path] = []
     for item in paths:
-        target = repo / item
-        found = [target] if target.is_file() else sorted(target.rglob("*")) if target.is_dir() else []
-        files += [path for path in found
+        files += [path for path in list_files(repo, repo / item)
                   if path.is_file() and not RESULT_FILES_IGNORED.intersection(path.relative_to(repo).parts)
                   and path.suffix != ".pyc"]
     return sorted(set(files), key=lambda path: path.relative_to(repo).as_posix())
@@ -386,7 +405,7 @@ def create_parser() -> argparse.ArgumentParser:
     evals.add_argument("stage", choices=["before", "after"])
     evals.add_argument("folder", help="docs/specs/<name>")
     evals.add_argument("--phase", help="only the evals of this phase, for example P1")
-    evals.add_argument("--tool", choices=["Claude", "Cursor"], required=True)
+    evals.add_argument("--tool", choices=TOOLS, required=True)
     evals.add_argument("--repo", default=".")
     evals.set_defaults(run=run_evals)
     for name, function, text in (("fingerprint", run_fingerprint, "print the fingerprint of a spec or a plan"),
@@ -398,6 +417,7 @@ def create_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
+    use_utf8()
     arguments = create_parser().parse_args()
     try:
         return arguments.run(arguments)

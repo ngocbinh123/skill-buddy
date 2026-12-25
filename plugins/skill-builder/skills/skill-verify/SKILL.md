@@ -25,8 +25,9 @@ Find the run: `python3 <skill>/scripts/run_log.py next --ticket <number> --sessi
 - `verify`: go on with step 2.
 - `open-pull-request`: go to step 6.
 - `approve-result`: show the result and ask, see step 6.
-- If it says `confirm-session`, show the approvals and ask the user to go on. Only after a yes, run `run_log.py continue --ticket <number>` and keep the new ID.
+- If it says `confirm-session`, show the approvals and the files that are not committed, and ask the user to go on. Only after a yes, run `run_log.py continue --ticket <number>` and keep the new ID.
 - If it says `continue-session`, run the same command without asking.
+- If it says `confirm-spec` or `confirm-plan`, an approved file was changed outside the run. Stop, show what changed and ask if the user keeps it. A yes means that it is validated and approved again.
 - Anything else: stop and say which step is next, for example a phase that is not built.
 
 ## 2. Compare with the spec

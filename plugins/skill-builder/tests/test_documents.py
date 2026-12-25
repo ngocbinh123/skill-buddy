@@ -78,6 +78,11 @@ class VerdictTest(unittest.TestCase):
         for severity, verdict in (("Critical", "NO-GO"), ("High", "NO-GO"), ("Medium", "GO"), ("Low", "GO")):
             self.assertEqual(documents.compute_verdict(make_report("validation", severity=severity), "validation"), verdict)
 
+    def test_finding_with_another_id_still_counts(self):
+        for identifier in ("1", "**F1**"):
+            report = make_report("validation", severity="Critical").replace("| F1 | Critical", f"| {identifier} | Critical")
+            self.assertEqual(documents.compute_verdict(report, "validation"), "NO-GO", identifier)
+
     def test_finding_without_fix_is_a_problem(self):
         report = make_report("validation", severity="Low").replace("| Say what counts |", "| |")
         self.assertIn("F1 has no proposed fix.", documents.check_report(report, "validation"))

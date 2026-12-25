@@ -35,6 +35,7 @@ Repeat until the script says `finished` or a rule stops you:
 | `build`, `repair`, `change-result` | Build, see [Build](#build) |
 | `approve-spec`, `approve-plan`, `approve-result` | Ask the user, see [Approvals](#approvals) |
 | `confirm-session` | Show the approvals that were found, with their dates. Ask if the user wants to go on with them. After a yes: `run_log.py continue --ticket <number>`, and keep the new session ID. |
+| `continue-session` | `run_log.py continue --ticket <number>`, without asking. Keep the new session ID. |
 | `switch-branch` | Name the branch and ask before you switch to it |
 | `stop` | Say what failed three times and what was tried, and ask how to go on. After an answer: `run_log.py reset --ticket <number> --session <ID> --check <check>`. |
 | `finished` | Show the address of the pull request. This is the end. |

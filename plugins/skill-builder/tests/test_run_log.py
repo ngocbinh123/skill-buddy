@@ -136,6 +136,10 @@ class RunLogTest(RepoTest):
         with self.assertRaises(run_log.RunError):
             run_log.run_change(self.arguments(session=old, subject="spec"))
 
+    def test_other_session_without_approvals_needs_no_yes(self):
+        self.write(FOLDER + "spec.md", SPEC)
+        self.assertEqual(self.next(session=""), "continue-session")
+
     def test_change_by_the_user_goes_to_the_owner_and_is_no_retry(self):
         self.to_approved_plan()
         for subject, skill in (("plan", "skill-plan"), ("spec", "skill-brainstorm")):

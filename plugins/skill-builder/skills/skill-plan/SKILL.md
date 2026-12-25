@@ -24,6 +24,7 @@ Find the run: `python3 <skill>/scripts/run_log.py next --ticket <number> --sessi
 
 - `write-plan` or `change-plan`: go on.
 - If it says `confirm-session`, show the approvals and ask the user to go on. Only after a yes, run `run_log.py continue --ticket <number>` and keep the new ID.
+- If it says `continue-session`, run the same command without asking.
 - Anything else: stop and write no plan. Say why. Examples: the spec is not validated in this version, it is NO-GO, or the user has not approved it. A status `Approved` in the file is not enough if `next` says something else.
 
 If `next` names a file with findings, read it: the plan was NO-GO, so repair exactly these points.

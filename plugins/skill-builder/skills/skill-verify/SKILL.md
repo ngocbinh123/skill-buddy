@@ -26,6 +26,7 @@ Find the run: `python3 <skill>/scripts/run_log.py next --ticket <number> --sessi
 - `open-pull-request`: go to step 6.
 - `approve-result`: show the result and ask, see step 6.
 - If it says `confirm-session`, show the approvals and ask the user to go on. Only after a yes, run `run_log.py continue --ticket <number>` and keep the new ID.
+- If it says `continue-session`, run the same command without asking.
 - Anything else: stop and say which step is next, for example a phase that is not built.
 
 ## 2. Compare with the spec

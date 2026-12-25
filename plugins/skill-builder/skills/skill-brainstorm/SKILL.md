@@ -31,6 +31,7 @@ Find the run: `python3 <skill>/scripts/run_log.py next --ticket <number> --sessi
 
 - `write-spec` or `change-spec`: go on.
 - If it says `confirm-session`, show the approvals and ask the user to go on. Only after a yes, run `run_log.py continue --ticket <number>` and keep the new ID.
+- If it says `continue-session`, run the same command without asking.
 - Anything else: this skill has nothing to do now. Say which step is next, and stop.
 
 If `next` names a file with findings, read it: the spec was NO-GO, so repair exactly these points and go to step 5.

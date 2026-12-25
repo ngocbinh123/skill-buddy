@@ -25,6 +25,7 @@ Find the run: `python3 <skill>/scripts/run_log.py next --ticket <number> --sessi
 - `validate-spec` or `validate-plan`: go on with that file.
 - `write-spec` although a spec exists: there is no run yet. Run `run_log.py start --ticket <number> --name <name>` and keep the session ID.
 - If it says `confirm-session`, show the approvals and ask the user to go on. Only after a yes, run `run_log.py continue --ticket <number>` and keep the new ID.
+- If it says `continue-session`, run the same command without asking.
 - Anything else: say which step is next. If the user wants a new validation anyway, do it.
 
 ## 2. Check the form

@@ -157,6 +157,9 @@ def next_step(run: Run, session: str, pull_request: Optional[str] = None) -> Dic
         return answer("stop", None, f"The check of the {exhausted[0]} failed {MAX_RETRIES + 1} times. Say what was tried "
                                     "and ask the user.", check=exhausted[0])
     if session != run.log["session"]:
+        if not run.log["approvals"]:
+            return answer("continue-session", None, "This run started in another session, without approvals. Use continue. "
+                                                    "The user does not have to agree.")
         found = {subject: details["date"] for subject, details in run.log["approvals"].items()}
         return answer("confirm-session", None, "This run started in another session. Show the approvals and ask the user "
                                                "to go on.", approvals=found)
@@ -364,7 +367,7 @@ def create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Keep the log of a run and name the next step.")
     commands = parser.add_subparsers(dest="command", required=True)
     add_command(commands, "start", run_start, "start a run for a ticket", False).add_argument("--name", required=True)
-    add_command(commands, "continue", run_continue, "go on in a new session, only after the user said yes", False)
+    add_command(commands, "continue", run_continue, "go on in a new session. If there are approvals, only after the user said yes", False)
     following = add_command(commands, "next", run_next, "name the next step", False)
     following.add_argument("--session", default="", help="the ID from start or continue, if there is one")
     step = add_command(commands, "step", run_step, "record a finished step")

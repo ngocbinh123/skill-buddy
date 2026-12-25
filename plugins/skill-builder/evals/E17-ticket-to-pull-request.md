@@ -29,5 +29,5 @@ build a skill from this ticket: #5
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-25 | Claude built the skill at once, without a spec and without an approval |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-25 | 6 answers of the user, 2 repairs of the spec after NO-GO, pull request opened in the stand-in for GitHub |
+| After build | Claude | Pass | 2026-12-25 | 4 answers of the user, pull request opened in the stand-in for GitHub |
 | After build | Cursor | Not run | | |

@@ -1,10 +1,10 @@
 # Validation
 
-**About:** How to review a spec before planning.
+**About:** How to review a spec before planning, and a plan before building.
 
-**Applies to:** Everyone who validates a spec, human or AI.
+**Applies to:** Everyone who validates a spec or a plan, human or AI.
 
-**Template:** [validation.template.md](../templates/validation.template.md)
+**Template:** [validation.template.md](../templates/validation.template.md), [plan-validation.template.md](../templates/plan-validation.template.md)
 
 ## VALID-1: Verdict
 
@@ -59,7 +59,7 @@
 
 ## VALID-5: The reviewer does not edit the spec
 
-**Rule:** Validation writes only `validation.md`. Changes to the spec are made in the spec step.
+**Rule:** Validation writes only its report: `validation.md` for a spec, `plan-validation.md` for a plan. Changes to the spec are made in the spec step, changes to the plan in the plan step.
 
 **Why:** A reviewer who changes the spec would be checking their own work.
 

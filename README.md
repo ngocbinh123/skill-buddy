@@ -129,7 +129,7 @@ See [docs/architecture/overview.architecture.md](docs/architecture/overview.arch
 
 - [docs/rules/README.md](docs/rules/README.md): index of all rules, with one file per topic: process, issues, branches, commits, pull requests, coding, skills, evals, validation, installation, releases, writing.
 - [AGENTS.md](AGENTS.md): instructions for AI agents working in this repo.
-- [docs/templates/](docs/templates): forms to copy for a [ticket](docs/templates/issue.template.md), a [spec](docs/templates/spec.template.md), a [validation report](docs/templates/validation.template.md), a [plan](docs/templates/plan.template.md), an [eval](docs/templates/eval.template.md), a [benchmark](docs/templates/benchmark.template.md) and a [pull request](docs/templates/pull-request.template.md). There is also one for a new [rule](docs/templates/rule.template.md) and one for a new [template](docs/templates/template.template.md).
+- [docs/templates/](docs/templates): forms to copy for a [ticket](docs/templates/issue.template.md), a [spec](docs/templates/spec.template.md), a [validation report](docs/templates/validation.template.md), a [plan](docs/templates/plan.template.md) and its [validation report](docs/templates/plan-validation.template.md), an [eval](docs/templates/eval.template.md), a [benchmark](docs/templates/benchmark.template.md) and a [pull request](docs/templates/pull-request.template.md). There is also one for a new [rule](docs/templates/rule.template.md) and one for a new [template](docs/templates/template.template.md).
 
 ## Roadmap
 

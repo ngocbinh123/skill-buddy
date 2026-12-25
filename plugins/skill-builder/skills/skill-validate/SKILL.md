@@ -59,7 +59,7 @@ A check that you did not do is `Not done`, with the reason. Never write `OK` for
 | Severity | Meaning |
 | --- | --- |
 | Critical | It can leak data, destroy work of the user, or miss the goal. |
-| High | A part would be built wrong, or cannot be built or checked. |
+| High | A part would be built wrong, or cannot be built or checked. Two statements that cannot both be built are always High. |
 | Medium | It works, but causes extra work later. |
 | Low | A small improvement. |
 

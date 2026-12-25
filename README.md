@@ -21,7 +21,9 @@ flowchart LR
     A --> C[Validate the spec]
     C -->|NO-GO| A
     C -->|GO, user approves| B[Plan]
-    B -->|user approves| D["Build<br/>evals first"]
+    B --> G2[Validate the plan]
+    G2 -->|NO-GO| B
+    G2 -->|GO, user approves| D["Build<br/>evals first"]
     D --> E["Verify<br/>evals, then real projects"]
     E -->|fail| D
     E -->|pass, user agrees| F[Pull request]
@@ -71,10 +73,10 @@ flowchart LR
 
 | Skill | Purpose | Status |
 | --- | --- | --- |
-| `skill-brainstorm` | Check the ticket, then write or update the spec | Planned |
-| `skill-validate` | Check the spec before planning: quality, security, ready to plan | Planned |
+| `skill-brainstorm` | Check the ticket, confirm the requirements and the solution, then write or update the spec | Planned |
+| `skill-validate` | Check the spec before planning, and the plan before building | Planned |
 | `skill-plan` | Split the approved spec into small phases | Planned |
-| `skill-build` | Write the evals first, then build one phase at a time | Planned |
+| `skill-code` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | Planned |
 | `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Planned |
 
 ## Install
@@ -137,7 +139,7 @@ Work moves to the next milestone when the previous one is done. There are no dat
 | --- | --- | --- |
 | M1 Rules and templates | These documents, and the templates for validation reports, plans, evals and benchmarks | In progress |
 | M2 Marketplace structure | Plugin folders and manifests that load in Claude and Cursor | Planned |
-| M3 Builder | `skill-builder`: brainstorm, validate, plan, build, verify | Planned |
+| M3 Builder | `skill-builder`: brainstorm, validate, plan, code, verify | Planned |
 | M4 Pilot | Release `skill-builder` on Claude first, then on Cursor | Planned |
 | M5 Mobile flow | `repo-brain`, `design-figma`, `dev-react-native`, `qc-automation` | Planned |
 | M6 Full catalog | All remaining skills | Planned |

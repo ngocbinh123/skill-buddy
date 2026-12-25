@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status: proposal.** None of this is built yet. File names marked as planned may change during review.
+> **Status: partly built.** `plugins/skill-builder/` exists. The rest is a proposal. File names marked as planned may change during review.
 
 ## Repository structure
 
@@ -20,7 +20,7 @@ skill-buddy/
 ├── manual_install.py                    # planned: list, install and update skills by hand
 ├── .claude-plugin/marketplace.json      # planned: list of plugins for Claude
 ├── .cursor-plugin/marketplace.json      # planned: list of plugins for Cursor
-└── plugins/                             # planned
+└── plugins/                             # skill-builder exists, the others are planned
     └── <plugin>/
         ├── .claude-plugin/plugin.json   # manifest for Claude
         ├── .cursor-plugin/plugin.json   # manifest for Cursor
@@ -32,6 +32,7 @@ skill-buddy/
         │   └── scripts/
         │       ├── health_check.py
         │       └── install.py
+        ├── tests/                       # unit tests of the scripts
         └── evals/E<n>-<name>.md         # eval cases, written before the skill
 ```
 

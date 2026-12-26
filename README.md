@@ -2,7 +2,7 @@
 
 Your AI teammates for Claude and Cursor: installable skills that automate the development workflow, from requirements and design to code and testing, tailored to your repo.
 
-> **Status: design stage.** This repo contains documents only. No skill, installer or marketplace listing exists yet. Everything below describes the plan.
+> **Status: early stage.** `skill-builder` is built and tested in Claude Code. It is not released and not tested in Cursor. Everything else below is a plan.
 
 ## Vision
 
@@ -21,7 +21,9 @@ flowchart LR
     A --> C[Validate the spec]
     C -->|NO-GO| A
     C -->|GO, user approves| B[Plan]
-    B -->|user approves| D["Build<br/>evals first"]
+    B --> G2[Validate the plan]
+    G2 -->|NO-GO| B
+    G2 -->|GO, user approves| D["Build<br/>evals first"]
     D --> E["Verify<br/>evals, then real projects"]
     E -->|fail| D
     E -->|pass, user agrees| F[Pull request]
@@ -53,7 +55,7 @@ flowchart LR
 | Area | Skill | Purpose | Status |
 | --- | --- | --- | --- |
 | Core | `repo-brain` | Repo profile, custom rules, second brain | Planned |
-| Builder | `skill-builder` | Build skills and agents, from ticket to tested pull request | Planned |
+| Builder | `skill-builder` | Build skills and agents, from ticket to tested pull request | Built, not released |
 | Design | `design-figma` | Design with Figma | Planned |
 | Design | `design-canvas` | Design with Claude Design (Claude only) | Planned |
 | Design | `design-pen` | Design with Pencil `.pen` files | Planned |
@@ -71,11 +73,11 @@ flowchart LR
 
 | Skill | Purpose | Status |
 | --- | --- | --- |
-| `skill-brainstorm` | Check the ticket, then write or update the spec | Planned |
-| `skill-validate` | Check the spec before planning: quality, security, ready to plan | Planned |
-| `skill-plan` | Split the approved spec into small phases | Planned |
-| `skill-build` | Write the evals first, then build one phase at a time | Planned |
-| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Planned |
+| `skill-brainstorm` | Check the ticket, confirm the requirements and the solution, then write or update the spec | Built, not released |
+| `skill-validate` | Check the spec before planning, and the plan before building | Built, not released |
+| `skill-plan` | Split the approved spec into small phases | Built, not released |
+| `skill-code` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | Built, not released |
+| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Built, not released |
 
 ## Install
 
@@ -127,7 +129,7 @@ See [docs/architecture/overview.architecture.md](docs/architecture/overview.arch
 
 - [docs/rules/README.md](docs/rules/README.md): index of all rules, with one file per topic: process, issues, branches, commits, pull requests, coding, skills, evals, validation, installation, releases, writing.
 - [AGENTS.md](AGENTS.md): instructions for AI agents working in this repo.
-- [docs/templates/](docs/templates): forms to copy for a [ticket](docs/templates/issue.template.md), a [spec](docs/templates/spec.template.md), a [validation report](docs/templates/validation.template.md), a [plan](docs/templates/plan.template.md), an [eval](docs/templates/eval.template.md), a [benchmark](docs/templates/benchmark.template.md) and a [pull request](docs/templates/pull-request.template.md). There is also one for a new [rule](docs/templates/rule.template.md) and one for a new [template](docs/templates/template.template.md).
+- [docs/templates/](docs/templates): forms to copy for a [ticket](docs/templates/issue.template.md), a [spec](docs/templates/spec.template.md), a [validation report](docs/templates/validation.template.md), a [plan](docs/templates/plan.template.md) and its [validation report](docs/templates/plan-validation.template.md), an [eval](docs/templates/eval.template.md), a [benchmark](docs/templates/benchmark.template.md) and a [pull request](docs/templates/pull-request.template.md). There is also one for a new [rule](docs/templates/rule.template.md) and one for a new [template](docs/templates/template.template.md).
 
 ## Roadmap
 
@@ -137,7 +139,7 @@ Work moves to the next milestone when the previous one is done. There are no dat
 | --- | --- | --- |
 | M1 Rules and templates | These documents, and the templates for validation reports, plans, evals and benchmarks | In progress |
 | M2 Marketplace structure | Plugin folders and manifests that load in Claude and Cursor | Planned |
-| M3 Builder | `skill-builder`: brainstorm, validate, plan, build, verify | Planned |
+| M3 Builder | `skill-builder`: brainstorm, validate, plan, code, verify | In progress |
 | M4 Pilot | Release `skill-builder` on Claude first, then on Cursor | Planned |
 | M5 Mobile flow | `repo-brain`, `design-figma`, `dev-react-native`, `qc-automation` | Planned |
 | M6 Full catalog | All remaining skills | Planned |

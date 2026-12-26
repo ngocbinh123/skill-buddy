@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status: proposal.** None of this is built yet. File names marked as planned may change during review.
+> **Status: partly built.** `plugins/skill-builder/` exists. The rest is a proposal. File names marked as planned may change during review.
 
 ## Repository structure
 
@@ -20,7 +20,7 @@ skill-buddy/
 ├── manual_install.py                    # planned: list, install and update skills by hand
 ├── .claude-plugin/marketplace.json      # planned: list of plugins for Claude
 ├── .cursor-plugin/marketplace.json      # planned: list of plugins for Cursor
-└── plugins/                             # planned
+└── plugins/                             # skill-builder exists, the others are planned
     └── <plugin>/
         ├── .claude-plugin/plugin.json   # manifest for Claude
         ├── .cursor-plugin/plugin.json   # manifest for Cursor
@@ -32,6 +32,7 @@ skill-buddy/
         │   └── scripts/
         │       ├── health_check.py
         │       └── install.py
+        ├── tests/                       # unit tests of the scripts
         └── evals/E<n>-<name>.md         # eval cases, written before the skill
 ```
 
@@ -258,7 +259,7 @@ The tools in this example are made up:
 
 ## How skill-builder works
 
-Five skills run in order. Each one writes a file in the target repo, and the next one reads it. The skills never read each other's folders.
+`skill-code` leads the flow. It starts the other four skills in order and does the build itself. Each skill writes a file in the target repo, and the next one reads it. The skills never read each other's folders. Each one can also be started alone.
 
 ```mermaid
 flowchart TD
@@ -272,9 +273,11 @@ flowchart TD
     V -->|GO| U1{User approves the spec?}
     U1 -->|No| S
     U1 -->|Yes| B[skill-plan]
-    B --> U2{User approves the plan?}
+    B --> W[skill-validate: check the plan]
+    W -->|NO-GO| B
+    W -->|GO| U2{User approves the plan?}
     U2 -->|No| B
-    U2 -->|Yes| D[skill-build: write the evals for a phase]
+    U2 -->|Yes| D[skill-code: write the evals for a phase]
     D --> D1[Run them: new cases fail, guard cases pass]
     D1 --> D2[Build the phase until its evals pass]
     D2 -->|next phase| D
@@ -283,18 +286,19 @@ flowchart TD
     R --> F{Works as the spec says?}
     F -->|Yes| U3{User accepts and agrees to a pull request?}
     U3 -->|Yes| G[Open the pull request]
-    U3 -->|No| Z[Stop and ask the user]
+    U3 -->|No, change the result| D
+    U3 -->|No, change the spec| S
     F -->|No| H{Retry limit reached?}
     H -->|No| D2
-    H -->|Yes| Z
+    H -->|Yes| Z[Stop and ask the user]
 ```
 
 | Skill | Reads | Writes |
 | --- | --- | --- |
 | `skill-brainstorm` | The ticket, and the current `spec.md` if there is one | `spec.md`, for a skill or an agent |
-| `skill-validate` | `spec.md` | `validation.md`. Each problem comes with a fix. The spec stays as it is. |
+| `skill-validate` | `spec.md`, later `plan.md` | `validation.md`, later `plan-validation.md`. Each problem comes with a fix. The spec and the plan stay as they are. |
 | `skill-plan` | An approved `spec.md` with a GO verdict | `plan.md` |
-| `skill-build` | An approved `plan.md` | The evals, then the skill or agent |
+| `skill-code` | All files of the run, to find the next step. For the build, an approved `plan.md` | The evals, then the skill or agent |
 | `skill-verify` | `spec.md`, the evals and the built result | `benchmark.md`, then the pull request after the user agrees. It never edits the skill. |
 
 - Without a complete ticket, `skill-brainstorm` stops. It says what is missing.
@@ -302,7 +306,8 @@ flowchart TD
 - Finding no problems is a valid result. It must not invent issues to fill a report.
 - `skill-plan` checks its own plan with a script: every spec item has a phase that builds it, and every phase is small.
 - The report and the plan belong to one exact version of the spec. If the spec changes, both are out of date and the next skill refuses them.
-- `skill-build` and `skill-verify` must work in both Claude and Cursor, so they do not depend on another vendor's skill.
+- After each step, a script reads the files and names the next one. So a run can stop and go on later. Every skill adds its step to `run.json`. See the [spec](../specs/skill-builder/spec.md#scope).
+- `skill-code` and `skill-verify` must work in both Claude and Cursor, so they do not depend on another vendor's skill.
 - An agent gets the same process as a skill. The spec says which of the two is built.
 
 ### Spec as the single source of truth

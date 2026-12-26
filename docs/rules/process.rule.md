@@ -4,11 +4,11 @@
 
 **Applies to:** Every ticket, from start to merge.
 
-**Template:** [spec.template.md](../templates/spec.template.md), [validation.template.md](../templates/validation.template.md), [plan.template.md](../templates/plan.template.md), [eval.template.md](../templates/eval.template.md), [benchmark.template.md](../templates/benchmark.template.md)
+**Template:** [spec.template.md](../templates/spec.template.md), [validation.template.md](../templates/validation.template.md), [plan-validation.template.md](../templates/plan-validation.template.md), [plan.template.md](../templates/plan.template.md), [eval.template.md](../templates/eval.template.md), [benchmark.template.md](../templates/benchmark.template.md)
 
 ## PROCESS-1: Spec-driven development
 
-**Rule:** Follow the order: ticket, spec, validation, approval, plan, build, test, real projects, pull request.
+**Rule:** Follow the order: ticket, spec, validation of the spec, approval, plan, validation of the plan, approval, build, test, real projects, pull request.
 
 **Why:** Skipped steps come back as rework.
 
@@ -63,7 +63,7 @@
 
 ## PROCESS-6: No old approvals
 
-**Rule:** A validation report and a plan belong to one exact version of the spec. Both hold its fingerprint: the SHA-256 of `spec.md` without the status line. If the fingerprint no longer matches, validate and plan again.
+**Rule:** A validation report and a plan belong to one exact version of the spec. Both hold its fingerprint: the SHA-256 of `spec.md` without the status line. The validation report of a plan holds the fingerprint of `plan.md` in the same way. If the fingerprint no longer matches, validate and plan again.
 
 **Why:** Otherwise a changed spec would be built on an approval that was given for something else.
 
@@ -84,7 +84,9 @@ flowchart TD
     S --> V{3. Validate the spec}
     V -->|NO-GO| S
     V -->|GO, owner approves| P[4. Plan]
-    P -->|owner approves| B[5. Build: evals first]
+    P --> W{Validate the plan}
+    W -->|NO-GO| P
+    W -->|GO, owner approves| B[5. Build: evals first]
     B --> E{6. Test}
     E -->|fail| B
     E -->|retry limit reached| U[Stop and ask the user]
@@ -100,7 +102,7 @@ flowchart TD
 | 1. Check the ticket | Read the issue on the board. Check that it has a goal, a scope and acceptance criteria, and that it is not a duplicate. | The ticket is complete. If not, stop and fix the ticket first. |
 | 2. Spec | For a new skill, copy the [template](../templates/spec.template.md). For an enhancement, read the current spec, trace the logic, then update the spec. | Every section is filled in. |
 | 3. Validate the spec | Check quality and harness, security, and whether the spec is clear enough to plan. | The verdict is GO and the project owner sets the spec to `Approved`. |
-| 4. Plan | Split the spec into small phases. Each phase works on its own and has one acceptance test. | Every spec item has a phase, no phase adds anything else, and the project owner approves the plan. |
+| 4. Plan | Split the spec into small phases. Each phase works on its own and has one acceptance test. Then validate the plan. | Every spec item has a phase, no phase adds anything else, the verdict on the plan is GO, and the project owner approves the plan. |
 | 5. Build | For each phase, write the evals and run them. New cases fail, guard cases pass. Then build until all pass. | All phases are built. |
 | 6. Test | Run all tests and evals end to end. | The pass mark is met and the token budget is kept. |
 | 7. Try on real projects | Run the skill on real projects. Record the results and the tokens used in `benchmark.md`. | The project owner accepts the results. |
@@ -115,7 +117,7 @@ The process as a whole takes a ticket and gives a merged pull request. The outpu
 | 1. Check the ticket | An issue on the board | A complete ticket in `In progress`, and a branch | Search for duplicates. Fix the ticket, not the spec. |
 | 2. Spec | The complete ticket. For an enhancement, also the current spec, evals and code | `spec.md` with status `Draft` | Say what and why, not how. Put unknowns under open questions. |
 | 3. Validate the spec | `spec.md` | `validation.md` with GO or NO-GO, then `spec.md` with status `Approved` | Report real problems only. Each one has a proposed fix. |
-| 4. Plan | The approved `spec.md` | `plan.md`, approved by the project owner | About 1 to 3 files and one acceptance test per phase. |
+| 4. Plan | The approved `spec.md` | `plan.md` and `plan-validation.md` with GO, then the plan approved by the project owner | About 1 to 3 files and one acceptance test per phase. |
 | 5. Build | The approved `plan.md` | The evals and the skill, one commit or more per phase | See the new cases fail before you build. Add nothing extra. |
 | 6. Test | The evals and the skill | The result of every eval | Never weaken an eval to make it pass. |
 | 7. Try on real projects | A skill that passes its evals, and real projects | `benchmark.md` | Work on a copy or in a separate worktree. A branch alone does not protect uncommitted files. |

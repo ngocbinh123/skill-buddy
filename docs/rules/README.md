@@ -35,7 +35,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [coding.rule.md](coding.rule.md) | Scripts, names, errors, tests, simple design | write a script |
 | [skills.rule.md](skills.rule.md) | Harness, evals, benchmark, lessons, languages | design or build a skill |
 | [evals.rule.md](evals.rule.md) | Eval cases, guard cases, results | write or run an eval |
-| [validation.rule.md](validation.rule.md) | Verdict, severity, findings | review a spec |
+| [validation.rule.md](validation.rule.md) | Verdict, severity, findings | review a spec or a plan |
 | [installation.rule.md](installation.rule.md) | Plugins, health check, installers | package or install a plugin |
 | [releases.rule.md](releases.rule.md) | Release branch, tag, marketplaces | are asked to release |
 | [writing.rule.md](writing.rule.md) | Language and style | write any text |

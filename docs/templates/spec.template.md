@@ -13,6 +13,7 @@ Delete all comments and replace every <placeholder>.
 - **Status:** Draft <!-- Draft or Approved. Only the user sets Approved. -->
 - **Issue:** #<number>
 - **Builds:** <skill or agent>
+- **Paths:** <folders and files of the result, relative to the repo, separated by commas. The evals are in a folder `evals/` in one of them.>
 
 ## Goal
 

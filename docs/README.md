@@ -13,6 +13,8 @@ docs/
     ├── spec.md
     ├── validation.md
     ├── plan.md
+    ├── plan-validation.md                 # written by skill-builder
+    ├── run.json                           # written by skill-builder
     └── benchmark.md
 ```
 

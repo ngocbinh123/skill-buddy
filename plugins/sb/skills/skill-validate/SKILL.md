@@ -38,7 +38,7 @@ If the file is absent or is still the empty form, stop and say so. Every other p
 
 ## 3. Review
 
-For a spec, read the ticket with `python3 <skill>/scripts/repository.py ticket --ticket <number>`. If GitHub cannot be asked, ask the user to paste the ticket.
+For a spec, read the ticket with `python3 <skill>/scripts/repository.py ticket --ticket <number>`. If GitHub cannot be asked, use the text that the user pasted in this chat, or ask for it.
 
 Read the whole file as if someone else wrote it. If you wrote it in this chat, let a fresh agent do the review if your tool has one. Give it the files and the checks, not your opinion.
 

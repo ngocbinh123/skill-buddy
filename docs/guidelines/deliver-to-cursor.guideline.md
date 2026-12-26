@@ -6,7 +6,7 @@
 
 > **Status:** The import from GitHub works, checked on 2026-12-26 with the Cursor CLI. The public marketplace was not tried yet. The steps for the app come from the official Cursor docs, read on 2026-12-24.
 
-Merging and delivering are two separate things. A merge only puts the files in the repo. It does not deliver anything to users.
+A merge publishes a beta at most. Users get a new version only after a release.
 
 ```mermaid
 flowchart LR
@@ -14,9 +14,9 @@ flowchart LR
         P[1. Prepare] --> T[2. Test] --> G[3. Merge]
     end
     subgraph Y[Deliver]
-        R[4. Release a tag] --> M[5. Deliver to Cursor]
+        R[4. Release] --> M[5. Deliver to Cursor]
     end
-    G -.->|owner asks for a release| R
+    G -.->|owner starts the release| R
 ```
 
 ## 1. Prepare
@@ -42,13 +42,13 @@ Source: [Test plugins locally](https://docs.grok.com/build/agents-window/plugins
 
 Open a pull request and merge it as usual. The work on the ticket ends here.
 
-## 4. Release a tag
+## 4. Release
 
-Start only when the project owner asks. Follow the [release steps](../rules/releases.rule.md#steps) up to the tag.
+The project owner starts the workflow **Release**, see [Release](deliver-to-claude.guideline.md#release). It is the same release as for Claude Code.
 
 ## 5. Deliver to Cursor
 
-Cursor must serve the tag, not the latest commit. So the entry in [.cursor-plugin/marketplace.json](../../.cursor-plugin/marketplace.json) names the tag, in the same form as the list for Claude Code: `source` with `git-subdir`, `url`, `path` and `ref`. A test compares both lists.
+Cursor must serve a release, not the latest commit. So the entry in [.cursor-plugin/marketplace.json](../../.cursor-plugin/marketplace.json) names the tag of a release, in the same form as the list for Claude Code: `source` with `git-subdir`, `url`, `path` and `ref`. A test compares both lists.
 
 Never write only a path there. Cursor then looks for the branch `main`, which this repo does not have, and shows "Error loading plugin" ([#41](https://github.com/ngocbinh123/skill-buddy/issues/41)).
 
@@ -60,9 +60,10 @@ Never write only a path there. Cursor then looks for the branch `main`, which th
 
 ## Update a plugin
 
-Raise `version`, then go through all steps again. Cursor also reviews every update in the public marketplace. The docs do not say how to send one in.
+A release does not reach Cursor by itself yet. After it works in Cursor, change `ref` in [.cursor-plugin/marketplace.json](../../.cursor-plugin/marketplace.json) to the new tag, in a pull request. The tag exists already, so no install breaks. Cursor also reviews every update in the public marketplace. The docs do not say how to send one in.
 
 ## Not known yet
 
+- If an entry can name the branch `stable`, as in the list for Claude Code. It was not tried, because it needs an account of Cursor. Then no change by hand is needed.
 - How a user of the app updates a repo that they imported. In the CLI it is `agent plugin marketplace update <name>`.
 - If the public marketplace accepts an entry with a tag, and how long the review takes.

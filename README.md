@@ -58,7 +58,7 @@ flowchart LR
 | Area | Skill | Purpose | Status |
 | --- | --- | --- | --- |
 | Core | `repo-brain` | Repo profile, custom rules, second brain | Planned |
-| Builder | `sb` | Build skills and agents, from idea or ticket to tested pull request | Released, 0.2.2 |
+| Builder | `sb` | Build skills and agents, from idea or ticket to tested pull request | [Released](https://github.com/ngocbinh123/skill-buddy/releases) |
 | Design | `design-figma` | Design with Figma | Planned |
 | Design | `design-canvas` | Design with Claude Design (Claude only) | Planned |
 | Design | `design-pen` | Design with Pencil `.pen` files | Planned |
@@ -76,11 +76,11 @@ flowchart LR
 
 | Skill | Purpose | Status |
 | --- | --- | --- |
-| `skill-brainstorm` | Ask about the idea or check the ticket, confirm requirements and solution, then write or update the spec | Released, 0.2.2 |
-| `skill-validate` | Check the spec before planning, and the plan before building | Released, 0.2.2 |
-| `skill-plan` | Split the approved spec into small phases | Released, 0.2.2 |
-| `skill-cook` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | Released, 0.2.2 |
-| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Released, 0.2.2 |
+| `skill-brainstorm` | Ask about the idea or check the ticket, confirm requirements and solution, then write or update the spec | [Released](https://github.com/ngocbinh123/skill-buddy/releases) |
+| `skill-validate` | Check the spec before planning, and the plan before building | [Released](https://github.com/ngocbinh123/skill-buddy/releases) |
+| `skill-plan` | Split the approved spec into small phases | [Released](https://github.com/ngocbinh123/skill-buddy/releases) |
+| `skill-cook` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | [Released](https://github.com/ngocbinh123/skill-buddy/releases) |
+| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | [Released](https://github.com/ngocbinh123/skill-buddy/releases) |
 
 ## Install
 
@@ -125,6 +125,7 @@ The health check reports one state per skill, with the reason.
 - Update from the marketplace you installed from.
 - In Claude Code, updates are off until you turn them on: type `/plugin`, open the **Marketplaces** tab, select `skill-buddy` and turn on auto-update. To update once, choose **Update marketplace** there.
 - In Cursor, see [Update](docs/guidelines/install-from-cursor.guideline.md#update).
+- To try the next version before its release, see [Try a beta](docs/guidelines/try-a-beta.guideline.md). It also says how to go back to an old version.
 - An update never changes the `.skill-buddy/` folder in your repo.
 
 ## Second brain

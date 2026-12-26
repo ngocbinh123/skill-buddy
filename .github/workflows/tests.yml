@@ -1,0 +1,21 @@
+name: Tests
+
+# No path filter: a required check that does not run would block the merge.
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: tests
+    # Newer images do not have Python 3.9, the oldest version that we support.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.9"
+      - run: npm install --global @anthropic-ai/claude-code@2.1.358
+      - run: python scripts/publish.py check

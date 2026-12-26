@@ -18,6 +18,9 @@ skill-buddy/
 │   ├── guidelines/
 │   ├── templates/
 │   └── specs/<plugin>/
+├── .github/workflows/                   # tests, beta and release
+├── scripts/publish.py                   # checks the plugin and publishes it
+├── tests/                               # unit tests of publish.py
 ├── manual_install.py                    # planned: list, install and update skills by hand
 ├── .claude-plugin/marketplace.json      # list of plugins for Claude
 ├── .cursor-plugin/marketplace.json      # list of plugins for Cursor
@@ -77,13 +80,14 @@ Checked on 2026-12-24. The Claude tests used Claude Code 2.1.358 and a throwaway
 - `claude plugin validate --strict` passed. Install and update worked, and the version came from the Claude manifest.
 - A broken `.cursor-plugin/plugin.json` did not change the validation result, so Claude does not check that file.
 - An entry with `ref` set to a tag installed the tagged version, not the newer commit.
+- An entry with `ref` set to a branch: users got the new version after the branch moved. Tested on 2026-12-26.
 - The installed copy held both manifests and the skill, but not a file that lay next to the plugin folder.
 
 What this means for the design:
 
 - One folder with both manifests stays the plan. It works in both tools.
 - Claude users get a new version only when `version` in `.claude-plugin/plugin.json` changes.
-- Both lists name the tag, as [RELEASE-2](../rules/releases.rule.md#steps) expects.
+- On `master`, the list for Claude Code names the branch `stable`, which holds the last release. The list for Cursor names the tag of a release, because a branch was not tried there. The lists of a published version name its own tag. See [releases.rule.md](../rules/releases.rule.md#how-it-works).
 - The Cursor docs moved to `docs.grok.com` and now call the product "Grok Build". The manifest folder is still `.cursor-plugin/`. We keep the name Cursor here until the project owner decides.
 - That product also has a terminal version. It reads Claude marketplaces and plugins without setup ([docs](https://docs.grok.com/build/features/skills-plugins-marketplaces#claude-code-compatibility)). We have not tested this.
 

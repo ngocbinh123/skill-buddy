@@ -1,3 +1,5 @@
+<img src="assets/logo.png" alt="Logo of sb" width="96">
+
 # sb: build skills and agents
 
 Turn an idea into a tested skill or agent. You say what you want and make the decisions. `sb`, short for skill-buddy, asks what is not clear, writes the spec and the plan, builds, tests and opens the pull request.

@@ -24,6 +24,10 @@ class MarketplaceTest(unittest.TestCase):
         for folder in (".claude-plugin", ".cursor-plugin"):
             self.assertEqual(find_entry(folder)["source"]["ref"], f"{PLUGIN.name}-v{version}", folder)
 
+    def test_logo_is_in_the_plugin(self):
+        logo = read_json(PLUGIN / ".cursor-plugin" / "plugin.json")["logo"]
+        self.assertTrue((PLUGIN / logo).is_file())
+
     def test_users_of_the_old_name_are_led_to_the_new_one(self):
         self.assertEqual(read_json(REPO / ".claude-plugin" / "marketplace.json")["renames"], {"skill-builder": PLUGIN.name})
 

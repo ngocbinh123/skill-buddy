@@ -33,6 +33,7 @@ skill-buddy/
         │   └── scripts/
         │       ├── health_check.py
         │       └── install.py
+        ├── assets/                      # logo
         ├── tests/                       # unit tests of the scripts
         └── evals/E<n>-<name>.md         # eval cases, written before the skill
 ```

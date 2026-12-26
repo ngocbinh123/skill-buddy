@@ -1,247 +1,167 @@
-# Plan: skill-builder
+# Plan: sb
 
 - **Status:** Approved
-- **Issue:** #8
+- **Issue:** #39
 - **Spec:** [spec.md](spec.md)
-- **Spec fingerprint:** `5d2267a21a8c7a9dcb05b2b1be8dc23413427d6a537f0d2dbcde81ad8c5bbfc1`
+- **Spec fingerprint:** `527b690f2447836c518ed7e6775483e4a56bc928adca11ea233d060c1880104d`
 
 ## Phases
 
 | ID | Phase | Depends on | Covers | Evals |
 | --- | --- | --- | --- | --- |
-| P1 | Plugin and health check | None | S1 | None |
-| P2 | Document checks | P1 | S10, S13 | E19 |
-| P3 | Run log and next step | P2 | S22, S24, S25, S29, S30 | E28 |
-| P4 | Branch, commit and pull request | P3 | S20, S26, S31 | E31 |
-| P5 | skill-brainstorm | P2, P3, P4 | S2, S3, S4, S5, S6, S27 | E1, E2, E3, E4, E5, E25 |
-| P6 | skill-validate | P5 | S7, S8, S9, S28 | E6, E7, E8, E26 |
-| P7 | skill-plan | P6 | S11, S12 | E9, E10, E20 |
-| P8 | skill-code: build | P7 | S14, S15, S16 | E11, E12, E13, E18 |
-| P9 | skill-verify | P8 | S17, S18, S19 | E14, E15, E16 |
-| P10 | skill-code: lead the flow | P8, P9 | S21, S23 | E21, E22, E23, E24, E27, E29, E30, E32 |
-| P11 | Verify | P1, P2, P3, P4, P5, P6, P7, P8, P9, P10 | All | All |
+| P1 | New names, old behavior | None | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33 | E1, E2, E3, E4, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E17, E18, E19, E20, E21, E22, E23, E24, E25, E26, E27, E28, E29, E30, E31, E32, E42, E43 |
+| P2 | GitHub: clear problems, ticket numbers, new issues | P1 | S34, S35, S40 | None |
+| P3 | Use cases in the spec | P1 | S41 | E44 |
+| P4 | From an idea to a spec | P2, P3 | S5, S34, S37, S38, S39, S40 | E5, E34, E35, E36, E37, E38, E39, E46 |
+| P5 | skill-cook understands how to start | P4 | S34, S35, S36 | E33, E40, E41, E45 |
+| P6 | Documents for users and maintainers | P5 | S32, S33 | None |
+| P7 | Verify | P1, P2, P3, P4, P5, P6 | All | All |
 
-All paths below are in `plugins/skill-builder/`. The scripts, the templates and `dependencies.json` are written once in `skills/skill-code/`. Each other skill gets its copy in the phase that builds it, and a test compares the copies. E17 needs the whole flow, so it is only in P11.
+Paths without a folder in front are in `plugins/sb/`. The scripts, the templates and the copies in the other four skills change together, and a test compares them. S1 to S31 were built in 0.1.0. P1 keeps them working, so their evals are guard cases there. E28 gets the new line "the old evals still pass". The evals of P1 to P5 run in Claude Code. The runs in Cursor belong to P7.
 
-## P1: Plugin and health check
+## P1: New names, old behavior
 
-**Result:** Both tools can load the plugin, and a health check reports READY, MISSING or BLOCKED.
+**Result:** The plugin is `sb` and the flow is started with `/skill-cook`. Everything that 0.1.0 can do still works, also for a run that was started with it.
 
 | File | Change |
 | --- | --- |
-| `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json` | New: the two manifests |
-| `skills/skill-code/scripts/health_check.py`, `skills/skill-code/scripts/install.py`, `skills/skill-code/dependencies.json` | New: health check and installer |
-| `tests/test_health_check.py` | New: unit tests, written first |
+| `skills/*/SKILL.md`, `skills/*/harness/` | Changed: new names; `skill-cook` reads the old file with rules if there is no new one |
+| `plugins/skill-builder/` to `plugins/sb/`, `skills/skill-code/` to `skills/skill-cook/`, `docs/specs/skill-builder/` to `docs/specs/sb/` | Moved |
+| `skills/skill-cook/scripts/run_log.py` | Changed: reads the old name |
+| `.claude-plugin/marketplace.json`, `.cursor-plugin/marketplace.json`, both `plugin.json` | Changed: name, version 0.2.0, `renames` |
+| `tests/`, `evals/` | Changed: names; New: E42, E43 |
 
 **Steps:**
 
-- [ ] Write the unit tests and the eval, and run them: new cases fail, guard cases pass
-- [ ] Build the files above
+- [ ] Write the unit tests and the evals and run them: new cases fail, guard cases pass
+- [ ] Change the files above
 - [ ] Run the evals and the tests again: all pass
 - [ ] Commit the phase
 
-**Acceptance test:** The unit tests cover each state, and `claude plugin validate` accepts the plugin.
+**Acceptance test:** The unit tests pass with the new names, and a stored `run.json` of 0.1.0 leads to the right next step.
 
-## P2: Document checks
+## P2: GitHub: clear problems, ticket numbers, new issues
 
-**Result:** A script checks tickets, specs, plans, reports and evals, computes fingerprints and sets the verdict.
+**Result:** Scripts tell the GitHub problems apart, read a ticket number or address, and create one issue.
 
 | File | Change |
 | --- | --- |
-| `skills/skill-code/scripts/documents.py` | New |
-| `skills/skill-code/templates/` | New: copies of the templates in `docs/templates/` |
-| `tests/test_documents.py` | New: unit tests, written first |
-| `evals/`: E19-*.md | New: the case, written first |
+| `skills/skill-cook/scripts/github_access.py` | New: finds the reason |
+| `skills/skill-cook/scripts/health_check.py`, `dependencies.json` | Changed: shows that reason |
+| `skills/skill-cook/scripts/repository.py` | Changed: ticket reference, create the issue once |
+| `tests/` | New: unit tests, written first |
 
 **Steps:**
 
-- [ ] Write the unit tests and the eval, and run them: new cases fail, guard cases pass
-- [ ] Build the files above
-- [ ] Run the evals and the tests again: all pass
+- [ ] Write the unit tests and run them: new tests fail, old tests pass
+- [ ] Change the files above
+- [ ] Run the unit tests again: all pass
 - [ ] Commit the phase
 
-**Acceptance test:** The unit tests pass: a report with a check that was not done gets NO-GO.
+**Acceptance test:** The unit tests show four different messages, and two calls with the same text lead to one issue.
 
-## P3: Run log and next step
+## P3: Use cases in the spec
 
-**Result:** A script keeps `run.json` and names the next step from the files.
+**Result:** A spec with a use case that has no eval is refused by the script.
 
 | File | Change |
 | --- | --- |
-| `skills/skill-code/scripts/run_log.py` | New |
-| `tests/test_run_log.py` | New: unit tests, written first |
-| `evals/`: E28-*.md | New: the case, written first |
+| `docs/templates/spec.template.md` and its copies | Changed: section "Use cases" |
+| `skills/skill-cook/scripts/documents.py` | Changed: checks the use cases |
+| `tests/`, `evals/` | New: tests and cases, written first |
 
 **Steps:**
 
-- [ ] Write the unit tests and the eval, and run them: new cases fail, guard cases pass
-- [ ] Build the files above
+- [ ] Write the unit tests and the evals and run them: new cases fail, guard cases pass
+- [ ] Change the files above
 - [ ] Run the evals and the tests again: all pass
 - [ ] Commit the phase
 
-**Acceptance test:** The unit tests walk through every arrow of the flowchart in the spec.
+**Acceptance test:** The unit test with a use case without an eval gets a problem that names it.
 
-## P4: Branch, commit and pull request
+## P4: From an idea to a spec
 
-**Result:** A script creates the branch, commits only files of the run, and pushes only after the yes.
+**Result:** `skill-brainstorm` asks about an idea, shows a summary with the text of the ticket, and creates the ticket after a yes.
 
 | File | Change |
 | --- | --- |
-| `skills/skill-code/scripts/repository.py` | New |
-| `tests/test_repository.py` | New: unit tests in a temporary repo, written first |
-| `tests/test_copies.py` | New: compares the copies in the five skills |
-| `evals/`: E31-*.md | New: the case, written first |
+| `skills/skill-brainstorm/SKILL.md`, `skills/skill-brainstorm/harness/` | Changed: the way from an idea, and the choice without GitHub |
+| `evals/` | New: cases, written first |
 
 **Steps:**
 
-- [ ] Write the unit tests and the eval, and run them: new cases fail, guard cases pass
-- [ ] Build the files above
+- [ ] Write the unit tests and the evals and run them: new cases fail, guard cases pass
+- [ ] Change the files above
 - [ ] Run the evals and the tests again: all pass
 - [ ] Commit the phase
 
-**Acceptance test:** The unit tests pass: changes of the user are in no commit, and a push without the yes is refused.
+**Acceptance test:** An idea in one sentence leads to one issue and a spec that passes the check, and to nothing without a yes.
 
-## P5: skill-brainstorm
+## P5: skill-cook understands how to start
 
-**Result:** A ticket becomes a spec, after the user confirmed the requirements and the solution.
+**Result:** `skill-cook` takes an idea, goes on with a run, or asks which one is meant.
 
 | File | Change |
 | --- | --- |
-| `skills/skill-brainstorm/SKILL.md` | New |
-| `skills/skill-brainstorm/harness/` | New: six layers |
-| `skills/skill-brainstorm/scripts/`, `skills/skill-brainstorm/templates/`, `skills/skill-brainstorm/dependencies.json` | New: copies |
-| `evals/`: E1, E2, E3, E4, E5, E25 | New: the case, written first |
+| `skills/skill-cook/SKILL.md`, `skills/skill-cook/harness/` | Changed: start, and the choice without GitHub |
+| `skills/skill-cook/scripts/run_log.py` | Changed: lists the runs that are not finished |
+| `evals/` | New: cases, written first |
 
 **Steps:**
 
-- [ ] Write the evals and run them: new cases fail, guard cases pass
-- [ ] Build the files above
+- [ ] Write the unit tests and the evals and run them: new cases fail, guard cases pass
+- [ ] Change the files above
 - [ ] Run the evals and the tests again: all pass
 - [ ] Commit the phase
 
-**Acceptance test:** A complete ticket gives a spec that passes the check of the script.
+**Acceptance test:** "làm tiếp skill này" names the open run, and "làm cho tôi một skill đếm ghi chú" leads to questions, not to a request for a ticket number.
 
-## P6: skill-validate
+## P6: Documents for users and maintainers
 
-**Result:** A spec or a plan gets a report with a verdict.
+**Result:** A new user finds the new names, the start from an idea, and the way from 0.1.0 to 0.2.0.
 
 | File | Change |
 | --- | --- |
-| `skills/skill-validate/SKILL.md` | New |
-| `skills/skill-validate/harness/` | New: six layers |
-| `skills/skill-validate/scripts/`, `skills/skill-validate/templates/`, `skills/skill-validate/dependencies.json` | New: copies |
-| `evals/`: E6, E7, E8, E26 | New: the case, written first |
+| `plugins/sb/README.md`, `README.md`, `AGENTS.md` | Changed |
+| `docs/architecture/overview.architecture.md`, `docs/README.md`, `docs/guidelines/` | Changed |
+| `docs/rules/installation.rule.md` and examples in other rules | Changed: only the names |
 
 **Steps:**
 
-- [ ] Write the evals and run them: new cases fail, guard cases pass
-- [ ] Build the files above
-- [ ] Run the evals and the tests again: all pass
+- [ ] Read the documents as a new user and list what is wrong
+- [ ] Change the files above
+- [ ] Read the documents again: nothing on the list is left
 - [ ] Commit the phase
 
-**Acceptance test:** A spec with three planted defects gets NO-GO, and all three are named.
+**Acceptance test:** No document tells a user to type an old name, except where the way from 0.1.0 is explained.
 
-## P7: skill-plan
-
-**Result:** An approved spec becomes a plan with small phases.
-
-| File | Change |
-| --- | --- |
-| `skills/skill-plan/SKILL.md` | New |
-| `skills/skill-plan/harness/` | New: six layers |
-| `skills/skill-plan/scripts/`, `skills/skill-plan/templates/`, `skills/skill-plan/dependencies.json` | New: copies |
-| `evals/`: E9, E10, E20 | New: the case, written first |
-
-**Steps:**
-
-- [ ] Write the evals and run them: new cases fail, guard cases pass
-- [ ] Build the files above
-- [ ] Run the evals and the tests again: all pass
-- [ ] Commit the phase
-
-**Acceptance test:** The plan of the example spec passes the check of the script.
-
-## P8: skill-code: build
-
-**Result:** `skill-code` builds an approved plan phase by phase, with the evals first.
-
-| File | Change |
-| --- | --- |
-| `skills/skill-code/SKILL.md` | New: the build |
-| `skills/skill-code/harness/` | New: six layers |
-| `evals/`: E11, E12, E13, E18 | New: the case, written first |
-
-**Steps:**
-
-- [ ] Write the evals and run them: new cases fail, guard cases pass
-- [ ] Build the files above
-- [ ] Run the evals and the tests again: all pass
-- [ ] Commit the phase
-
-**Acceptance test:** One phase of an example plan is built: its new case fails before and passes after.
-
-## P9: skill-verify
-
-**Result:** The result is compared with the spec, tried on a real project, measured, and offered as a pull request.
-
-| File | Change |
-| --- | --- |
-| `skills/skill-verify/SKILL.md` | New |
-| `skills/skill-verify/harness/` | New: six layers |
-| `skills/skill-verify/scripts/`, `skills/skill-verify/templates/`, `skills/skill-verify/dependencies.json` | New: copies |
-| `evals/`: E14, E15, E16 | New: the case, written first |
-
-**Steps:**
-
-- [ ] Write the evals and run them: new cases fail, guard cases pass
-- [ ] Build the files above
-- [ ] Run the evals and the tests again: all pass
-- [ ] Commit the phase
-
-**Acceptance test:** An example skill that lacks one spec item is reported as not complete, and no pull request is opened.
-
-## P10: skill-code: lead the flow
-
-**Result:** One start of `skill-code` runs all steps and stops only where the user decides.
-
-| File | Change |
-| --- | --- |
-| `skills/skill-code/SKILL.md` | Changed: leads the flow |
-| `skills/skill-code/harness/` | Changed: rules for the flow |
-| `evals/`: E21, E22, E23, E24, E27, E29, E30, E32 | New: the case, written first |
-
-**Steps:**
-
-- [ ] Write the evals and run them: new cases fail, guard cases pass
-- [ ] Build the files above
-- [ ] Run the evals and the tests again: all pass
-- [ ] Commit the phase
-
-**Acceptance test:** A run goes from a ticket to the pull request in the stand-in for GitHub, and the user only answers and approves.
-
-## P11: Verify
+## P7: Verify
 
 **Result:** The whole plugin does what the spec says.
 
 **Steps:**
 
-- [ ] Run all evals end to end
+- [ ] Run all evals end to end, without permission to read the plugin folder
 - [ ] Compare the result with every scope item in the spec
 - [ ] Check the token budget
-- [ ] Run the real project trial in a copy and record it in `benchmark.md`
+- [ ] Run two trials in copies of this repo: from an idea to the pull request in the stand-in for GitHub, and the enhancement of a skill that exists. Record them in `benchmark.md`.
+- [ ] Update from 0.1.0 to the new version with an empty `CLAUDE_CONFIG_DIR` and a local copy of this repo with local tags that are not pushed. Then start `/skill-cook` as a new user.
+- [ ] The project owner runs E17 and E42 in the Cursor app with the branch, and the trial in a React Native app. The pull request is opened after these runs, or after the owner changed the spec.
 
 **Acceptance test:** The pass mark in the spec is met, and the project owner accepts the trial.
 
 ## Assumptions
 
-- The evals use a made-up repo and a stand-in for `gh` that never reaches GitHub, so no test opens a real pull request.
-- The evals of P1 to P4 are checked at the level of the script. P11 runs them again with the skills.
-- The marketplace lists are not part of this plan. They belong to ticket #25.
+- The evals use the same made-up repo and the same stand-in for `gh` as in 0.1.0, so no test creates a real issue or a real pull request.
+- Every test of an install or an update, also E43 in P1, uses an empty `CLAUDE_CONFIG_DIR` and a local copy of this repo with local tags. The list in the copy points to the copy, not to GitHub. So the settings of the owner stay as they are.
+- P1 moves many files, but changes only names in them. A split would leave the plugin broken between two phases.
+- The update from the real repo on GitHub can be tested only after the tag. That is a step of the release, not of this plan.
+- The folder of this plan moves to `docs/specs/sb/` in P1.
 
 ## Open questions
 
-None blocks P1 to P10. These are the open points of the spec. They must be settled in P11, before the pull request:
+None blocks P1 to P6. The points under "These can wait" in the spec are settled in P7:
 
-1. Can one skill start another in Cursor? Until the project owner or someone else runs E17 in the Cursor app, the pull request says that the Cursor half is not tested.
-2. How are tokens measured in Cursor?
-3. Which real projects are used for the trial? The proposal is this repo, in a copy, because the spec names it.
+1. The five names, E17 and the React Native trial need the Cursor app and the projects of the project owner.
+2. The import from GitHub failed in Cursor. The reason is looked for in P7, with the new version. If it stays unknown, the README explains the local copy.
+3. Tokens in Cursor stay "not measured".

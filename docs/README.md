@@ -19,7 +19,7 @@ docs/
     └── benchmark.md
 ```
 
-GitHub Pages serves [the web page](https://ngocbinh123.github.io/skill-buddy/) from the branch `master` and the folder `/docs`. With the folder `/ (root)` it shows the README instead. `CNAME` holds the domain. Change it with a pull request, because GitHub cannot write to the protected branch.
+GitHub Pages serves [the web page](https://skillbuddy.ngocbinh.dev/) from the branch `master` and the folder `/docs`. With the folder `/ (root)` it shows the README instead. `CNAME` holds the domain. Change it with a pull request, because GitHub cannot write to the protected branch.
 
 ## Where does a document go?
 

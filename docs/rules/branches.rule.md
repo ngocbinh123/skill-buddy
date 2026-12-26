@@ -52,5 +52,5 @@
 
 **Check:** Script
 
-- **Good:** The owner asks to release `skill-builder` 1.0.0, so `release/skill-builder-1.0.0` is created.
-- **Bad:** `release/skill-builder-1.0.0` is created to finish open work.
+- **Good:** The owner asks to release `sb` 1.0.0, so `release/sb-1.0.0` is created.
+- **Bad:** `release/sb-1.0.0` is created to finish open work.

@@ -1,0 +1,22 @@
+{
+  "supported_os": [
+    "macos",
+    "linux",
+    "windows"
+  ],
+  "dependencies": [
+    {
+      "name": "Git",
+      "check": [
+        "git",
+        "--version"
+      ],
+      "min_version": "2.5",
+      "help": "Install Git from https://git-scm.com."
+    },
+    {
+      "name": "GitHub access",
+      "script": "github_access.py"
+    }
+  ]
+}

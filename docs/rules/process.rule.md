@@ -127,6 +127,6 @@ All Markdown files in this table are in `docs/specs/<plugin>/`. A ticket that do
 
 The project owner approves the spec and the plan while the work goes on. They do not need pull requests of their own.
 
-`skill-builder` will automate these steps. Until it exists, we follow them by hand.
+`sb` will automate these steps. Until it exists, we follow them by hand.
 
 If the build shows that the spec is wrong, change the spec first, then validate it and get it approved again.

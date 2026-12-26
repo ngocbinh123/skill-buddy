@@ -25,8 +25,8 @@
 
 **Check:** Script
 
-- **Good:** A fix for `skill-builder-v1.0.0` is released as `skill-builder-v1.0.1`.
-- **Bad:** Move `skill-builder-v1.0.0` to a newer commit.
+- **Good:** A fix for `sb-v1.0.0` is released as `sb-v1.0.1`.
+- **Bad:** Move `sb-v1.0.0` to a newer commit.
 
 ## Reference
 

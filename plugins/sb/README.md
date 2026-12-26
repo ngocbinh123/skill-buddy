@@ -1,0 +1,107 @@
+# sb: build skills and agents
+
+Turn an idea into a tested skill or agent. You say what you want and make the decisions. `sb`, short for skill-buddy, asks what is not clear, writes the spec and the plan, builds, tests and opens the pull request.
+
+> Early version. Tested in Claude Code on Linux. In Cursor on macOS the skills start, but a full run was not tested. Not tested on Windows.
+
+## What you need
+
+| Tool | Check it with |
+| --- | --- |
+| Python 3.9 or later | `python3 --version` |
+| Git | `git --version` |
+| [GitHub CLI](https://cli.github.com), logged in | `gh auth status` |
+
+You also need a repo on GitHub in which you may push a branch.
+
+## Install in Claude Code
+
+Run these two commands in a terminal:
+
+```bash
+claude plugin marketplace add ngocbinh123/skill-buddy
+```
+
+```bash
+claude plugin install sb@skill-buddy
+```
+
+Then turn on updates, because Claude Code does not do it for you: start Claude Code, type `/plugin`, open the **Marketplaces** tab, select `skill-buddy` and turn on auto-update.
+
+For Cursor, see [Install a skill in Cursor](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/guidelines/install-from-cursor.guideline.md).
+
+## Use it
+
+1. Open your repo in Claude Code or Cursor and type your idea. One sentence is enough:
+
+   ```text
+   /skill-cook a skill that counts the notes in my repo
+   ```
+
+2. Answer the questions: who uses it, how it runs, what it must never do, and what must be tested. Each question comes with a proposed answer, so often "yes to all" is enough.
+3. Decide when it asks. It waits for you at four points, and more often only if something is unclear or goes wrong:
+
+   | It shows | You decide |
+   | --- | --- |
+   | Requirements, use cases, possible solutions and the text of the issue | Is this what you want? After your yes it creates the issue. |
+   | The spec | Approve it, or ask for a change |
+   | The plan | Approve it, or ask for a change |
+   | The test results | Accept them and agree to the pull request, or ask for a change |
+
+If you already have an issue with goal, scope and acceptance criteria, type `/skill-cook #5`.
+
+Nothing is pushed before you agree to the pull request, and it never merges. You can stop at any time and type "continue building this skill" later.
+
+In our two trial runs, a small skill took 7 minutes and a larger one 30 minutes. It uses many tokens: see the [benchmark](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/specs/sb/benchmark.md).
+
+## The five skills
+
+`skill-cook` starts the others for you. You can also start each one alone.
+
+| Skill | What it does | Say |
+| --- | --- | --- |
+| `skill-cook` | Leads the whole way and builds | "build a skill that ...", "làm cho tôi một skill ..." |
+| `skill-brainstorm` | Turns the idea or the issue into a spec | "I have an idea for a skill", "tôi có ý tưởng làm một skill" |
+| `skill-validate` | Checks the spec or the plan | "validate this skill spec", "kiểm tra spec của skill này" |
+| `skill-plan` | Splits the spec into small phases | "plan the build of this skill", "lên plan build skill này" |
+| `skill-verify` | Tests the result, measures it and opens the pull request | "verify this skill end to end", "chạy thử và đánh giá skill này" |
+
+## What it writes into your repo
+
+- `docs/specs/<name>/`: the spec, the plan, the reports, the benchmark and a log of the run.
+- The skill or agent, in the folder that you choose.
+- One branch for the issue. Your other changes are not touched and not committed.
+
+## Update
+
+New versions are listed on the [releases page](https://github.com/ngocbinh123/skill-buddy/releases) with what changed.
+
+- **With auto-update:** Claude Code loads the new version when you start it the next time after the download.
+- **By hand:** type `/plugin`, open the **Marketplaces** tab, select `skill-buddy` and choose **Update marketplace**. Then restart Claude Code.
+
+### From 0.1.0
+
+The plugin was called `skill-builder`, and `skill-cook` was called `skill-code`. The other names are the same.
+
+- **Claude Code:** choose **Update marketplace** as above, then restart. The new plugin takes the place of the old one, and a run that you started goes on.
+- **Cursor:** remove the old plugin and install the new one.
+- If you have your own rules in `.skill-buddy/skills/skill-code.md`, rename the file to `skill-cook.md`. The old file is still read.
+
+## Remove
+
+```bash
+claude plugin uninstall sb@skill-buddy
+```
+
+The files in your repo stay.
+
+## If it does not work
+
+| Problem | Try this |
+| --- | --- |
+| It says `BLOCKED` | Do what the reason says, usually install a tool or run `gh auth login` |
+| Claude answers without the skill | Type `/skill-cook` and then your idea |
+| It names a problem with GitHub | Do the step that it names, or choose to go on without GitHub |
+| Something else | [Open an issue](https://github.com/ngocbinh123/skill-buddy/issues) |
+
+License: [MIT](LICENSE).

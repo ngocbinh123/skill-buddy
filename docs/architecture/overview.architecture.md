@@ -1,10 +1,10 @@
 # Architecture
 
-> **Status: partly built.** `plugins/skill-builder/` exists. The rest is a proposal. File names marked as planned may change during review.
+> **Status: partly built.** `plugins/sb/` exists. The rest is a proposal. File names marked as planned may change during review.
 
 ## Repository structure
 
-The folders for documents are explained in [docs/README.md](../README.md). Each plugin is one self-contained folder. It holds one skill. `skill-builder` is the exception: it holds five.
+The folders for documents are explained in [docs/README.md](../README.md). Each plugin is one self-contained folder. It holds one skill. `sb` is the exception: it holds five.
 
 ```text
 skill-buddy/
@@ -21,7 +21,7 @@ skill-buddy/
 ├── manual_install.py                    # planned: list, install and update skills by hand
 ├── .claude-plugin/marketplace.json      # list of plugins for Claude
 ├── .cursor-plugin/marketplace.json      # list of plugins for Cursor
-└── plugins/                             # skill-builder exists, the others are planned
+└── plugins/                             # sb exists, the others are planned
     └── <plugin>/
         ├── .claude-plugin/plugin.json   # manifest for Claude
         ├── .cursor-plugin/plugin.json   # manifest for Cursor
@@ -37,7 +37,7 @@ skill-buddy/
         └── evals/E<n>-<name>.md         # eval cases, written before the skill
 ```
 
-Plugins do not share code through a common folder. A skill cannot rely on files outside its own folder, because an installed plugin is a separate copy. If two skills need the same script, each one ships its own copy. This also applies to the five skills in `skill-builder`. The same is true for templates: a skill ships its own copy, because `docs/templates/` is not there in the repo of a user.
+Plugins do not share code through a common folder. A skill cannot rely on files outside its own folder, because an installed plugin is a separate copy. If two skills need the same script, each one ships its own copy. This also applies to the five skills in `sb`. The same is true for templates: a skill ships its own copy, because `docs/templates/` is not there in the repo of a user.
 
 ## One source, two tools
 
@@ -165,7 +165,7 @@ python3 manual_install.py --tool claude              # list the skills and their
 python3 manual_install.py --tool claude <plugin>     # install or update one plugin
 ```
 
-On Windows the Python command can differ. The script copies each folder in `plugins/<plugin>/skills/`, so `skill-builder` gives five folders. It does not install dependencies. The skill does that on first use, the same as after a marketplace install.
+On Windows the Python command can differ. The script copies each folder in `plugins/<plugin>/skills/`, so `sb` gives five folders. It does not install dependencies. The skill does that on first use, the same as after a marketplace install.
 
 ```mermaid
 flowchart TD
@@ -258,12 +258,18 @@ The tools in this example are made up:
 | Cursor reads `~/.cursor/skills/`, and also `~/.claude/skills/` | [Cursor docs](https://docs.grok.com/build/agents-window/skills) | Documented. Not tested in the app. |
 | Cursor with two copies of one skill, or with `CLAUDE_CONFIG_DIR` set | None | Not verified |
 
-## How skill-builder works
+<a id="how-skill-builder-works"></a>
 
-`skill-code` leads the flow. It starts the other four skills in order and does the build itself. Each skill writes a file in the target repo, and the next one reads it. The skills never read each other's folders. Each one can also be started alone.
+## How sb works
+
+`skill-cook` leads the flow. It starts the other four skills in order and does the build itself. Each skill writes a file in the target repo, and the next one reads it. The skills never read each other's folders. Each one can also be started alone.
 
 ```mermaid
 flowchart TD
+    I[Idea] --> Q[skill-brainstorm: ask, show summary and ticket text]
+    Q --> QY{User says yes?}
+    QY -->|No| Q
+    QY -->|Yes, create the ticket| S
     T[Ticket on the board] --> A[skill-brainstorm: check the ticket]
     A --> A1{Ticket complete?}
     A1 -->|No| T
@@ -278,7 +284,7 @@ flowchart TD
     W -->|NO-GO| B
     W -->|GO| U2{User approves the plan?}
     U2 -->|No| B
-    U2 -->|Yes| D[skill-code: write the evals for a phase]
+    U2 -->|Yes| D[skill-cook: write the evals for a phase]
     D --> D1[Run them: new cases fail, guard cases pass]
     D1 --> D2[Build the phase until its evals pass]
     D2 -->|next phase| D
@@ -296,19 +302,19 @@ flowchart TD
 
 | Skill | Reads | Writes |
 | --- | --- | --- |
-| `skill-brainstorm` | The ticket, and the current `spec.md` if there is one | `spec.md`, for a skill or an agent |
+| `skill-brainstorm` | The idea or the ticket, and the current `spec.md` if there is one | `spec.md`, for a skill or an agent |
 | `skill-validate` | `spec.md`, later `plan.md` | `validation.md`, later `plan-validation.md`. Each problem comes with a fix. The spec and the plan stay as they are. |
 | `skill-plan` | An approved `spec.md` with a GO verdict | `plan.md` |
-| `skill-code` | All files of the run, to find the next step. For the build, an approved `plan.md` | The evals, then the skill or agent |
+| `skill-cook` | All files of the run, to find the next step. For the build, an approved `plan.md` | The evals, then the skill or agent |
 | `skill-verify` | `spec.md`, the evals and the built result | `benchmark.md`, then the pull request after the user agrees. It never edits the skill. |
 
-- Without a complete ticket, `skill-brainstorm` stops. It says what is missing.
+- With only an idea, `skill-brainstorm` asks until requirements and use cases are clear, and creates the ticket after a yes. With an incomplete ticket it stops and says what is missing.
 - `skill-validate` checks three things: quality and harness, security, and whether the spec is clear enough to plan.
 - Finding no problems is a valid result. It must not invent issues to fill a report.
 - `skill-plan` checks its own plan with a script: every spec item has a phase that builds it, and every phase is small.
 - The report and the plan belong to one exact version of the spec. If the spec changes, both are out of date and the next skill refuses them.
-- After each step, a script reads the files and names the next one. So a run can stop and go on later. Every skill adds its step to `run.json`. See the [spec](../specs/skill-builder/spec.md#scope).
-- `skill-code` and `skill-verify` must work in both Claude and Cursor, so they do not depend on another vendor's skill.
+- After each step, a script reads the files and names the next one. So a run can stop and go on later. Every skill adds its step to `run.json`. See the [spec](../specs/sb/spec.md#scope).
+- `skill-cook` and `skill-verify` must work in both Claude and Cursor, so they do not depend on another vendor's skill.
 - An agent gets the same process as a skill. The spec says which of the two is built.
 
 ### Spec as the single source of truth

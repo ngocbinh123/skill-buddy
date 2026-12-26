@@ -1,9 +1,21 @@
 """Tests for documents.py."""
+import contextlib
+import io
 import unittest
+from unittest import mock
 
 import support
 import documents
 from support import SPEC, RepoTest, make_eval, make_plan, make_report
+
+
+class TemplateTest(unittest.TestCase):
+    def test_every_form_can_be_printed(self):
+        for name in ("spec", "plan", "validation", "plan-validation", "eval", "benchmark", "pull-request"):
+            output = io.StringIO()
+            with mock.patch("sys.argv", ["documents.py", "template", name]), contextlib.redirect_stdout(output):
+                self.assertEqual(documents.main(), 0)
+            self.assertIn("TEMPLATE:", output.getvalue())
 
 
 class TicketTest(unittest.TestCase):

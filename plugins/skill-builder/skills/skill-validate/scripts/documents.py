@@ -390,6 +390,11 @@ def run_size(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def run_template(arguments: argparse.Namespace) -> int:
+    print(read_text(TEMPLATE_FOLDER / f"{arguments.kind}.template.md"))
+    return 0
+
+
 def create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Check the documents of a run.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -401,6 +406,9 @@ def create_parser() -> argparse.ArgumentParser:
     report.add_argument("subject", choices=["spec", "plan"])
     report.add_argument("folder", help="docs/specs/<name>")
     report.set_defaults(run=run_report)
+    template = commands.add_parser("template", help="print an empty form")
+    template.add_argument("kind", choices=sorted(path.name.split(".")[0] for path in TEMPLATE_FOLDER.glob("*.template.md")))
+    template.set_defaults(run=run_template)
     evals = commands.add_parser("evals", help="check the recorded results of the evals")
     evals.add_argument("stage", choices=["before", "after"])
     evals.add_argument("folder", help="docs/specs/<name>")

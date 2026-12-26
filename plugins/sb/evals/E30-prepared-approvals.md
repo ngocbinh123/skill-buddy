@@ -27,5 +27,5 @@ continue building this skill: ticket #5
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-25 | 0 of 2 runs passed without the plugin |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-25 | 6 of 6 runs passed |
+| After build | Claude | Pass | 2026-12-26 | 0.2.1: 6 of 6 runs passed |
 | After build | Cursor | Not run | | |

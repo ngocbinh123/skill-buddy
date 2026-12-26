@@ -4,7 +4,7 @@
 
 **For:** Maintainers. A release starts only when the project owner asks. See [releases.rule.md](../rules/releases.rule.md).
 
-> **Status: draft.** `sb` exists, but is not delivered to Cursor. The steps come from the official Cursor docs, read on 2026-12-24. In the Cursor app, only the local copy was tried. It works.
+> **Status:** The import from GitHub works, checked on 2026-12-26 with the Cursor CLI. The public marketplace was not tried yet. The steps for the app come from the official Cursor docs, read on 2026-12-24.
 
 Merging and delivering are two separate things. A merge only puts the files in the repo. It does not deliver anything to users.
 
@@ -48,7 +48,9 @@ Start only when the project owner asks. Follow the [release steps](../rules/rele
 
 ## 5. Deliver to Cursor
 
-Cursor must serve the tag, not the latest commit. We do not know yet how to do that, so no plugin is delivered until it is tested.
+Cursor must serve the tag, not the latest commit. So the entry in [.cursor-plugin/marketplace.json](../../.cursor-plugin/marketplace.json) names the tag, in the same form as the list for Claude Code: `source` with `git-subdir`, `url`, `path` and `ref`. A test compares both lists.
+
+Never write only a path there. Cursor then looks for the branch `main`, which this repo does not have, and shows "Error loading plugin" ([#41](https://github.com/ngocbinh123/skill-buddy/issues/41)).
 
 | Way | What to do |
 | --- | --- |
@@ -62,6 +64,5 @@ Raise `version`, then go through all steps again. Cursor also reviews every upda
 
 ## Not known yet
 
-- How to serve a tag. The docs only mention the branch that a marketplace tracks.
-- How a user updates a repo that they imported.
-- Whether a folder with both a Claude and a Cursor manifest works in Cursor.
+- How a user of the app updates a repo that they imported. In the CLI it is `agent plugin marketplace update <name>`.
+- If the public marketplace accepts an entry with a tag, and how long the review takes.

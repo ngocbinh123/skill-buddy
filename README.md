@@ -2,7 +2,7 @@
 
 Your AI teammates for Claude and Cursor: installable skills that automate the development workflow, from requirements and design to code and testing, tailored to your repo.
 
-> **Status: early stage.** `sb` is released for Claude Code. It was started in the Cursor app, but not tested there from start to end. Everything else below is a plan. To use it now, read its [README](plugins/sb/README.md).
+> **Status: early stage.** `sb` is released for Claude Code. It also runs in Cursor. Everything else below is a plan. To use it now, read its [README](plugins/sb/README.md).
 
 ## Vision
 
@@ -56,7 +56,7 @@ flowchart LR
 | Area | Skill | Purpose | Status |
 | --- | --- | --- | --- |
 | Core | `repo-brain` | Repo profile, custom rules, second brain | Planned |
-| Builder | `sb` | Build skills and agents, from idea or ticket to tested pull request | Released, 0.2.0 |
+| Builder | `sb` | Build skills and agents, from idea or ticket to tested pull request | Released, 0.2.1 |
 | Design | `design-figma` | Design with Figma | Planned |
 | Design | `design-canvas` | Design with Claude Design (Claude only) | Planned |
 | Design | `design-pen` | Design with Pencil `.pen` files | Planned |
@@ -74,11 +74,11 @@ flowchart LR
 
 | Skill | Purpose | Status |
 | --- | --- | --- |
-| `skill-brainstorm` | Ask about the idea or check the ticket, confirm requirements and solution, then write or update the spec | Released, 0.2.0 |
-| `skill-validate` | Check the spec before planning, and the plan before building | Released, 0.2.0 |
-| `skill-plan` | Split the approved spec into small phases | Released, 0.2.0 |
-| `skill-cook` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | Released, 0.2.0 |
-| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Released, 0.2.0 |
+| `skill-brainstorm` | Ask about the idea or check the ticket, confirm requirements and solution, then write or update the spec | Released, 0.2.1 |
+| `skill-validate` | Check the spec before planning, and the plan before building | Released, 0.2.1 |
+| `skill-plan` | Split the approved spec into small phases | Released, 0.2.1 |
+| `skill-cook` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | Released, 0.2.1 |
+| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Released, 0.2.1 |
 
 ## Install
 
@@ -122,7 +122,7 @@ The health check reports one state per skill, with the reason.
 
 - Update from the marketplace you installed from.
 - In Claude Code, updates are off until you turn them on: type `/plugin`, open the **Marketplaces** tab, select `skill-buddy` and turn on auto-update. To update once, choose **Update marketplace** there.
-- In Cursor, the steps depend on the marketplace. For a repo that you import yourself, they are not documented, so we still have to test them.
+- In Cursor, see [Update](docs/guidelines/install-from-cursor.guideline.md#update).
 - An update never changes the `.skill-buddy/` folder in your repo.
 
 ## Second brain

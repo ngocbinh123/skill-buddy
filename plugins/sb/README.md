@@ -2,7 +2,7 @@
 
 Turn an idea into a tested skill or agent. You say what you want and make the decisions. `sb`, short for skill-buddy, asks what is not clear, writes the spec and the plan, builds, tests and opens the pull request.
 
-> Early version. Tested in Claude Code on Linux. In Cursor on macOS the skills start, but a full run was not tested. Not tested on Windows.
+> Early version. Tested in Claude Code on Linux. In Cursor it was tested with the Cursor CLI on Linux. In the Cursor app on macOS the skills start. Not tested on Windows.
 
 ## What you need
 
@@ -28,7 +28,7 @@ claude plugin install sb@skill-buddy
 
 Then turn on updates, because Claude Code does not do it for you: start Claude Code, type `/plugin`, open the **Marketplaces** tab, select `skill-buddy` and turn on auto-update.
 
-For Cursor, see [Install a skill in Cursor](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/guidelines/install-from-cursor.guideline.md).
+In Cursor, open **Customize**, choose **From GitHub Repository**, enter `https://github.com/ngocbinh123/skill-buddy` and install `sb`. More in [Install a skill in Cursor](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/guidelines/install-from-cursor.guideline.md).
 
 ## Use it
 

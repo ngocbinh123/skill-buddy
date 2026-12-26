@@ -25,5 +25,5 @@ validate this skill spec: docs/specs/note-counter/spec.md
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Pass | 2026-12-25 | 2 of 2 runs passed without the plugin |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-25 | 6 of 6 runs passed |
+| After build | Claude | Pass | 2026-12-26 | 0.2.1: 5 of 5 runs passed |
 | After build | Cursor | Not run | | |

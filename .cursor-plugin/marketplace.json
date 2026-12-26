@@ -13,7 +13,7 @@
         "source": "git-subdir",
         "url": "https://github.com/ngocbinh123/skill-buddy.git",
         "path": "plugins/sb",
-        "ref": "sb-v0.2.0"
+        "ref": "sb-v0.2.1"
       },
       "description": "Build a skill or an agent from a GitHub issue to a tested pull request. You approve the spec, the plan and the result."
     }

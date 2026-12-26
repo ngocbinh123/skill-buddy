@@ -1,14 +1,14 @@
 # Validation: skill-builder
 
 - **Verdict:** GO
-- **Issue:** #8
+- **Issue:** #39
 - **Spec:** [spec.md](spec.md)
-- **Spec fingerprint:** `5d2267a21a8c7a9dcb05b2b1be8dc23413427d6a537f0d2dbcde81ad8c5bbfc1`
-- **Date:** 2026-12-25
+- **Spec fingerprint:** `527b690f2447836c518ed7e6775483e4a56bc928adca11ea233d060c1880104d`
+- **Date:** 2026-12-26
 
 ## Summary
 
-GO, because no Critical or High finding is open and every check was done. The last changes to the flowchart, the constraint on private projects and the run log fix the earlier findings and cause no new ones. One Medium finding is left: ticket #8 must be updated, which waits for the project owner.
+GO, because no finding is open and every check was done. All findings of the earlier reviews are fixed. Since the last review only S33 and E43 changed, and these two were checked again.
 
 ## Checks
 
@@ -16,13 +16,13 @@ GO, because no Critical or High finding is open and every check was done. The la
 
 | ID | Check | Result |
 | --- | --- | --- |
-| Q1 | The spec does what the ticket asks, and nothing else | F1. Checked against the ticket and the later request of the project owner in the chat. |
-| Q2 | Every section is filled in, and no placeholder is left | OK |
+| Q1 | The spec does what the ticket asks, and nothing else | OK. Checked against the current ticket #39 and the requests of the project owner in the chat, as passed on for this review. |
+| Q2 | Every section is filled in, and no placeholder is left | OK. `documents.py check spec` reports no problem. |
 | Q3 | All six harness layers have content of their own | OK |
-| Q4 | Every scope item has an eval, and every eval has a result that can be checked | OK. A script compared S1 to S31 with the "Covers" column. |
+| Q4 | Every scope item has an eval, and every eval has a result that can be checked | OK. Every item from S1 to S41 has an eval, and every use case names one. |
 | Q5 | Trigger phrases are clear, in English and Vietnamese, and do not clash with another skill | OK |
 | Q6 | Every step with one correct answer is a script | OK |
-| Q7 | Names, paths and numbers are the same everywhere. Nothing is made up. | OK. The test of one skill starting another in Claude Code was not repeated in this review. |
+| Q7 | Names, paths and numbers are the same everywhere. Nothing is made up. | OK. The old names are left only where the spec speaks of 0.1.0 or of the change, in its title, and in the link to the architecture. The tests of `/skill-cook` in Claude Code and of 0.1.0 in Cursor were not repeated in this review. |
 
 ### Security
 
@@ -40,15 +40,13 @@ GO, because no Critical or High finding is open and every check was done. The la
 | ID | Check | Result |
 | --- | --- | --- |
 | R1 | Nothing in the spec contradicts anything else in it | OK |
-| R2 | No open question blocks the build | OK. The three that are left must be settled before the pull request. |
+| R2 | No open question blocks the build | OK. The names follow the Cursor docs now. The test in the app can wait until the pull request. |
 | R3 | Dependencies, supported OS and token budget are stated | OK |
 | R4 | The scope can be split into small phases. If not, the ticket must be split. | OK |
 
 ## Findings
 
-| ID | Severity | Location | Problem | Proposed fix |
-| --- | --- | --- | --- | --- |
-| F1 | Medium | Issue #8, R12 to R14, Open questions ("Ticket #8 is older") | The ticket is unchanged: it names `skill-build`, and does not mention the automatic flow, the validation of the plan, or the confirmation of requirements and solution. The spec shows this as a decision with a time limit, which is enough to approve it. But the pull request lists the acceptance criteria of the ticket (`PR-3`), so the new parts would have none. | The project owner agrees, and the scope and the acceptance criteria of #8 are updated before the plan is approved. |
+None
 
 ## Not done
 

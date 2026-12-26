@@ -23,6 +23,9 @@ class MarketplaceTest(unittest.TestCase):
         self.assertEqual(read_json(PLUGIN / ".cursor-plugin" / "plugin.json")["version"], version)
         self.assertEqual(find_entry(".claude-plugin")["source"]["ref"], f"{PLUGIN.name}-v{version}")
 
+    def test_users_of_the_old_name_are_led_to_the_new_one(self):
+        self.assertEqual(read_json(REPO / ".claude-plugin" / "marketplace.json")["renames"], {"skill-builder": PLUGIN.name})
+
     def test_both_lists_point_to_the_plugin(self):
         self.assertEqual(REPO / find_entry(".claude-plugin")["source"]["path"], PLUGIN)
         self.assertEqual(REPO / find_entry(".cursor-plugin")["source"], PLUGIN)

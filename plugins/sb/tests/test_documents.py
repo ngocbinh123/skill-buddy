@@ -38,6 +38,11 @@ class SpecTest(unittest.TestCase):
     def test_scope_item_without_eval(self):
         self.assertIn("S2 has no eval.", documents.check_spec(SPEC.replace("| Script | S2 |", "| Script | S1 |")))
 
+    def test_use_case_without_eval_is_named(self):
+        self.assertIn("The use case U2 has no eval.", documents.check_spec(SPEC.replace("| 0 | E2 |", "| 0 | |")))
+        self.assertIn("The use case U2 names E9, which is not in the evals.",
+                      documents.check_spec(SPEC.replace("| 0 | E2 |", "| 0 | E9 |")))
+
     def test_empty_harness_layer(self):
         text = SPEC.replace("| Railguard | The folder cannot be read. |", "| Railguard | |")
         self.assertIn('The harness layer "Railguard" is empty.', documents.check_spec(text))

@@ -153,6 +153,46 @@ class RunLogTest(RepoTest):
         self.write(FOLDER + "plan.md", make_plan(spec))
         self.assertEqual(self.next(), "validate-plan")
 
+    def test_run_of_an_older_version_goes_on(self):
+        self.to_built()
+        self.step("skill-verify", "result", "failed")
+        self.step("skill-cook", "result", "passed")
+        path = self.repo / FOLDER / "run.json"
+        path.write_text(documents.read_text(path).replace("skill-cook", "skill-code"), encoding="utf-8")
+        self.assertEqual(self.next(), "verify")
+
+    def test_approved_spec_without_use_cases_stays_valid(self):
+        self.to_approved_spec()
+        start, end = SPEC.index("## Use cases"), SPEC.index("## Out of scope")
+        old = SPEC[:start] + SPEC[end:]
+        run = run_log.find_open_run(self.repo, 5)
+        self.write(FOLDER + "spec.md", old.replace("Draft", "Approved"))
+        for step in run.log["steps"]:
+            step["fingerprint"] = documents.text_fingerprint(old)
+        run.log["approvals"]["spec"]["fingerprint"] = documents.text_fingerprint(old)
+        run.save()
+        report = self.repo / FOLDER / "validation.md"
+        documents.finish_report(report, self.repo / FOLDER / "spec.md", "validation", "Spec fingerprint")
+        self.assertEqual(self.next(), "write-plan")
+
+    def test_open_runs_are_listed(self):
+        self.assertEqual(run_log.run_list(self.arguments())["open_runs"],
+                         [{"ticket": 5, "name": "note-counter", "place": "this folder"}])
+        self.git("checkout", "-q", "-b", "feature/5-x")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "run")
+        self.git("checkout", "-q", "main")
+        self.assertEqual(run_log.run_list(self.arguments())["open_runs"][0]["place"], "feature/5-x")
+
+    def test_merged_run_is_not_open(self):
+        run = run_log.find_open_run(self.repo, 5)
+        run.log["approvals"]["pull-request"] = {"session": self.session, "fingerprint": "", "date": ""}
+        run.save()
+        self.assertEqual(len(run_log.run_list(self.arguments())["open_runs"]), 1)
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "merged")
+        self.assertEqual(run_log.run_list(self.arguments())["open_runs"], [])
+
     def test_empty_or_strange_session_in_the_log_is_refused(self):
         self.to_built()
         self.step("skill-verify", "result", "passed")

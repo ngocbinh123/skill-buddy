@@ -35,6 +35,13 @@ Writers.
 - **S1:** Count the files in `notes/`.
 - **S2:** Say "0" if the folder is absent.
 
+## Use cases
+
+| ID | User | Situation | Action | Expected result | Evals |
+| --- | --- | --- | --- | --- | --- |
+| U1 | Writer | Three notes | "count my notes" | 3 | E1 |
+| U2 | Writer | No folder | "count my notes" | 0 | E2 |
+
 ## Out of scope
 
 None

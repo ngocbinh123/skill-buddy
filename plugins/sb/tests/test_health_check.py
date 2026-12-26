@@ -6,6 +6,7 @@ import unittest
 from unittest import mock
 
 import support
+import github_access
 import health_check
 import install
 
@@ -46,7 +47,32 @@ class HealthCheckTest(unittest.TestCase):
 
     def test_shipped_settings_are_complete(self):
         for item in health_check.load_settings()["dependencies"]:
-            self.assertTrue(item["name"] and item["check"] and ("help" in item) != ("install" in item))
+            self.assertTrue(item["name"])
+            self.assertTrue("script" in item or (item["check"] and ("help" in item) != ("install" in item)))
+
+
+class GitHubAccessTest(unittest.TestCase):
+    def test_each_problem_has_its_own_answer(self):
+        cases = [(4, "To get started with GitHub CLI, please run:  gh auth login", github_access.NOT_LOGGED_IN),
+                 (1, "gh: Bad credentials (HTTP 401)", github_access.NOT_LOGGED_IN),
+                 (1, "unable to expand placeholder in path: no git remotes found", github_access.NO_REPO),
+                 (1, "failed to run git: fatal: not a git repository", github_access.NO_REPO),
+                 (1, "gh: Not Found (HTTP 404)", github_access.NO_REPO),
+                 (1, "dial tcp: connect: connection refused", github_access.NO_ANSWER),
+                 (1, "gh: Service Unavailable (HTTP 503)", github_access.NO_ANSWER)]
+        for code, error, answer in cases:
+            self.assertEqual(github_access.explain_failure(code, error), answer, error)
+
+    def test_absent_program_is_named(self):
+        with mock.patch.object(github_access.shutil, "which", return_value=None):
+            self.assertEqual(github_access.find_problem(), github_access.NOT_INSTALLED)
+
+    def test_health_check_shows_the_reason(self):
+        item = {"name": "GitHub access", "script": "github_access.py"}
+        with mock.patch.dict("os.environ", {"PATH": ""}):
+            state, reasons = health_check.check_skill(settings(item), "linux", (3, 9))
+        self.assertEqual(state, "BLOCKED")
+        self.assertIn(github_access.NOT_INSTALLED, reasons[0])
 
 
 class RulesTest(unittest.TestCase):

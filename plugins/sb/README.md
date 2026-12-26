@@ -1,6 +1,6 @@
-<img src="assets/logo.png" alt="Logo of sb" width="96">
-
 # sb: build skills and agents
+
+![Logo of sb](assets/logo.png)
 
 Turn an idea into a tested skill or agent. You say what you want and make the decisions. `sb`, short for skill-buddy, asks what is not clear, writes the spec and the plan, builds, tests and opens the pull request.
 
@@ -54,7 +54,7 @@ If you already have an issue with goal, scope and acceptance criteria, type `/sk
 
 Nothing is pushed before you agree to the pull request, and it never merges. You can stop at any time and type "continue building this skill" later.
 
-In our two trial runs, a small skill took 7 minutes and a larger one 30 minutes. It uses many tokens: see the [benchmark](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/specs/sb/benchmark.md).
+In our trial runs, a small skill took 6 to 9 minutes and a larger one 30 to 39 minutes. It uses many tokens: see the [benchmark](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/specs/sb/benchmark.md).
 
 ## The five skills
 
@@ -73,6 +73,13 @@ In our two trial runs, a small skill took 7 minutes and a larger one 30 minutes.
 - `docs/specs/<name>/`: the spec, the plan, the reports, the benchmark and a log of the run.
 - The skill or agent, in the folder that you choose.
 - One branch for the issue. Your other changes are not touched and not committed.
+
+## What it runs and sends
+
+- **On your computer:** its own Python scripts, which use only the standard library, and `git` and `gh`. The skills also start other agents of your tool, to review a document and to run the tests of the new skill. The new skill can have scripts of its own, which are run to test them.
+- **To GitHub, with your own login of `gh`:** it reads issues and pull requests of the open repo. After your yes it creates the issue, pushes one branch and opens the pull request. It sends nothing to any other server.
+- **To the model of your tool:** the files and tickets that it reads, as in any other chat.
+- **It does not** collect statistics, read or store passwords and tokens, or change your permission settings. It installs nothing for itself. If something is missing, it says how to install it.
 
 ## Update
 

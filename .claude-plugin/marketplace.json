@@ -7,12 +7,12 @@
   "plugins": [
     {
       "name": "sb",
-      "description": "Build a skill or an agent from a GitHub issue to a tested pull request. You approve the spec, the plan and the result.",
+      "description": "Turn an idea into a tested skill or agent, up to the pull request. You approve the requirements, the spec, the plan and the result.",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/ngocbinh123/skill-buddy.git",
         "path": "plugins/sb",
-        "ref": "sb-v0.2.1"
+        "ref": "sb-v0.2.2"
       }
     }
   ],

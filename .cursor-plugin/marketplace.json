@@ -8,8 +8,8 @@
   },
   "plugins": [
     {
-      "name": "skill-builder",
-      "source": "plugins/skill-builder",
+      "name": "sb",
+      "source": "plugins/sb",
       "description": "Build a skill or an agent from a GitHub issue to a tested pull request. You approve the spec, the plan and the result."
     }
   ]

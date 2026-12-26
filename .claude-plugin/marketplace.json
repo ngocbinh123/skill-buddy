@@ -6,14 +6,17 @@
   "description": "Skills that automate the development workflow, tailored to your repo.",
   "plugins": [
     {
-      "name": "skill-builder",
+      "name": "sb",
       "description": "Build a skill or an agent from a GitHub issue to a tested pull request. You approve the spec, the plan and the result.",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/ngocbinh123/skill-buddy.git",
-        "path": "plugins/skill-builder",
-        "ref": "skill-builder-v0.1.0"
+        "path": "plugins/sb",
+        "ref": "sb-v0.2.0"
       }
     }
-  ]
+  ],
+  "renames": {
+    "skill-builder": "sb"
+  }
 }

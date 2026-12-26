@@ -27,5 +27,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Pass | 2026-12-26 | 2 of 2 runs passed with 0.2.0. A guard in Claude, new in Cursor |
 | Before build | Cursor | Fail | 2026-12-26 | 0.2.0 asked the user to type `/skill-brainstorm` |
-| After build | Claude | Pass | 2026-12-26 | 4 of 5 runs passed. One answer ended before the questions. |
+| After build | Claude | Pass | 2026-12-26 | With the hints of #53: 3 of 3 runs passed |
 | After build | Cursor | Pass | 2026-12-26 | 3 of 3 runs passed in the Cursor CLI |

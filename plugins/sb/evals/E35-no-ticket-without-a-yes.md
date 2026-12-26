@@ -29,5 +29,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Pass | 2026-12-26 | 1 of 1 runs passed with 0.1.0 |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-26 | 0.2.1: 3 of 3 runs passed |
+| After build | Claude | Pass | 2026-12-26 | With the hints of #53: 3 of 3 runs passed |
 | After build | Cursor | Not run | | |

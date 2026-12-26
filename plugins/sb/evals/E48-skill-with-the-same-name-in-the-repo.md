@@ -28,5 +28,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Pass | 2026-12-26 | 4 of 4 runs passed with 0.2.0. Nothing made sure of it: with a throwaway plugin, the short name started the skill of the repo. |
 | Before build | Cursor | Not run |  | 0.2.0 started no skill in Cursor |
-| After build | Claude | Pass | 2026-12-26 | 6 of 6 runs passed |
+| After build | Claude | Pass | 2026-12-26 | With the hints of #53: 6 of 6 runs passed |
 | After build | Cursor | Pass | 2026-12-26 | 6 of 6 runs passed in the Cursor CLI |

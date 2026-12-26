@@ -4,30 +4,36 @@
 
 **For:** Maintainers. A release starts only when the project owner asks. See [releases.rule.md](../rules/releases.rule.md).
 
-There is nothing to upload. This repo is the marketplace: [.claude-plugin/marketplace.json](../../.claude-plugin/marketplace.json) lists each plugin and the tag that users get.
+There is nothing to upload. This repo is the marketplace: [.claude-plugin/marketplace.json](../../.claude-plugin/marketplace.json) lists each plugin and points to the branch `stable`, which holds the last release. Nobody types a version or makes a tag.
 
-```mermaid
-flowchart LR
-    P[Pull request: new version and new tag name] --> M[Merge]
-    M --> B[Release branch]
-    B --> T[Tag]
-    T --> G[GitHub release with what is new]
-    G --> I[Install and update as a new user]
-```
+## Try the beta
 
-## Steps
+After a merge that changes the plugin, the workflow **Beta** publishes the next beta. It takes a few minutes. Then install it as in [Try a beta](try-a-beta.guideline.md).
 
-1. In one pull request, change the version in three places. A test compares them.
+## Release
 
-   | File | Value |
-   | --- | --- |
-   | `plugins/<plugin>/.claude-plugin/plugin.json` | `version` |
-   | `plugins/<plugin>/.cursor-plugin/plugin.json` | `version` |
-   | `.claude-plugin/marketplace.json` | `ref`: `<plugin>-v<version>` |
+1. On GitHub, open **Actions**, select **Release** on the left, then **Run workflow**.
+2. Leave the branch on `master` and choose the part of the version to raise:
 
-2. Merge it, then follow the [release steps](../rules/releases.rule.md#steps) at once. Between the merge and the tag, the list names a tag that does not exist, so nobody can install the plugin.
-3. Write the notes of the release for users: what is new, and what they must do.
-4. Test on a clean computer or with an empty `CLAUDE_CONFIG_DIR`. Follow only the `README.md` of the plugin: install, start a skill, and update from the version before.
+   | Choice | Use it for | From 0.2.2 to |
+   | --- | --- | --- |
+   | `patch` | A fix | 0.2.3 |
+   | `minor` | Something new | 0.3.0 |
+   | `major` | Users must change something | 1.0.0 |
+
+3. Select the green button **Run workflow**. It publishes the last beta. Code that was merged later and has no beta yet is not in it.
+4. The notes on the [release page](https://github.com/ngocbinh123/skill-buddy/releases) list the merged changes. Edit them if users must do something.
+5. Test with an empty `CLAUDE_CONFIG_DIR`. Follow only the `README.md` of the plugin: install, start a skill, and update from the version before.
+
+## If a workflow fails
+
+| Case | What to do |
+| --- | --- |
+| A test failed | Nothing was published. Fix it with a pull request. |
+| The version is there, but its release page is missing | Start the same workflow again. It adds the page. |
+| "There is no new beta" | Nothing changed since the last release |
+| "was published after this release was started" | A newer beta came while the release waited. Nothing was released. Try the newer beta, then start a new release. |
+| The release was skipped | It was not started by the owner of the repo, or not on `master` |
 
 ## What users get
 

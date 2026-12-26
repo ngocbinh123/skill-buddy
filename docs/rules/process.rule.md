@@ -106,7 +106,7 @@ flowchart TD
 | 5. Build | For each phase, write the evals and run them. New cases fail, guard cases pass. Then build until all pass. | All phases are built. |
 | 6. Test | Run all tests and evals end to end. | The pass mark is met and the token budget is kept. |
 | 7. Try on real projects | Run the skill on real projects. Record the results and the tokens used in `benchmark.md`. | The project owner accepts the results. |
-| 8. Pull request | Open the pull request, handle the review, merge. | The pull request is merged. A merge is not a release. See [releases.rule.md](releases.rule.md). |
+| 8. Pull request | Open the pull request, handle the review, merge. | The pull request is merged. A merge can publish a beta, but never a release. See [releases.rule.md](releases.rule.md). |
 
 ### Input and output of each step
 

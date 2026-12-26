@@ -5,6 +5,7 @@ This is the map of `docs/`. Every document has one home. Nothing else lies loose
 ```text
 docs/
 ├── README.md                              # this map
+├── index.html, assets/, .nojekyll         # the web page that introduces sb, for GitHub Pages
 ├── architecture/<topic>.architecture.md   # how the library is designed
 ├── rules/<topic>.rule.md                  # what must or must not happen
 ├── guidelines/<topic>.guideline.md        # how to do a task well

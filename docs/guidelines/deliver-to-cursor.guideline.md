@@ -53,7 +53,7 @@ Cursor must serve the tag, not the latest commit. We do not know yet how to do t
 | Way | What to do |
 | --- | --- |
 | GitHub import, suggested for the pilot | Send users the repo link and the [install guide](install-from-cursor.guideline.md) ([docs](https://docs.grok.com/build/agents-window/skills#installing-skills-from-a-repository)) |
-| Public marketplace | Choose a [license](https://github.com/ngocbinh123/skill-buddy/issues/3), because the plugin must be open source. Go through the [checklist](https://docs.grok.com/build/agents-window/reference/plugins#submission-checklist). Submit the repo link on the [publish page](https://cursor.com/marketplace/publish) and wait for the review ([docs](https://docs.grok.com/build/agents-window/help/security-and-privacy/marketplace-security)). |
+| Public marketplace | The plugin must be open source. Ours has the [MIT license](../../LICENSE). Go through the [checklist](https://docs.grok.com/build/agents-window/reference/plugins#submission-checklist). Submit the repo link on the [publish page](https://cursor.com/marketplace/publish) and wait for the review ([docs](https://docs.grok.com/build/agents-window/help/security-and-privacy/marketplace-security)). |
 | Team marketplace | An admin of the team imports the repo. Needs a Teams or Enterprise plan ([docs](https://docs.grok.com/build/agents-window/plugins#add-a-team-marketplace)). |
 
 ## Update a plugin

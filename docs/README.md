@@ -5,7 +5,7 @@ This is the map of `docs/`. Every document has one home. Nothing else lies loose
 ```text
 docs/
 ├── README.md                              # this map
-├── index.html, assets/, .nojekyll         # the web page that introduces sb, for GitHub Pages
+├── index.html, assets/, .nojekyll, CNAME  # the web page that introduces sb, for GitHub Pages
 ├── architecture/<topic>.architecture.md   # how the library is designed
 ├── rules/<topic>.rule.md                  # what must or must not happen
 ├── guidelines/<topic>.guideline.md        # how to do a task well
@@ -19,7 +19,7 @@ docs/
     └── benchmark.md
 ```
 
-GitHub Pages serves [the web page](https://ngocbinh123.github.io/skill-buddy/) from the branch `master` and the folder `/docs`. With the folder `/ (root)` it shows the README instead.
+GitHub Pages serves [the web page](https://ngocbinh123.github.io/skill-buddy/) from the branch `master` and the folder `/docs`. With the folder `/ (root)` it shows the README instead. `CNAME` holds the domain. Change it with a pull request, because GitHub cannot write to the protected branch.
 
 ## Where does a document go?
 

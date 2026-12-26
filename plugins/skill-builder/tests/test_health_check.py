@@ -5,7 +5,7 @@ import sys
 import unittest
 from unittest import mock
 
-import support  # noqa: F401
+import support
 import health_check
 import install
 
@@ -47,6 +47,14 @@ class HealthCheckTest(unittest.TestCase):
     def test_shipped_settings_are_complete(self):
         for item in health_check.load_settings()["dependencies"]:
             self.assertTrue(item["name"] and item["check"] and ("help" in item) != ("install" in item))
+
+
+class RulesTest(unittest.TestCase):
+    def test_rules_of_every_skill_can_be_printed_everywhere(self):
+        for skill in support.SKILL_FOLDER.parent.iterdir():
+            rules = health_check.read_rules(skill)
+            self.assertIn("# Constraints", rules, skill.name)
+            self.assertTrue(rules.isascii(), skill.name)
 
 
 class InstallTest(unittest.TestCase):

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Report READY, MISSING or BLOCKED for the skill that holds this file.
+"""Report READY, MISSING or BLOCKED for the skill that holds this file. Then print the rules of the skill.
+
+The tool of the user may ask before it reads a file of the skill. It asks only once for this script.
 
 Exit code: 0 for READY, 1 for MISSING, 2 for BLOCKED.
 """
@@ -15,6 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 SKILL_FOLDER = Path(__file__).resolve().parent.parent
 MINIMUM_PYTHON = (3, 9)
 SYSTEM_NAMES = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}
+LAYERS = ["goal", "constraints", "feedback", "verify", "railguard", "loop-engineering"]
 STATES = ["READY", "MISSING", "BLOCKED"]
 CHECK_SECONDS = 30
 
@@ -71,12 +74,17 @@ def load_settings() -> Dict[str, Any]:
     return json.loads((SKILL_FOLDER / "dependencies.json").read_text(encoding="utf-8"))
 
 
+def read_rules(folder: Path) -> str:
+    return "\n".join((folder / "harness" / f"{layer}.md").read_text(encoding="utf-8") for layer in LAYERS)
+
+
 def main() -> int:
     system = SYSTEM_NAMES.get(platform.system(), platform.system())
     state, reasons = check_skill(load_settings(), system, tuple(sys.version_info[:2]))
     print(state)
     for reason in reasons:
         print(f"- {reason}")
+    print(f"\nRules of {SKILL_FOLDER.name}. They hold for the whole task.\n\n{read_rules(SKILL_FOLDER)}")
     return STATES.index(state)
 
 

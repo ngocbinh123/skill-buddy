@@ -15,23 +15,8 @@
       "help": "Install Git from https://git-scm.com."
     },
     {
-      "name": "GitHub CLI",
-      "check": [
-        "gh",
-        "--version"
-      ],
-      "help": "Install it from https://cli.github.com."
-    },
-    {
-      "name": "GitHub login",
-      "check": [
-        "gh",
-        "api",
-        "repos/{owner}/{repo}",
-        "--jq",
-        ".id"
-      ],
-      "help": "Run: gh auth login. The repo also needs a remote on GitHub."
+      "name": "GitHub access",
+      "script": "github_access.py"
     }
   ]
 }

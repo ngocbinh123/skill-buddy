@@ -112,15 +112,57 @@ def read_ticket(repo: Path, number: int) -> Dict[str, Any]:
     return {"number": number, "title": ticket["title"], "state": ticket["state"], "body": ticket["body"] or ""}
 
 
-def list_open_tickets(repo: Path) -> List[Dict[str, Any]]:
+def read_reference(repo: Path, text: str) -> int:
+    """Return the number of an issue in this repo, from a number or an address."""
+    words = text.strip()
+    number = re.fullmatch(r"#?(\d+)", words)
+    if number:
+        return int(number.group(1))
+    address = re.fullmatch(r"https?://[^/]+/([^/]+/[^/]+)/issues/(\d+)(?:[?#].*)?", words)
+    advice = "Offer the user to start from the text of that ticket, as an idea."
+    if not address:
+        raise RepositoryError(f"{words} is not an issue on GitHub. {advice}")
+    if address.group(1).lower() != github(repo, REPO_PATH)["full_name"].lower():
+        raise RepositoryError(f"{words} belongs to another repo. {advice}")
+    return int(address.group(2))
+
+
+def list_issues(repo: Path) -> List[Dict[str, Any]]:
     found: List[Dict[str, Any]] = []
     page = 1
     while True:
         items = github(repo, f"{REPO_PATH}/issues?state=open&per_page=100&page={page}")
-        found += [{"number": item["number"], "title": item["title"]} for item in items if "pull_request" not in item]
+        found += [item for item in items if "pull_request" not in item]
         if len(items) < 100:
             return found
         page += 1
+
+
+def find_same_ticket(repo: Path, title: str, body: str) -> Optional[Dict[str, Any]]:
+    def normal(text: Optional[str]) -> str:
+        return " ".join((text or "").split())
+    return next((item for item in list_issues(repo)
+                 if normal(item["title"]) == normal(title) and normal(item["body"]) == normal(body)), None)
+
+
+def create_ticket(repo: Path, title: str, body: str) -> Dict[str, Any]:
+    """Create the issue once, also if the answer of GitHub got lost before. Only after the yes of the user."""
+    problems = documents.check_ticket(body) + ([] if title.strip() else ["The ticket has no title."])
+    if AI_SIGNATURE.search(title + "\n" + body):
+        problems.append("The text holds the signature of an AI tool.")
+    if problems:
+        raise RepositoryError("The issue was not created:\n- " + "\n- ".join(problems))
+    existing = find_same_ticket(repo, title, body)
+    if existing:
+        return {"number": existing["number"], "address": existing["html_url"], "created": False}
+    try:
+        item = github(repo, f"{REPO_PATH}/issues", {"title": title, "body": body})
+    except (RepositoryError, ValueError) as error:
+        found = find_same_ticket(repo, title, body)
+        if found is None:
+            raise RepositoryError(f"The issue was not created. Show its text to the user. {error}")
+        item = found
+    return {"number": item["number"], "address": item["html_url"], "created": True}
 
 
 def closes_ticket(body: Optional[str], ticket: int) -> bool:
@@ -316,7 +358,19 @@ def run_ticket(arguments: argparse.Namespace) -> Any:
 
 
 def run_open_tickets(arguments: argparse.Namespace) -> Any:
-    return list_open_tickets(Path(arguments.repo))
+    return [{"number": item["number"], "title": item["title"]} for item in list_issues(Path(arguments.repo))]
+
+
+def run_reference(arguments: argparse.Namespace) -> Any:
+    return {"ticket": read_reference(Path(arguments.repo), arguments.text)}
+
+
+def read_input(name: str) -> str:
+    return sys.stdin.read() if name == "-" else documents.read_text(Path(name))
+
+
+def run_create_ticket(arguments: argparse.Namespace) -> Any:
+    return create_ticket(Path(arguments.repo), arguments.title, read_input(arguments.body_file))
 
 
 def run_branch(arguments: argparse.Namespace) -> Any:
@@ -332,7 +386,7 @@ def run_commit(arguments: argparse.Namespace) -> Any:
 
 
 def run_pull_request(arguments: argparse.Namespace) -> Any:
-    body = documents.read_text(Path(arguments.body_file))
+    body = read_input(arguments.body_file)
     return open_pull_request(load_run(arguments), arguments.session, arguments.title, body)
 
 
@@ -344,12 +398,21 @@ def create_parser() -> argparse.ArgumentParser:
     listing = commands.add_parser("open-tickets", help="list the open tickets, to find duplicates")
     listing.add_argument("--repo", default=".")
     listing.set_defaults(run=run_open_tickets)
+    reference = commands.add_parser("reference", help="read the ticket number from #5 or from an address")
+    reference.add_argument("text")
+    reference.set_defaults(run=run_reference)
+    create = commands.add_parser("create-ticket", help="create an issue from an idea, only after a yes of the user")
+    create.add_argument("--title", required=True)
+    create.add_argument("--body-file", required=True, help="path, or - to read the text from the input")
+    create.set_defaults(run=run_create_ticket)
+    for command in (reference, create):
+        command.add_argument("--repo", default=".")
     add(commands, "branch", run_branch, "create the branch of the ticket", False).add_argument("--name", required=True)
     add(commands, "claim", run_claim, "note files before the run writes them").add_argument("paths", nargs="+")
     add(commands, "commit", run_commit, "commit the files of the run").add_argument("--message", required=True)
     pull = add(commands, "pull-request", run_pull_request, "push and open the pull request")
     pull.add_argument("--title", required=True)
-    pull.add_argument("--body-file", required=True)
+    pull.add_argument("--body-file", required=True, help="path, or - to read the text from the input")
     return parser
 
 

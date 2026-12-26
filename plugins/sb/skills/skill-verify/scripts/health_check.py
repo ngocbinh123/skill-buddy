@@ -44,7 +44,17 @@ def version_numbers(version: str) -> Tuple[int, ...]:
     return tuple(int(part) for part in version.split("."))
 
 
+def check_with_script(dependency: Dict[str, Any]) -> Tuple[str, str]:
+    """Run a script of this skill. It says itself what is wrong and what to do."""
+    script = SKILL_FOLDER / "scripts" / dependency["script"]
+    done = subprocess.run([sys.executable, str(script)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+    answer = done.stdout.decode("utf-8", "replace").strip()
+    return ("READY" if done.returncode == 0 else "BLOCKED"), f"{dependency['name']}: {answer}"
+
+
 def check_dependency(dependency: Dict[str, Any]) -> Tuple[str, str]:
+    if "script" in dependency:
+        return check_with_script(dependency)
     name = dependency["name"]
     state = "MISSING" if "install" in dependency else "BLOCKED"
     advice = f"The installer can add version {dependency['version']}." if "install" in dependency else dependency["help"]

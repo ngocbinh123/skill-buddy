@@ -2,7 +2,7 @@
 
 Your AI teammates for Claude and Cursor: installable skills that automate the development workflow, from requirements and design to code and testing, tailored to your repo.
 
-**[See what sb does and how it is built](https://ngocbinh123.github.io/skill-buddy/)**
+**[See what sb does and how it is built](https://skillbuddy.ngocbinh.dev/)**
 
 > **Status: early stage.** `sb` is released for Claude Code. It also runs in Cursor. Everything else below is a plan. To use it now, read its [README](plugins/sb/README.md).
 

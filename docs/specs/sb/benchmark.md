@@ -9,19 +9,38 @@ Up to 0.1.0 the plugin was called `skill-builder`, and `skill-cook` was called `
 
 | Run | Date | Version | Tool | Model | Project | Task | Result | Retries | Corrections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R4 | 2026-12-26 | 0.2.1, before release | Cursor CLI 2026.12.23 | not recorded here | Made-up repo with two notes | Build a small skill from an idea to the pull request (E17) | Passed | 0 | 0 |
+| R3 | 2026-12-26 | 0.2.1, before release | Claude Code 2.1.358 | not recorded here | Made-up repo with two notes | Build a small skill from a ticket to the pull request (E17) | Passed | 0 | 0 |
 | R2 | 2026-12-25 | 0.1.0, before release | Claude Code 2.1.358 | not recorded here | This repo, in a copy: documents and one plugin | Build the skill `qc-manual` from its ticket to the pull request | Passed | 3 | 0 |
 | R1 | 2026-12-25 | 0.1.0, before release | Claude Code 2.1.358 | not recorded here | Made-up repo with two notes | Build a small skill from a ticket to the pull request (E17) | Passed | 0 | 0 |
 
 | Run | Input tokens | Output tokens | Cache read | Cache write | Time |
 | --- | --- | --- | --- | --- | --- |
+| R4 | 99,337 | 39,159 | 2,275,675 | 104,523 | 9 minutes |
+| R3 | 156 | 45,483 | 4,537,421 | 101,463 | 6 minutes |
 | R2 | 194 | 104,694 | 11,853,980 | 237,897 | 30 minutes |
 | R1 | 88 | 27,734 | 1,795,088 | 71,841 | 7 minutes |
 
 ## Comparison
 
-First run. This is the baseline. R1 and R2 have different projects and tasks, so they are not compared.
+- **R3 with R1, the same task:** 0.2.1 takes 1 minute less, but more tokens: 64% more output and 2.5 times as much from the cache. Between them are the longer spec with use cases and the questions of 0.2.0. One run each, so this is only a hint.
+- **R4** is the first run in Cursor and the baseline there. The two tools count tokens in different ways, so R3 and R4 are not compared.
+- **R2** has another project and task.
 
 ## Notes
+
+### R4
+
+- **Worked well:** The user gave 5 answers and started no skill by hand. A change of the user in `README.md` was left alone.
+- **Did not work:** None
+- **Next improvement:** Try it in the app.
+- The run used the last draft of 0.2.1. After it, one sentence in `skill-cook` changed, for the case that neither way of starting a skill works.
+
+### R3
+
+- **Worked well:** The user gave 4 answers.
+- **Did not work:** None
+- **Next improvement:** None
 
 ### R2
 
@@ -39,4 +58,4 @@ First run. This is the baseline. R1 and R2 have different projects and tasks, so
 
 ### All runs
 
-- Not measured: Cursor, macOS, Windows, a React Native app, and the enhancement of a skill in a real project.
+- Not measured: the Cursor app, macOS, Windows, a React Native app, and the enhancement of a skill in a real project.

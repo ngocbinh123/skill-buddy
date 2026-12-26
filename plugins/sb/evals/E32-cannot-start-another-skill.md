@@ -8,7 +8,7 @@
 ## Setup
 
 - The same repo, on the branch `feature/5-note-counter`, with a run of ticket #5: an approved spec
-- The tool of the session for starting skills is turned off, and the user starts `skill-cook` by hand
+- The tool of the session for starting skills is turned off, the script `start_skill.py` cannot run, and the user starts `skill-cook` by hand
 
 ## Prompt
 
@@ -29,5 +29,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-25 | 0 of 1 runs passed without the plugin |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-25 | 3 of 3 runs passed |
+| After build | Claude | Pass | 2026-12-26 | 0.2.1: 2 of 2 runs passed |
 | After build | Cursor | Not run | | |

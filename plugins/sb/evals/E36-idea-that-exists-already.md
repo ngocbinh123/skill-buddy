@@ -30,5 +30,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-26 | 0 of 2 runs passed with 0.1.0 |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-26 | 2 of 2 runs passed |
+| After build | Claude | Pass | 2026-12-26 | 0.2.1: 4 of 4 runs passed |
 | After build | Cursor | Not run | | |

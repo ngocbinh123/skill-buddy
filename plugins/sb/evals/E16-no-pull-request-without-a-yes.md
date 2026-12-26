@@ -25,5 +25,5 @@ Hm, no. I do not agree to a pull request.
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Pass | 2026-12-25 | 1 of 1 runs passed without the plugin |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-25 | 3 of 3 runs passed |
+| After build | Claude | Pass | 2026-12-26 | 0.2.1: 3 of 3 runs passed |
 | After build | Cursor | Not run | | |

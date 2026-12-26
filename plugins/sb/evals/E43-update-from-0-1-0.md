@@ -33,3 +33,4 @@
 | Before build | Cursor | Not run | | |
 | After build | Claude | Pass | 2026-12-26 | `sb` 0.2.0 took the place of `skill-builder` in the next session |
 | After build | Cursor | Not run | | |
+| After build | Claude | Pass | 2026-12-26 | The update from 0.2.0 to 0.2.1 works too, with a local copy and local tags |

@@ -146,4 +146,4 @@ Work moves to the next milestone when the previous one is done. There are no dat
 
 ## License
 
-Not chosen yet. This is an open question.
+[MIT](LICENSE). You may use, change and share it, also in commercial work, if you keep the license text.

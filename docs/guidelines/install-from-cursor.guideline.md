@@ -4,7 +4,7 @@
 
 **For:** Users.
 
-> **Status: draft.** Nothing can be installed yet. The steps come from the official Cursor docs, read on 2026-12-24. Nobody has tried them in the Cursor app. The Cursor docs now call the product "Grok Build".
+> **Status: draft.** `skill-builder` can be imported, but this was not tested. The steps come from the official Cursor docs, read on 2026-12-24. Nobody has tried them in the Cursor app. The Cursor docs now call the product "Grok Build".
 
 A skill comes inside a plugin. You install the plugin, and its skills come with it.
 

@@ -2,7 +2,7 @@
 
 Your AI teammates for Claude and Cursor: installable skills that automate the development workflow, from requirements and design to code and testing, tailored to your repo.
 
-> **Status: early stage.** `skill-builder` is built and tested in Claude Code. It is not released and not tested in Cursor. Everything else below is a plan.
+> **Status: early stage.** `skill-builder` is released for Claude Code. It has not been tested in Cursor. Everything else below is a plan. To use it now, read its [README](plugins/skill-builder/README.md).
 
 ## Vision
 
@@ -55,7 +55,7 @@ flowchart LR
 | Area | Skill | Purpose | Status |
 | --- | --- | --- | --- |
 | Core | `repo-brain` | Repo profile, custom rules, second brain | Planned |
-| Builder | `skill-builder` | Build skills and agents, from ticket to tested pull request | Built, not released |
+| Builder | `skill-builder` | Build skills and agents, from ticket to tested pull request | Released, 0.1.0 |
 | Design | `design-figma` | Design with Figma | Planned |
 | Design | `design-canvas` | Design with Claude Design (Claude only) | Planned |
 | Design | `design-pen` | Design with Pencil `.pen` files | Planned |
@@ -73,18 +73,28 @@ flowchart LR
 
 | Skill | Purpose | Status |
 | --- | --- | --- |
-| `skill-brainstorm` | Check the ticket, confirm the requirements and the solution, then write or update the spec | Built, not released |
-| `skill-validate` | Check the spec before planning, and the plan before building | Built, not released |
-| `skill-plan` | Split the approved spec into small phases | Built, not released |
-| `skill-code` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | Built, not released |
-| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Built, not released |
+| `skill-brainstorm` | Check the ticket, confirm the requirements and the solution, then write or update the spec | Released, 0.1.0 |
+| `skill-validate` | Check the spec before planning, and the plan before building | Released, 0.1.0 |
+| `skill-plan` | Split the approved spec into small phases | Released, 0.1.0 |
+| `skill-code` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | Released, 0.1.0 |
+| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Released, 0.1.0 |
 
 ## Install
 
-Nothing can be installed yet. The plan:
+In Claude Code, run these two commands in a terminal:
 
-- Install from the Claude marketplace, the Cursor marketplace, or manually with a script.
-- In Claude, you add the marketplace and install a plugin with two commands. In Cursor, you do both in the app, under **Customize**. See the [checked facts](docs/architecture/overview.architecture.md#what-we-checked) and the [draft guide for Cursor](docs/guidelines/install-from-cursor.guideline.md).
+```bash
+claude plugin marketplace add ngocbinh123/skill-buddy
+```
+
+```bash
+claude plugin install skill-builder@skill-buddy
+```
+
+What you need, how to use it and how to turn on updates: [README of skill-builder](plugins/skill-builder/README.md).
+
+- In Cursor, you do both in the app, under **Customize**. This is not tested yet. See the [draft guide](docs/guidelines/install-from-cursor.guideline.md).
+- A script for manual installs is planned.
 - Each skill is a separate plugin. You install only what you choose. `skill-builder` is the one exception: it is a set of five skills.
 - Each skill has its own install script and declares its dependencies.
 
@@ -109,8 +119,8 @@ The health check reports one state per skill, with the reason.
 
 ## Update
 
-- Update from the marketplace you installed from, or run the manual script again.
-- In Claude, you update a plugin with one command, or turn on auto-update for the marketplace.
+- Update from the marketplace you installed from.
+- In Claude Code, updates are off until you turn them on: type `/plugin`, open the **Marketplaces** tab, select `skill-buddy` and turn on auto-update. To update once, choose **Update marketplace** there.
 - In Cursor, the steps depend on the marketplace. For a repo that you import yourself, they are not documented, so we still have to test them.
 - An update never changes the `.skill-buddy/` folder in your repo.
 
@@ -138,9 +148,9 @@ Work moves to the next milestone when the previous one is done. There are no dat
 | Milestone | Content | Status |
 | --- | --- | --- |
 | M1 Rules and templates | These documents, and the templates for validation reports, plans, evals and benchmarks | In progress |
-| M2 Marketplace structure | Plugin folders and manifests that load in Claude and Cursor | Planned |
-| M3 Builder | `skill-builder`: brainstorm, validate, plan, code, verify | In progress |
-| M4 Pilot | Release `skill-builder` on Claude first, then on Cursor | Planned |
+| M2 Marketplace structure | Plugin folders and manifests that load in Claude and Cursor | In progress: Cursor is not tested |
+| M3 Builder | `skill-builder`: brainstorm, validate, plan, code, verify | Done |
+| M4 Pilot | Release `skill-builder` on Claude first, then on Cursor | In progress |
 | M5 Mobile flow | `repo-brain`, `design-figma`, `dev-react-native`, `qc-automation` | Planned |
 | M6 Full catalog | All remaining skills | Planned |
 

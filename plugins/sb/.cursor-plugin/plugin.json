@@ -1,6 +1,6 @@
 {
   "name": "sb",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Build a skill or an agent from a ticket to a tested pull request, with an approved spec and an approved plan.",
   "author": {
     "name": "ngocbinh123"

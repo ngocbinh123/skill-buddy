@@ -8,7 +8,7 @@
 
 ## SKILL-1: Self-contained skills
 
-**Rule:** A skill never reads files outside its own folder and the target repo.
+**Rule:** A skill never reads files outside its own folder and the target repo. Exception: `skill-cook` opens the `SKILL.md` of the other skills of its plugin to start them.
 
 **Why:** An installed plugin is a separate copy. Files outside it may not be there.
 

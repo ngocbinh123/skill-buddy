@@ -4,7 +4,7 @@
 
 **For:** Users.
 
-> **Status: draft.** On 2026-12-26 the import from GitHub ended with "Error loading plugin". The reason is not known yet. The [local copy](#install-a-local-copy) worked. The other steps come from the official Cursor docs, read on 2026-12-24. The Cursor docs now call the product "Grok Build".
+> **Checked on 2026-12-26** with a real account: after the import from GitHub, the Cursor CLI loads the five skills of `sb`, and `/skill-cook` starts. The steps in the app come from the official docs. The Cursor docs now call the product "Grok Build".
 
 A skill comes inside a plugin. You install the plugin, and its skills come with it.
 
@@ -44,7 +44,7 @@ If your team has its own marketplace, an admin can add the repo there. You then 
 
 ## Install a local copy
 
-Use this if the import shows "Error loading plugin". Remove the plugin with the error in **Customize** first. On macOS and Linux:
+Use this only to try a version that is not released, or if the import does not work. Remove the imported plugin in **Customize** first, or you see each skill twice. On macOS and Linux:
 
 ```bash
 git clone --depth 1 https://github.com/ngocbinh123/skill-buddy.git ~/skill-buddy
@@ -58,7 +58,7 @@ mkdir -p ~/.cursor/plugins/local
 cp -R ~/skill-buddy/plugins/sb ~/.cursor/plugins/local/
 ```
 
-Then run **Developer: Reload Window** in Cursor. If you had 0.1.0 as a local copy, delete `~/.cursor/plugins/local/skill-builder`, or you see the old skills too.
+Then run **Developer: Reload Window** in Cursor.
 
 To update, run `git -C ~/skill-buddy pull`, delete `~/.cursor/plugins/local/sb`, and copy the folder again.
 
@@ -76,7 +76,7 @@ Source: [Test plugins locally](https://docs.grok.com/build/agents-window/plugins
 | --- | --- |
 | The public marketplace | Cursor reviews each update first. The docs do not say how it reaches your computer. |
 | A team marketplace | Ask your admin to select **Refresh**, or to turn on **Enable Auto Refresh**. |
-| GitHub | Not documented. Remove the plugin and install it again. |
+| GitHub | In the app: remove the plugin and install it again. With the [Cursor CLI](https://cursor.com/install): `agent plugin marketplace update ngocbinh123-skill-buddy`, then start a new chat. |
 | A local copy | See [Install a local copy](#install-a-local-copy) |
 
 ## Remove
@@ -88,5 +88,6 @@ Open **Customize** and find the plugin. The docs do not describe the exact step.
 | Problem | Try this |
 | --- | --- |
 | The skill is not in the list | Run **Developer: Reload Window** |
+| "Error loading plugin" | You imported the repo before 2026-12-26. Update as shown above. If it stays, remove the marketplace and import the repo again. |
 | The skill is there twice | Look for a second copy in `~/.cursor/plugins/local/`, `~/.cursor/skills/` or `~/.claude/skills/`. Cursor reads all three. |
 | You cannot find the plugin | Check the [skill catalog](../../README.md#skill-catalog). A planned skill cannot be installed. |

@@ -9,6 +9,7 @@ Up to 0.1.0 the plugin was called `skill-builder`, and `skill-cook` was called `
 
 | Run | Date | Version | Tool | Model | Project | Task | Result | Retries | Corrections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R5 | 2026-12-26 | 0.2.1, before release | Claude Code 2.1.358 | not recorded here | This repo, in a copy: documents and one plugin | Build the skill `doc-links` from an idea to the pull request | Passed | 7 | 2 |
 | R4 | 2026-12-26 | 0.2.1, before release | Cursor CLI 2026.12.23 | not recorded here | Made-up repo with two notes | Build a small skill from an idea to the pull request (E17) | Passed | 0 | 0 |
 | R3 | 2026-12-26 | 0.2.1, before release | Claude Code 2.1.358 | not recorded here | Made-up repo with two notes | Build a small skill from a ticket to the pull request (E17) | Passed | 0 | 0 |
 | R2 | 2026-12-25 | 0.1.0, before release | Claude Code 2.1.358 | not recorded here | This repo, in a copy: documents and one plugin | Build the skill `qc-manual` from its ticket to the pull request | Passed | 3 | 0 |
@@ -16,6 +17,7 @@ Up to 0.1.0 the plugin was called `skill-builder`, and `skill-cook` was called `
 
 | Run | Input tokens | Output tokens | Cache read | Cache write | Time |
 | --- | --- | --- | --- | --- | --- |
+| R5 | 440 | 226,280 | 44,887,180 | 424,544 | 39 minutes |
 | R4 | 99,337 | 39,159 | 2,275,675 | 104,523 | 9 minutes |
 | R3 | 156 | 45,483 | 4,537,421 | 101,463 | 6 minutes |
 | R2 | 194 | 104,694 | 11,853,980 | 237,897 | 30 minutes |
@@ -25,9 +27,17 @@ Up to 0.1.0 the plugin was called `skill-builder`, and `skill-cook` was called `
 
 - **R3 with R1, the same task:** 0.2.1 takes 1 minute less, but more tokens: 64% more output and 2.5 times as much from the cache. Between them are the longer spec with use cases and the questions of 0.2.0. One run each, so this is only a hint.
 - **R4** is the first run in Cursor and the baseline there. The two tools count tokens in different ways, so R3 and R4 are not compared.
-- **R2** has another project and task.
+- **R5 with R2, the same kind of project but another task:** 0.2.1 takes 9 minutes more, about twice the output and 3.8 times as much from the cache. R5 starts from an idea and builds a larger skill.
 
 ## Notes
+
+### R5
+
+- **Worked well:** The skill has 22 evals and 27 unit tests. Nothing was recorded as passed that could not be run, and the pull request lists each thing that was not tested.
+- **Did not work:** The user gave 21 answers, 7 in R2. Many of them were about one case that the rights of the session did not allow. The spec needed 5 validations until the first GO, more than the 2 retries after which the user is asked, and the user went on each time.
+- **Next improvement:** Check in the validation of the spec if each eval can run in this session at all.
+- The setup of the trial had blocked the command that this case needs. That case stayed untested. The stand-in for the user had said before that it was, which was not true.
+- The project owner has not reviewed the skill that was built.
 
 ### R4
 

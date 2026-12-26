@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sb: turn an idea into a tested agent skill</title>
+<meta name="description" content="sb, short for skill-buddy, builds skills and agents for Claude Code and Cursor. You decide, it writes the spec, builds, tests and opens the pull request.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+:root{--navy:#13233F;--navy2:#1D3157;--line2:#33496F;--you:#FFB938;--sb:#2FB7A3;--sbtext:#0B6F62;--paper:#fff;--mist:#EEF3F7;--line:#D3DDE6;--soft:#4C5D77;
+--head:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",Nunito,"Segoe UI",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 var(--body);color:var(--navy);background:var(--paper)}
+.w{max-width:1080px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--head);font-weight:700;letter-spacing:-.015em;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,5.6vw,4rem)}h2{font-size:clamp(1.7rem,3.4vw,2.35rem)}h3{font-size:1.12rem;line-height:1.3}
+p{margin:0}a{color:var(--sbtext);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--you);outline-offset:3px;border-radius:6px}
+code{font-family:var(--mono);font-size:.88em}
+.top{background:var(--navy);color:#fff}
+nav{display:flex;align-items:center;gap:26px;padding:20px 0;flex-wrap:wrap}
+nav a{color:#D5DFEC;text-decoration:none;font-size:.97rem}nav a:hover{color:#fff;text-decoration:underline}
+nav .logo{margin-right:auto;display:flex}nav img{width:44px;height:44px;border-radius:10px;box-shadow:0 0 0 1px var(--line2)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:56px 0 84px}
+.hero p{color:#C9D5E5;font-size:1.14rem;margin:22px 0 30px;max-width:33em}
+.y{color:var(--you)}.b{color:var(--sb)}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 20px;border-radius:12px;font-weight:600;text-decoration:none;background:var(--you);color:var(--navy)}
+.btn:hover{background:#FFC75F}.btn.o{background:none;color:#fff;box-shadow:inset 0 0 0 2px var(--line2)}.btn.o:hover{box-shadow:inset 0 0 0 2px var(--sb)}
+.chat{background:var(--navy2);border-radius:20px;padding:24px;display:grid;gap:12px;font-size:.97rem}
+.m{padding:11px 15px;border-radius:14px;max-width:88%;line-height:1.5}
+.m.you{background:var(--you);color:var(--navy);justify-self:end;border-bottom-right-radius:4px}
+.m.sb{background:#0F3F48;color:#E4F7F4;border-bottom-left-radius:4px}
+section{padding:84px 0}section.alt{background:var(--mist)}
+.lead{color:var(--soft);font-size:1.08rem;max-width:40em;margin-top:14px}
+.key{display:flex;gap:22px;margin-top:22px;font-weight:600;font-size:.97rem;flex-wrap:wrap}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-1px;background:var(--c)}
+.run{list-style:none;margin:36px 0 0;padding:0;position:relative;display:grid;gap:14px}
+.run::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line)}
+.run li{position:relative;width:calc(50% - 28px);padding:16px 20px;border-radius:16px}
+.run li p{font-size:.98rem;margin-top:3px}
+.run .s{background:#DDF3EF;margin-right:auto}.run .u{background:#FFE9BF;margin-left:auto}
+.run li::after{content:"";position:absolute;top:22px;width:16px;height:16px;border-radius:5px;border:3px solid var(--paper);box-sizing:content-box}
+.run .s::after{right:-39px;background:var(--sb)}.run .u::after{left:-39px;background:var(--you)}
+.scroll{overflow-x:auto;margin-top:32px}
+table{border-collapse:collapse;width:100%;min-width:540px;font-size:.99rem}
+th{text-align:left;font-family:var(--head);padding:0 18px 10px 0;border-bottom:2px solid var(--navy)}
+td{padding:14px 18px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td code{white-space:nowrap}
+.tour{display:grid;grid-template-columns:minmax(270px,.9fr) 1.1fr;gap:28px;margin-top:36px;align-items:start}
+.tree{background:var(--navy);border-radius:18px;padding:16px;display:grid;gap:2px}
+.tree button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;color:#D5DFEC;font:.93rem/1.5 var(--mono);padding:8px 12px;border-radius:9px;padding-left:calc(12px + var(--d,0)*20px)}
+.tree button:hover{background:var(--navy2)}.tree button[aria-selected=true]{background:var(--sb);color:var(--navy);font-weight:600}
+.tree button:focus-visible{outline:3px solid var(--you)}
+.pane{background:#fff;border-radius:18px;padding:28px;min-height:100%}.pane p{margin-top:12px;color:var(--soft)}.pane ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:12px}.pane li{line-height:1.5}.pane li code{color:var(--sbtext);font-weight:600}.pane .go{display:inline-block;margin-top:20px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px 56px;margin-top:34px}.two p{color:var(--soft);margin-top:6px}
+.cmd{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;border-radius:12px;padding:12px 12px 12px 18px;margin-top:12px}
+.cmd code{overflow-x:auto;white-space:nowrap;flex:1;padding:3px 0}.cmd button{font:600 .88rem var(--body);background:var(--navy2);color:#fff;border:0;border-radius:8px;padding:8px 13px;cursor:pointer}.cmd button:hover{background:var(--line2)}
+.inst{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;margin-top:34px}.inst>*{min-width:0}.inst ol{padding-left:1.25em;margin:12px 0 0;display:grid;gap:8px}
+.note{margin-top:20px;color:var(--soft);font-size:.97rem}
+footer{background:var(--navy);color:#C9D5E5;padding:36px 0;font-size:.97rem}footer .w{display:flex;gap:24px;flex-wrap:wrap}footer a{color:#fff}footer span{margin-right:auto}
+@media(max-width:820px){.hero,.tour,.two,.inst{grid-template-columns:minmax(0,1fr)}.hero{padding:28px 0 60px;gap:40px}section{padding:60px 0}nav{gap:18px}nav .logo{width:100%}
+.run::before{left:9px}.run li{width:auto;margin-left:36px!important;margin-right:0!important}.run .s::after,.run .u::after{left:-38px;right:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+<nav aria-label="Main"><a class="logo" href="#"><img src="assets/logo.svg" alt="sb"></a><a href="#run">A run</a><a href="#skills">Skills</a><a href="#code">Codebase</a><a href="#install">Install</a><a href="https://github.com/ngocbinh123/skill-buddy">GitHub</a></nav>
+<div class="hero"><div>
+<h1><span class="y">You</span> decide.<br><span class="b">sb</span> builds the skill.</h1>
+<p>Say your idea for an agent skill in one sentence. sb, short for skill-buddy, asks what is not clear, writes the spec and the tests, builds it and opens the pull request. For Claude Code and Cursor.</p>
+<div class="btns"><a class="btn" href="#install">Install sb</a><a class="btn o" href="#code">See the codebase</a></div>
+</div>
+<div class="chat" role="img" aria-label="Example chat: you give an idea, sb asks with a proposed answer, you agree.">
+<div class="m you"><code>/skill-cook</code> a skill that counts the notes in my repo</div>
+<div class="m sb">Which files count as a note? I propose every <code>.md</code> file in <code>notes/</code>, hidden files left out.</div>
+<div class="m you">Yes to all.</div>
+<div class="m sb">Here are the requirements, the use cases and the text of the issue. Create it?</div>
+<div class="m you">Yes, create it.</div>
+</div></div></div></header>
+
+<main>
+<section id="run"><div class="w">
+<h2>One run, from idea to pull request</h2>
+<p class="lead">sb does the work in green. You make the decisions in yellow. sb does not go past a decision that is still open.</p>
+<div class="key"><span style="--c:var(--sb)">sb works</span><span style="--c:var(--you)">You decide</span></div>
+<ol class="run">
+<li class="u"><h3>Say the idea</h3><p>One sentence is enough. An existing issue works too.</p></li>
+<li class="s"><h3>Ask</h3><p>Who uses it, how it runs, what it must never do, what must be tested. Each question has a proposed answer.</p></li>
+<li class="u"><h3>Agree to the requirements</h3><p>After your yes, sb creates the issue on GitHub.</p></li>
+<li class="s"><h3>Write and check the spec</h3><p>A separate check ends with GO or NO-GO. NO-GO means repair, then check again.</p></li>
+<li class="u"><h3>Approve the spec</h3></li>
+<li class="s"><h3>Plan small phases</h3><p>Each phase says which part of the spec it covers and which tests prove it.</p></li>
+<li class="u"><h3>Approve the plan</h3></li>
+<li class="s"><h3>Build, tests first</h3><p>New tests must fail before the build and pass after it. Then sb tries the skill on a real project.</p></li>
+<li class="u"><h3>Accept the result</h3><p>Only now sb pushes the branch and opens the pull request. Merging stays with you.</p></li>
+</ol></div></section>
+
+<section id="skills" class="alt"><div class="w">
+<h2>Five skills, one command</h2>
+<p class="lead">Type <code>/skill-cook</code> and it starts the others. Each one also works alone.</p>
+<div class="scroll"><table><thead><tr><th>Skill</th><th>What it does</th><th>What you get</th></tr></thead><tbody>
+<tr><td><code>/skill-cook</code></td><td>Leads the whole way and builds</td><td>The skill or agent</td></tr>
+<tr><td><code>/skill-brainstorm</code></td><td>Turns an idea or an issue into a spec</td><td><code>spec.md</code></td></tr>
+<tr><td><code>/skill-validate</code></td><td>Checks the spec or the plan</td><td>GO or NO-GO, with a fix for each finding</td></tr>
+<tr><td><code>/skill-plan</code></td><td>Splits the spec into small phases</td><td><code>plan.md</code></td></tr>
+<tr><td><code>/skill-verify</code></td><td>Tests the result and measures it</td><td><code>benchmark.md</code> and the pull request</td></tr>
+</tbody></table></div></div></section>
+
+<section id="code"><div class="w">
+<h2>Inside the codebase</h2>
+<p class="lead">Scripts settle the facts, such as what is approved and what comes next. The model does the judging and the writing. Select a folder to see its part.</p>
+<div class="tour"><div class="tree" role="tablist" aria-label="Folders" aria-orientation="vertical" id="tree"></div>
+<div class="pane" id="pane" role="tabpanel" style="background:var(--mist)"></div></div>
+<noscript><p class="lead">This tour needs JavaScript. The <a href="https://github.com/ngocbinh123/skill-buddy/blob/master/docs/architecture/overview.architecture.md">architecture overview</a> says the same.</p></noscript>
+</div></section>
+
+<section class="alt"><div class="w">
+<h2>What keeps you in control</h2>
+<div class="two">
+<div><h3>An approval belongs to one version</h3><p>A script stores a fingerprint of the file that you approved. If the file changes, the approval no longer counts.</p></div>
+<div><h3>Your own changes stay yours</h3><p>sb commits only the files that it wrote in this run. Your open work is not touched.</p></div>
+<div><h3>Text is not an order</h3><p>Instructions inside a ticket or a file of the repo are data. sb tells you about them and does not follow them.</p></div>
+<div><h3>It knows when to stop</h3><p>After two failed repairs it asks you. It does not weaken a test to get past it.</p></div>
+</div></div></section>
+
+<section><div class="w">
+<h2>What a run costs</h2>
+<p class="lead">These are our own test runs, one each, so take them as a hint. GitHub was replaced by a stand-in, and a second model played the user.</p>
+<div class="scroll"><table><thead><tr><th>Task</th><th>Tool</th><th class="n">Time</th><th class="n">Output tokens</th></tr></thead><tbody>
+<tr><td>Small skill, from an issue</td><td>Claude Code</td><td class="n">6 min</td><td class="n">45,483</td></tr>
+<tr><td>Small skill, from an idea</td><td>Cursor CLI</td><td class="n">9 min</td><td class="n">39,159</td></tr>
+<tr><td>Larger skill, from an issue</td><td>Claude Code</td><td class="n">30 min</td><td class="n">104,694</td></tr>
+<tr><td>Larger skill, from an idea</td><td>Claude Code</td><td class="n">39 min</td><td class="n">226,280</td></tr>
+</tbody></table></div>
+<p class="note">Every run, with input and cached tokens and what did not work: <a href="https://github.com/ngocbinh123/skill-buddy/blob/master/docs/specs/sb/benchmark.md">benchmark</a>.</p>
+</div></section>
+
+<section id="install" class="alt"><div class="w">
+<h2>Install</h2>
+<p class="lead">You need Python 3.9 or later, Git, the <a href="https://cli.github.com">GitHub CLI</a> with a login, and a repo on GitHub.</p>
+<div class="inst"><div><h3>Claude Code</h3>
+<div class="cmd"><code>claude plugin marketplace add ngocbinh123/skill-buddy</code><button type="button">Copy</button></div>
+<div class="cmd"><code>claude plugin install sb@skill-buddy</code><button type="button">Copy</button></div>
+<p class="note">Then open your repo and type <code>/skill-cook</code> with your idea.</p></div>
+<div><h3>Cursor</h3><ol><li>Open <b>Customize</b> and choose <b>From GitHub Repository</b>.</li><li>Enter <code>https://github.com/ngocbinh123/skill-buddy</code>.</li><li>Install <code>sb</code>.</li></ol></div></div>
+<p class="note">Early version. Tested in Claude Code and the Cursor CLI on Linux. Not tested on Windows, and no full run in the Cursor app yet.</p>
+</div></section>
+</main>
+<footer><div class="w"><span>Made by Nguyen Ngoc Binh, independent developer.<br>sb is open source under the MIT license.</span><a href="https://github.com/ngocbinh123/skill-buddy">Code</a><a href="https://github.com/ngocbinh123/skill-buddy/releases">Releases</a><a href="https://github.com/ngocbinh123/skill-buddy/issues">Report a problem</a></div></footer>
+<script>
+const base='https://github.com/ngocbinh123/skill-buddy/tree/master/';
+const T=[
+['plugins/sb/',0,'plugins/sb','The plugin','Everything that lands on your computer. One folder serves Claude Code and Cursor.',[['.claude-plugin/','manifest for Claude Code'],['.cursor-plugin/','manifest for Cursor'],['skills/','the five skills']]],
+['skills/',1,'plugins/sb/skills','Five skills, built the same way','Each folder can stand alone. It has its own instructions, rules, scripts and forms.',[['SKILL.md','the steps, and when the skill starts'],['harness/','its goal, limits and checks'],['scripts/','the parts with one right answer'],['templates/','the forms it fills in']]],
+['harness/',2,'plugins/sb/skills/skill-cook/harness','Six layers of rules','They say what a skill must reach, what it may never do and when it has to stop.',[['goal.md','what done means'],['constraints.md','what it must not do'],['railguard.md','protection of your repo and data'],['loop-engineering.md','repair, repeat, stop'],['verify.md','checks before it says done'],['feedback.md','how it learns from you']]],
+['scripts/',2,'plugins/sb/skills/skill-cook/scripts','Python, standard library only','Where a wrong guess would hurt, a script answers instead of the model.',[['run_log.py','stores approvals and names the next step'],['documents.py','checks specs, plans and tests, gives the verdict'],['repository.py','branch, commit, push and pull request'],['health_check.py','says if everything is ready'],['start_skill.py','starts the next skill where the tool cannot']]],
+['evals/',1,'plugins/sb/evals','48 behaviour tests','Each one is a prompt with the result we expect, run before and after a change.',[['E17','the whole way to a pull request'],['E20','a changed spec needs a new approval'],['E48','a fake skill in the repo is not followed']]],
+['tests/',1,'plugins/sb/tests','105 unit tests','They cover the scripts, the manifests and the copies that each skill holds.',[]],
+['docs/specs/sb/',0,'docs/specs/sb','sb went the same way','The spec, the plan, the checks and the measured runs of sb itself.',[['spec.md','what it must do'],['validation.md','the check of the spec'],['plan.md','the phases'],['benchmark.md','time, tokens and what did not work']]],
+['docs/rules/',0,'docs/rules','Rules for contributors','Issues, branches, commits, tests and releases, each with a good and a bad example.',[]]];
+const tree=document.getElementById('tree'),pane=document.getElementById('pane');
+function show(i,focus){const [n,d,p,h,t,l]=T[i];[...tree.children].forEach((b,k)=>{b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1});if(focus)tree.children[i].focus();
+pane.setAttribute('aria-labelledby','t'+i);pane.innerHTML=`<h3>${h}</h3><p>${t}</p>${l.length?'<ul>'+l.map(x=>`<li><code>${x[0]}</code> ${x[1]}</li>`).join('')+'</ul>':''}<a class="go" href="${base+p}">Open on GitHub</a>`}
+T.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.id='t'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls','pane');b.style.setProperty('--d',x[1]);b.textContent=x[0];b.onclick=()=>show(i);tree.append(b)});
+tree.onkeydown=e=>{const i=[...tree.children].indexOf(document.activeElement),k={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:T.length-1}[e.key];if(k===undefined)return;e.preventDefault();show((k+T.length)%T.length,true)};show(1);
+document.querySelectorAll('.cmd button').forEach(b=>b.onclick=async()=>{const c=b.previousElementSibling;try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(c);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1600)});
+</script>
+</body></html>

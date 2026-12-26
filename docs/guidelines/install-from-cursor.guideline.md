@@ -4,7 +4,7 @@
 
 **For:** Users.
 
-> **Status: draft.** `skill-builder` can be imported, but this was not tested. The steps come from the official Cursor docs, read on 2026-12-24. Nobody has tried them in the Cursor app. The Cursor docs now call the product "Grok Build".
+> **Status: draft.** On 2026-12-26 the import from GitHub ended with "Error loading plugin". The reason is not known yet. The [local copy](#install-a-local-copy) worked. The other steps come from the official Cursor docs, read on 2026-12-24. The Cursor docs now call the product "Grok Build".
 
 A skill comes inside a plugin. You install the plugin, and its skills come with it.
 
@@ -42,10 +42,32 @@ Source: [Installing skills from a repository](https://docs.grok.com/build/agents
 
 If your team has its own marketplace, an admin can add the repo there. You then find the plugin in **Customize**.
 
+## Install a local copy
+
+Use this if the import shows "Error loading plugin". Remove the plugin with the error in **Customize** first. On macOS and Linux:
+
+```bash
+git clone --depth 1 https://github.com/ngocbinh123/skill-buddy.git ~/skill-buddy
+```
+
+```bash
+mkdir -p ~/.cursor/plugins/local
+```
+
+```bash
+cp -R ~/skill-buddy/plugins/sb ~/.cursor/plugins/local/
+```
+
+Then run **Developer: Reload Window** in Cursor. If you had 0.1.0 as a local copy, delete `~/.cursor/plugins/local/skill-builder`, or you see the old skills too.
+
+To update, run `git -C ~/skill-buddy pull`, delete `~/.cursor/plugins/local/sb`, and copy the folder again.
+
+Source: [Test plugins locally](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally).
+
 ## Check and use it
 
 1. Open **Customize** and look for the skill.
-2. Type `/<skill-name>` in the chat, or describe your task. The agent can also choose the skill itself.
+2. Open a chat that runs on your computer, not in the cloud. Type `/<skill-name>` in the chat, for example `/skill-cook`, or describe your task. The agent can also choose the skill itself.
 3. On first use, the skill checks what it needs and asks before it installs anything. See [Health check](../../README.md#health-check).
 
 ## Update
@@ -54,7 +76,8 @@ If your team has its own marketplace, an admin can add the repo there. You then 
 | --- | --- |
 | The public marketplace | Cursor reviews each update first. The docs do not say how it reaches your computer. |
 | A team marketplace | Ask your admin to select **Refresh**, or to turn on **Enable Auto Refresh**. |
-| GitHub | Not documented |
+| GitHub | Not documented. Remove the plugin and install it again. |
+| A local copy | See [Install a local copy](#install-a-local-copy) |
 
 ## Remove
 

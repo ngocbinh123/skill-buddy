@@ -2,7 +2,7 @@
 
 Your AI teammates for Claude and Cursor: installable skills that automate the development workflow, from requirements and design to code and testing, tailored to your repo.
 
-> **Status: early stage.** `skill-builder` is released for Claude Code. It has not been tested in Cursor. Everything else below is a plan. To use it now, read its [README](plugins/skill-builder/README.md).
+> **Status: early stage.** `sb` is released for Claude Code. It was started in the Cursor app, but not tested there from start to end. Everything else below is a plan. To use it now, read its [README](plugins/sb/README.md).
 
 ## Vision
 
@@ -13,11 +13,12 @@ Your AI teammates for Claude and Cursor: installable skills that automate the de
 
 ### First target: skills that build skills
 
-The first skill set is `skill-builder`. It takes a ticket for a skill or an agent and carries it to a tested pull request. It combines spec-driven development (SDD) and test-driven development (TDD).
+The first skill set is `sb`. It takes an idea or a ticket for a skill or an agent and carries it to a tested pull request. It combines spec-driven development (SDD) and test-driven development (TDD).
 
 ```mermaid
 flowchart LR
-    T[Ticket] --> A["Brainstorm<br/>check the ticket, write the spec"]
+    I[Idea] --> A["Brainstorm<br/>ask, make or check the ticket, write the spec"]
+    T[Ticket] --> A
     A --> C[Validate the spec]
     C -->|NO-GO| A
     C -->|GO, user approves| B[Plan]
@@ -30,7 +31,7 @@ flowchart LR
     F -.->|owner asks| G[Release]
 ```
 
-After a pilot on Claude and Cursor, `skill-builder` is used to build the rest of the catalog.
+After a pilot on Claude and Cursor, `sb` is used to build the rest of the catalog.
 
 ### Second target: a mobile app
 
@@ -55,7 +56,7 @@ flowchart LR
 | Area | Skill | Purpose | Status |
 | --- | --- | --- | --- |
 | Core | `repo-brain` | Repo profile, custom rules, second brain | Planned |
-| Builder | `skill-builder` | Build skills and agents, from ticket to tested pull request | Released, 0.1.0 |
+| Builder | `sb` | Build skills and agents, from idea or ticket to tested pull request | Released, 0.2.0 |
 | Design | `design-figma` | Design with Figma | Planned |
 | Design | `design-canvas` | Design with Claude Design (Claude only) | Planned |
 | Design | `design-pen` | Design with Pencil `.pen` files | Planned |
@@ -69,15 +70,15 @@ flowchart LR
 | QC | `qc-manual` | Manual testing | Planned |
 | QC | `qc-automation` | Automated testing | Planned |
 
-`skill-builder` is one plugin with five skills. They are used together, so they are installed together.
+`sb` is one plugin with five skills. They are used together, so they are installed together.
 
 | Skill | Purpose | Status |
 | --- | --- | --- |
-| `skill-brainstorm` | Check the ticket, confirm the requirements and the solution, then write or update the spec | Released, 0.1.0 |
-| `skill-validate` | Check the spec before planning, and the plan before building | Released, 0.1.0 |
-| `skill-plan` | Split the approved spec into small phases | Released, 0.1.0 |
-| `skill-code` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | Released, 0.1.0 |
-| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Released, 0.1.0 |
+| `skill-brainstorm` | Ask about the idea or check the ticket, confirm requirements and solution, then write or update the spec | Released, 0.2.0 |
+| `skill-validate` | Check the spec before planning, and the plan before building | Released, 0.2.0 |
+| `skill-plan` | Split the approved spec into small phases | Released, 0.2.0 |
+| `skill-cook` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | Released, 0.2.0 |
+| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Released, 0.2.0 |
 
 ## Install
 
@@ -88,14 +89,14 @@ claude plugin marketplace add ngocbinh123/skill-buddy
 ```
 
 ```bash
-claude plugin install skill-builder@skill-buddy
+claude plugin install sb@skill-buddy
 ```
 
-What you need, how to use it and how to turn on updates: [README of skill-builder](plugins/skill-builder/README.md).
+What you need, how to use it and how to turn on updates: [README of sb](plugins/sb/README.md).
 
-- In Cursor, you do both in the app, under **Customize**. This is not tested yet. See the [draft guide](docs/guidelines/install-from-cursor.guideline.md).
+- In Cursor, you do both in the app, under **Customize**. See the [guide](docs/guidelines/install-from-cursor.guideline.md).
 - A script for manual installs is planned.
-- Each skill is a separate plugin. You install only what you choose. `skill-builder` is the one exception: it is a set of five skills.
+- Each skill is a separate plugin. You install only what you choose. `sb` is the one exception: it is a set of five skills.
 - Each skill has its own install script and declares its dependencies.
 
 Marketplaces do not run our install scripts. So on first use, a skill:
@@ -149,8 +150,8 @@ Work moves to the next milestone when the previous one is done. There are no dat
 | --- | --- | --- |
 | M1 Rules and templates | These documents, and the templates for validation reports, plans, evals and benchmarks | In progress |
 | M2 Marketplace structure | Plugin folders and manifests that load in Claude and Cursor | In progress: Cursor is not tested |
-| M3 Builder | `skill-builder`: brainstorm, validate, plan, code, verify | Done |
-| M4 Pilot | Release `skill-builder` on Claude first, then on Cursor | In progress |
+| M3 Builder | `sb`: brainstorm, validate, plan, code, verify | Done |
+| M4 Pilot | Release `sb` on Claude first, then on Cursor | In progress |
 | M5 Mobile flow | `repo-brain`, `design-figma`, `dev-react-native`, `qc-automation` | Planned |
 | M6 Full catalog | All remaining skills | Planned |
 

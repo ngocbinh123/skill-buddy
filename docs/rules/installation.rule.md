@@ -8,7 +8,7 @@
 
 ## INSTALL-1: One skill, one plugin
 
-**Rule:** Users install only what they choose. Each skill has its own install script and declares its dependencies. Exception: `skill-builder` is one plugin with five skills, because they are always used together. A new exception needs the approval of the project owner.
+**Rule:** Users install only what they choose. Each skill has its own install script and declares its dependencies. Exception: `sb` is one plugin with five skills, because they are always used together. A new exception needs the approval of the project owner.
 
 **Why:** Users get only what they need.
 

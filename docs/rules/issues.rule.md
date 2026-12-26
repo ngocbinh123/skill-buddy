@@ -65,7 +65,7 @@
 | --- | --- |
 | `area:repo` | Rules, templates, structure, marketplaces, releases |
 | `area:core` | `repo-brain` |
-| `area:builder` | `skill-builder` |
+| `area:builder` | `sb` |
 | `area:design` | `design-*` skills |
 | `area:dev` | `dev-*` skills |
 | `area:product` | `po` |

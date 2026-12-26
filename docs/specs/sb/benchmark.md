@@ -1,4 +1,6 @@
-# Benchmark: skill-builder
+# Benchmark: sb
+
+Up to 0.1.0 the plugin was called `skill-builder`, and `skill-cook` was called `skill-code`.
 
 - **Spec:** [spec.md](spec.md)
 - **Token budget for a full run:** not set. The spec sets it after the first trial.

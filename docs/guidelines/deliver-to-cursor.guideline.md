@@ -4,7 +4,7 @@
 
 **For:** Maintainers. A release starts only when the project owner asks. See [releases.rule.md](../rules/releases.rule.md).
 
-> **Status: draft.** `skill-builder` exists, but is not delivered to Cursor. The steps come from the official Cursor docs, read on 2026-12-24. Nobody has tried them in the Cursor app.
+> **Status: draft.** `sb` exists, but is not delivered to Cursor. The steps come from the official Cursor docs, read on 2026-12-24. In the Cursor app, only the local copy was tried. It works.
 
 Merging and delivering are two separate things. A merge only puts the files in the repo. It does not deliver anything to users.
 

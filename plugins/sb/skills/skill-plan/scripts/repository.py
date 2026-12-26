@@ -11,7 +11,7 @@ import subprocess
 import sys
 import urllib.parse
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import documents
 import run_log
@@ -208,26 +208,36 @@ def find_pull_request(run: run_log.Run) -> Optional[str]:
     return None
 
 
+def read_logs(repo: Path, reference: str) -> List[Dict[str, Any]]:
+    """Return the run logs that are committed there. A file that is no run log is left out."""
+    logs = []
+    for path in git(repo, "ls-tree", "-r", "-z", "--name-only", reference, "docs/specs").split("\0"):
+        if path.endswith("/run.json"):
+            try:
+                log = json.loads(git(repo, "show", f"{reference}:{path}"))
+            except ValueError:
+                continue
+            if isinstance(log, dict) and isinstance(log.get("ticket"), int) and isinstance(log.get("name"), str):
+                logs.append(log)
+    return logs
+
+
+def branch_runs(repo: Path) -> List[Tuple[str, Dict[str, Any]]]:
+    """Return each branch with the run logs that it holds."""
+    names = git(repo, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes").split()
+    return [(re.sub(r"^refs/(heads|remotes/[^/]+)/", "", name), log) for name in names for log in read_logs(repo, name)]
+
+
+def merged_runs(repo: Path) -> List[int]:
+    """Return the tickets whose run is on the default branch, after a yes to the pull request."""
+    base = base_reference(repo)
+    logs = read_logs(repo, base) if base else []
+    return [log["ticket"] for log in logs if "pull-request" in log.get("approvals", {})]
+
+
 def find_ticket_branches(repo: Path, ticket: int) -> List[str]:
     """Return the branches that hold a run of this ticket."""
-    try:
-        names = git(repo, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes").split()
-    except RepositoryError:
-        return []
-    found = []
-    for name in names:
-        files = git(repo, "ls-tree", "-r", "--name-only", name, "docs/specs").splitlines()
-        for path in files:
-            if path.endswith("/run.json") and log_ticket(git(repo, "show", f"{name}:{path}")) == ticket:
-                found.append(re.sub(r"^refs/(heads|remotes/[^/]+)/", "", name))
-    return sorted(set(found))
-
-
-def log_ticket(text: str) -> Optional[int]:
-    try:
-        return json.loads(text).get("ticket")
-    except (ValueError, AttributeError):
-        return None
+    return sorted({branch for branch, log in branch_runs(repo) if log["ticket"] == ticket})
 
 
 def create_branch(repo: Path, name: str, ticket: int) -> str:

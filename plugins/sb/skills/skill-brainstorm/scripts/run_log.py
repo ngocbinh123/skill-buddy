@@ -249,6 +249,23 @@ def load_run(arguments: argparse.Namespace, check_session: bool = True) -> Run:
     return run
 
 
+def describe_run(log: Dict[str, Any], place: str) -> Dict[str, Any]:
+    return {"ticket": log["ticket"], "name": log["name"], "place": place}
+
+
+def run_list(arguments: argparse.Namespace) -> Dict[str, Any]:
+    """List the runs that are not finished, in the files and on the branches."""
+    repo = Path(arguments.repo)
+    merged = repository_script().merged_runs(repo)
+    found: Dict[int, Dict[str, Any]] = {}
+    for path in sorted((repo / SPEC_ROOT).glob("*/run.json")):
+        log = Run(repo, path.parent.name).log
+        found[log["ticket"]] = describe_run(log, "this folder")
+    for branch, log in repository_script().branch_runs(repo):
+        found.setdefault(log["ticket"], describe_run(log, branch))
+    return {"open_runs": [run for ticket, run in sorted(found.items()) if ticket not in merged]}
+
+
 def run_start(arguments: argparse.Namespace) -> Dict[str, Any]:
     repo = Path(arguments.repo)
     names = find_runs(repo, arguments.ticket)
@@ -444,6 +461,9 @@ def create_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     add_command(commands, "start", run_start, "start a run for a ticket", False).add_argument("--name", required=True)
     add_command(commands, "continue", run_continue, "go on in a new session. If there are approvals, only after the user said yes", False)
+    listing = commands.add_parser("runs", help="list the runs that are not finished")
+    listing.add_argument("--repo", default=".")
+    listing.set_defaults(run=run_list)
     following = add_command(commands, "next", run_next, "name the next step", False)
     following.add_argument("--session", default="", help="the ID from start or continue, if there is one")
     step = add_command(commands, "step", run_step, "record a finished step")

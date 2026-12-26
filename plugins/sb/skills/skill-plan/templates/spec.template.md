@@ -37,6 +37,14 @@ Delete all comments and replace every <placeholder>.
 - **S1:** <what the skill does>
 - **S2:** <what the skill does>
 
+## Use cases
+
+<!-- What the user does and gets. Cover normal use, a limit, a failure, and something the skill must refuse. Each one has at least one eval. An ID is never used again for something else. -->
+
+| ID | User | Situation | Action | Expected result | Evals |
+| --- | --- | --- | --- | --- | --- |
+| U1 | <who> | <what is the case before> | <what they do or type> | <what they get> | <eval IDs> |
+
 ## Out of scope
 
 <!-- What the skill does not do, and which skill does it instead, if any. -->

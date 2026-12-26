@@ -151,8 +151,21 @@ def find_duplicates(items: List[str]) -> List[str]:
     return sorted({item for item in items if items.count(item) > 1})
 
 
+def check_use_cases(text: str) -> List[str]:
+    rows = [row for row in read_table(read_sections(text).get("Use cases", "")) if re.fullmatch(r"U\d+", row.get("ID", ""))]
+    known = [row["ID"] for row in spec_evals(text)]
+    problems = [] if rows else ["There is no use case with an ID such as U1."]
+    problems += [f"{item} is used twice." for item in find_duplicates([row["ID"] for row in rows])]
+    for row in rows:
+        cases = find_ids(row.get("Evals", ""), "E")
+        if not cases:
+            problems.append(f"The use case {row['ID']} has no eval.")
+        problems += [f"The use case {row['ID']} names {item}, which is not in the evals." for item in cases if item not in known]
+    return problems
+
+
 def check_spec(text: str) -> List[str]:
-    problems = check_form(text, "spec")
+    problems = check_form(text, "spec") + check_use_cases(text)
     scope, evals = scope_ids(text), spec_evals(text)
     covered = {item for row in evals for item in find_ids(row.get("Covers", ""), "S")}
     problems += [f"{item} is used twice." for item in find_duplicates(scope + [row["ID"] for row in evals])]

@@ -1,0 +1,38 @@
+name: Beta
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+# Beta and Release never run at the same time. All of them wait, none is cancelled.
+concurrency:
+  group: publish
+  queue: max
+
+jobs:
+  beta:
+    name: beta
+    if: github.ref == 'refs/heads/master'
+    # Newer images do not have Python 3.9, the oldest version that we support.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The newest commit of master, also when an old run is started again.
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.9"
+      - run: npm install --global @anthropic-ai/claude-code@2.1.358
+      - name: Commit as the owner of the repo
+        run: |
+          git config user.name "$GITHUB_REPOSITORY_OWNER"
+          git config user.email "$GITHUB_REPOSITORY_OWNER_ID+$GITHUB_REPOSITORY_OWNER@users.noreply.github.com"
+      - run: python scripts/publish.py beta

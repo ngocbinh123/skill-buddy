@@ -8,14 +8,14 @@
 
 ## BRANCH-1: Branch name
 
-**Rule:** There are two kinds of branch. The short name is in lowercase, with hyphens, and has 2 to 4 words.
+**Rule:** A feature branch is for all work on a ticket. The other branches belong to the workflows. The short name is in lowercase, with hyphens, and has 2 to 4 words.
 
 | Kind | Form | Use it for |
 | --- | --- | --- |
 | Feature | `feature/<issue-number>-<short-name>` | All work on a ticket: new behavior, fixes, documents, repo setup |
-| Release | `release/<plugin>-<version>` | A release only |
+| Published | `stable`, `beta` | The last release and the last beta. Only the workflows write to them. |
 
-**Why:** The name shows the ticket, and there are only two kinds of branch to remember.
+**Why:** The name shows the ticket, and there is only one kind of branch to create.
 
 **Check:** Script
 
@@ -46,11 +46,11 @@
 
 ## BRANCH-4: Release branch
 
-**Rule:** Create a release branch only when the project owner asks for a release. See [releases.rule.md](releases.rule.md).
+**Rule:** Nobody creates a branch for a release or writes to `stable` or `beta` by hand. The workflows do it. See [releases.rule.md](releases.rule.md).
 
-**Why:** A release can be told apart from normal work.
+**Why:** Users install from these branches. A commit made by hand would reach them without a test.
 
 **Check:** Script
 
-- **Good:** The owner asks to release `sb` 1.0.0, so `release/sb-1.0.0` is created.
-- **Bad:** `release/sb-1.0.0` is created to finish open work.
+- **Good:** The owner starts the workflow Release, and it moves `stable`.
+- **Bad:** A fix is pushed straight to `stable`.

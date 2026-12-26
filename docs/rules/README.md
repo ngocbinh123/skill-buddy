@@ -37,7 +37,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [evals.rule.md](evals.rule.md) | Eval cases, guard cases, results | write or run an eval |
 | [validation.rule.md](validation.rule.md) | Verdict, severity, findings | review a spec or a plan |
 | [installation.rule.md](installation.rule.md) | Plugins, health check, installers | package or install a plugin |
-| [releases.rule.md](releases.rule.md) | Release branch, tag, marketplaces | are asked to release |
+| [releases.rule.md](releases.rule.md) | Betas, releases, tags, marketplaces | merge or release |
 | [writing.rule.md](writing.rule.md) | Language and style | write any text |
 
 ## All rules
@@ -103,7 +103,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [INSTALL-1](installation.rule.md#install-1-one-skill-one-plugin) | One skill, one plugin | Script |
 | [INSTALL-2](installation.rule.md#install-2-check-on-first-use-then-ask) | Check on first use, then ask | Review |
 | [INSTALL-3](installation.rule.md#install-3-safe-installers) | Safe installers | Review |
-| [RELEASE-1](releases.rule.md#release-1-the-owner-starts-every-release) | The owner starts every release | Review |
+| [RELEASE-1](releases.rule.md#release-1-the-owner-starts-every-release) | The owner starts every release | Script |
 | [RELEASE-2](releases.rule.md#release-2-tag) | Tag | Script |
 | [WRITE-1](writing.rule.md#write-1-project-language-is-english) | Project language is English | Review |
 | [WRITE-2](writing.rule.md#write-2-plain-words) | Plain words | Review |

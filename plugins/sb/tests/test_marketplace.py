@@ -1,4 +1,4 @@
-"""Users get a new version only if the version and the tag name change together."""
+"""On master, the list for Claude Code points to the last release, and the list for Cursor to a tag. The lists of a published version point to its own tag."""
 import json
 import unittest
 
@@ -18,11 +18,18 @@ def find_entry(folder):
 
 
 class MarketplaceTest(unittest.TestCase):
-    def test_version_and_tag_belong_together(self):
+    def test_lists_point_to_a_published_version(self):
         version = read_json(PLUGIN / ".claude-plugin" / "plugin.json")["version"]
         self.assertEqual(read_json(PLUGIN / ".cursor-plugin" / "plugin.json")["version"], version)
-        for folder in (".claude-plugin", ".cursor-plugin"):
-            self.assertEqual(find_entry(folder)["source"]["ref"], f"{PLUGIN.name}-v{version}", folder)
+        # Published versions do not hold .github.
+        on_master = (REPO / ".github").is_dir()
+        claude, cursor = (find_entry(folder)["source"] for folder in (".claude-plugin", ".cursor-plugin"))
+        self.assertEqual(claude["ref"], "stable" if on_master else f"{PLUGIN.name}-v{version}")
+        if on_master:
+            # A branch was not tried in Cursor yet.
+            self.assertRegex(cursor["ref"], rf"^{PLUGIN.name}-v\d+\.\d+\.\d+$")
+        else:
+            self.assertEqual(cursor, claude)
 
     def test_logo_is_in_the_plugin(self):
         logo = read_json(PLUGIN / ".cursor-plugin" / "plugin.json")["logo"]

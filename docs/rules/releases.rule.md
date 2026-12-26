@@ -1,6 +1,6 @@
 # Releases
 
-**About:** How a merged plugin reaches the marketplaces.
+**About:** How a merged plugin reaches its users.
 
 **Applies to:** The project owner, and anyone who helps with a release.
 
@@ -8,18 +8,18 @@
 
 ## RELEASE-1: The owner starts every release
 
-**Rule:** Never create a release branch, a tag or a GitHub release, and never deploy, unless the project owner asks. Deploy to Claude first, then to Cursor.
+**Rule:** A merge into `master` that changes the plugin publishes a beta by itself. A release is published only by the workflow **Release**, and only the project owner starts it. Nobody makes a tag, a release or the branches `stable` and `beta` by hand.
 
-**Why:** A release reaches users and is hard to take back.
+**Why:** A release reaches users and is hard to take back. A beta reaches only people who ask for it.
 
-**Check:** Review
+**Check:** Script
 
-- **Good:** The pull request is merged. Wait until the owner asks for a release.
-- **Bad:** Tag and deploy the plugin right after the merge.
+- **Good:** The owner tries the beta, then starts the workflow.
+- **Bad:** An agent starts the workflow right after the merge.
 
 ## RELEASE-2: Tag
 
-**Rule:** Tag the release branch with `<plugin>-v<version>`. Never move or reuse a tag.
+**Rule:** The workflows tag each release with `<plugin>-v<version>` and each beta with `<plugin>-v<version>-beta.<number>`. Never move or reuse a tag.
 
 **Why:** Users with the same version must have the same files.
 
@@ -30,31 +30,48 @@
 
 ## Reference
 
-### Steps
-
-A merge does not publish anything. A release starts only when the project owner asks for it.
+### How it works
 
 ```mermaid
-flowchart LR
-    M[Merged into the default branch] --> U{Owner asks for a release?}
-    U -->|not yet| M
-    U -->|yes| B[Create the release branch]
-    B --> T[Create the tag]
-    T --> G[Create the GitHub release]
-    G --> C[Deploy to the Claude marketplace]
-    C --> K{Works after install?}
-    K -->|yes| X[Deploy to the Cursor marketplace]
-    K -->|no| Z[Stop and tell the owner]
+flowchart TD
+    P[Pull request] --> T{Tests}
+    T -->|red| X[No merge]
+    T -->|green| M[Owner merges into master]
+    M --> C{Did plugins/sb change?}
+    C -->|no| N[Nothing is published]
+    C -->|yes| B["Workflow Beta: tests, then tag and branch beta"]
+    B --> O[Owner tries the beta]
+    O -->|good| R["Workflow Release: tests, then tag and branch stable"]
 ```
 
-| Step | What happens |
-| --- | --- |
-| 1. Request | The project owner names the plugin and the version. |
-| 2. Release branch | Create `release/<plugin>-<version>` from the default branch. |
-| 3. Tag | Tag the release branch with `<plugin>-v<version>`. |
-| 4. GitHub release | Create the release from the tag. List the changes and the benchmark results. |
-| 5. Claude marketplace | Deploy the tagged version. Install it and run its health check. |
-| 6. Cursor marketplace | Deploy the same tag, after the Claude version works. |
-| 7. Close | Update the skill status in the README. |
+| Place | Holds | Its lists point to |
+| --- | --- | --- |
+| `master` | The code of all merged pull requests | `stable` for Claude Code, the tag of a release for Cursor |
+| `stable` | The last release | Its own tag |
+| `beta` | The last beta | Its own tag |
 
-Marketplaces must serve the tagged version, not the latest commit on the default branch. Otherwise every merge would be a release.
+- Users add the marketplace from `master`. In Claude Code they get what is on `stable`. In Cursor they get a new release after [the tag in the list is changed](../guidelines/deliver-to-cursor.guideline.md#update-a-plugin).
+- A release holds the files of the last beta. Only the version is different.
+- The workflows never write to `master`. The `version` in its manifests is not used and is not changed by hand.
+- [scripts/publish.py](../../scripts/publish.py) does the work. The line `Source:` in each published commit names the commit on `master`.
+- Published versions do not hold the folder `.github`.
+- The first commit of a published branch follows the last release, so nothing is ever pushed with force.
+
+### What the tests check
+
+The check `tests` runs on every pull request, each time code is pushed to it. While it is red, the pull request cannot be merged. The workflows Beta and Release run the same checks again on the files that they publish. The check itself publishes nothing.
+
+| Part | What it finds |
+| --- | --- |
+| Unit tests in `plugins/sb/tests/` | A mistake in the scripts of the skills, or in the lists of the marketplaces |
+| Unit tests in `tests/` | A mistake in `scripts/publish.py`. They publish into a throwaway repo. |
+| `claude plugin validate --strict` | A manifest that Claude Code does not accept |
+
+It does not check:
+
+- How well a skill works. That takes the [evals](evals.rule.md) and the owner who tries the beta.
+- An install in Cursor.
+
+To run it on your computer, with Claude Code installed: `python3 scripts/publish.py check`
+
+How to do it: [Deliver a plugin to Claude Code](../guidelines/deliver-to-claude.guideline.md).

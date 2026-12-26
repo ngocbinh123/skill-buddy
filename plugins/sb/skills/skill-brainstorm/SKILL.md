@@ -1,5 +1,6 @@
 ---
 name: skill-brainstorm
+argument-hint: '<idea or #ticket>'
 description: 'Turn an idea or a ticket for a skill or an agent into a spec: ask until requirements, users and use cases are clear, confirm the solution with the user, create the ticket if there is none, then write or update spec.md. Always start this skill before you brainstorm, design or draft a skill or an agent yourself, also for a small idea. Use for "I have an idea for a skill", "brainstorm a skill from this ticket", "write the spec of this skill", "tôi có ý tưởng làm một skill", "brainstorm skill từ ticket này", "viết spec cho skill này". Not for building it: skill-cook does that.'
 ---
 

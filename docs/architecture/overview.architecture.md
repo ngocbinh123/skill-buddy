@@ -9,6 +9,7 @@ The folders for documents are explained in [docs/README.md](../README.md). Each 
 ```text
 skill-buddy/
 ├── README.md
+├── LICENSE
 ├── AGENTS.md
 ├── .claude/settings.json                # Claude Code settings: no AI signature
 ├── docs/                                # see docs/README.md
@@ -18,8 +19,8 @@ skill-buddy/
 │   ├── templates/
 │   └── specs/<plugin>/
 ├── manual_install.py                    # planned: list, install and update skills by hand
-├── .claude-plugin/marketplace.json      # planned: list of plugins for Claude
-├── .cursor-plugin/marketplace.json      # planned: list of plugins for Cursor
+├── .claude-plugin/marketplace.json      # list of plugins for Claude
+├── .cursor-plugin/marketplace.json      # list of plugins for Cursor
 └── plugins/                             # skill-builder exists, the others are planned
     └── <plugin>/
         ├── .claude-plugin/plugin.json   # manifest for Claude

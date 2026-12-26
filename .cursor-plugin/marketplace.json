@@ -1,0 +1,16 @@
+{
+  "name": "skill-buddy",
+  "owner": {
+    "name": "ngocbinh123"
+  },
+  "metadata": {
+    "description": "Skills that automate the development workflow, tailored to your repo."
+  },
+  "plugins": [
+    {
+      "name": "skill-builder",
+      "source": "plugins/skill-builder",
+      "description": "Build a skill or an agent from a GitHub issue to a tested pull request. You approve the spec, the plan and the result."
+    }
+  ]
+}

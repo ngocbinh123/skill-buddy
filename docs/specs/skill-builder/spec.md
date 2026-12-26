@@ -1,6 +1,6 @@
 # Spec: skill-builder
 
-- **Status:** Draft
+- **Status:** Approved
 - **Issue:** #39. Before: #8.
 - **Builds:** one plugin with five skills
 - **Paths:** plugins/sb

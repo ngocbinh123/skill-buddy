@@ -56,7 +56,7 @@ flowchart LR
 | Area | Skill | Purpose | Status |
 | --- | --- | --- | --- |
 | Core | `repo-brain` | Repo profile, custom rules, second brain | Planned |
-| Builder | `sb` | Build skills and agents, from idea or ticket to tested pull request | Released, 0.2.1 |
+| Builder | `sb` | Build skills and agents, from idea or ticket to tested pull request | Released, 0.2.2 |
 | Design | `design-figma` | Design with Figma | Planned |
 | Design | `design-canvas` | Design with Claude Design (Claude only) | Planned |
 | Design | `design-pen` | Design with Pencil `.pen` files | Planned |
@@ -74,11 +74,11 @@ flowchart LR
 
 | Skill | Purpose | Status |
 | --- | --- | --- |
-| `skill-brainstorm` | Ask about the idea or check the ticket, confirm requirements and solution, then write or update the spec | Released, 0.2.1 |
-| `skill-validate` | Check the spec before planning, and the plan before building | Released, 0.2.1 |
-| `skill-plan` | Split the approved spec into small phases | Released, 0.2.1 |
-| `skill-cook` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | Released, 0.2.1 |
-| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Released, 0.2.1 |
+| `skill-brainstorm` | Ask about the idea or check the ticket, confirm requirements and solution, then write or update the spec | Released, 0.2.2 |
+| `skill-validate` | Check the spec before planning, and the plan before building | Released, 0.2.2 |
+| `skill-plan` | Split the approved spec into small phases | Released, 0.2.2 |
+| `skill-cook` | Run the whole flow: start the other four skills in order, and build one phase at a time with the evals first | Released, 0.2.2 |
+| `skill-verify` | Run the evals, try the skill on real projects, measure quality and tokens | Released, 0.2.2 |
 
 ## Install
 

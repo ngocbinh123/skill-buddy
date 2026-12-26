@@ -39,6 +39,24 @@ flowchart LR
 
 Tested on 2026-12-26 with a throwaway plugin: after a new release, nothing changed until the user updated the marketplace and the plugin.
 
-## Not used
+## Submit to Anthropic's directory
 
-Anthropic also has a public directory. It needs a paid claude.ai plan and has its own checks ([docs](https://code.claude.com/docs/en/plugins/publish#submit-to-anthropics-directory)). The project owner has not asked for it.
+In the [directory](https://claude.ai/directory), people find a plugin without the address of our repo. Only the project owner can submit, with a paid claude.ai plan. The listing belongs to the organization that is selected on claude.ai, so select the personal one first ([docs](https://claude.com/docs/directory/publish)).
+
+1. Release the version. Then check it: `claude plugin validate plugins/<plugin> --profile directory --strict`.
+2. Open the [developer portal](https://claude.ai/directory/manage), select **Submit new** and **Plugin bundle**.
+3. Fill in the fields:
+
+   | Field | Value |
+   | --- | --- |
+   | Repository | `ngocbinh123/skill-buddy` |
+   | Plugin path | `plugins/<plugin>` |
+   | Branch or tag | The tag, for example `<plugin>-v<version>` |
+
+4. Select **Validate**. Fix each finding with **Blocking** in a new version.
+5. Answer the questions, then select **Submit for review**.
+6. After the checks pass, select **Publish**.
+
+For each new release, change the tag in **Settings**, **Tracked branch or tag** ([docs](https://claude.com/docs/plugins/submit#change-the-tracked-branch-or-tag)).
+
+Not known yet: how long the review takes.

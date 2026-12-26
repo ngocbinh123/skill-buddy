@@ -1,6 +1,6 @@
 # Spec: skill-builder
 
-- **Status:** Approved
+- **Status:** Draft
 - **Issue:** #43. Before: #39, #8.
 - **Builds:** one plugin with five skills
 - **Paths:** plugins/sb
@@ -53,7 +53,7 @@ These are the ideas of the project owner. Every scope item, eval and plan phase 
 The full flow is in [architecture.md](../../architecture/overview.architecture.md#how-skill-builder-works).
 
 - **S1:** All five skills work in Claude and in Cursor. (R11)
-- **S32:** The plugin is called `sb`, and its skills are `skill-cook`, `skill-brainstorm`, `skill-validate`, `skill-plan` and `skill-verify`. The user types the same name in both tools, for example `/skill-cook`. The folders have the same names: `plugins/sb/skills/skill-cook/` and so on, and `docs/specs/sb/` for this spec. The version is 0.2.1. The documents and rules that name the plugin or its skills are updated, and the flow in the architecture gets the start from an idea. See [Names](#names). (R16)
+- **S32:** The plugin is called `sb`, and its skills are `skill-cook`, `skill-brainstorm`, `skill-validate`, `skill-plan` and `skill-verify`. The user types the same name in both tools, for example `/skill-cook`. The folders have the same names: `plugins/sb/skills/skill-cook/` and so on, and `docs/specs/sb/` for this spec. The version is 0.2.2. The documents and rules that name the plugin or its skills are updated, and the flow in the architecture gets the start from an idea. See [Names](#names). (R16)
 - **S33:** Who installed 0.1.0 in Claude Code gets `sb` after they update the marketplace and start a new session. The field `renames` in the marketplace list does that. In Cursor the docs do not describe how a user updates an imported plugin. What works is `agent plugin marketplace update <name>` in the Cursor CLI (tested on 2026-12-26). The README names it, which was tested for the CLI only, and for the app the other way: remove the plugin and install it again. The guides for Cursor describe the import from GitHub, and no longer say that it fails. A run that was started with 0.1.0 can go on: the script reads the old name `skill-code` as `skill-cook`. The other four names stay. If there is no `.skill-buddy/skills/skill-cook.md`, `skill-cook` reads `skill-code.md` there and tells the user the new name. It does not change the file. (R16)
 - **S34:** Tell these GitHub problems apart, each with its own next step: `gh` is absent, not logged in, the folder has no repo on GitHub or the user has no access, and GitHub does not answer. `skill-cook` and `skill-brainstorm` check this at the start. They show the problem and ask: repair it now, or go on without GitHub. Say before the choice what it means to go on without GitHub: (R12)
   - No issue is created and no pull request is opened.

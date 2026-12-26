@@ -1,5 +1,6 @@
 ---
 name: skill-cook
+argument-hint: '<idea or #ticket>'
 description: 'Build a skill or an agent from an idea or a ticket to a tested pull request. It leads the whole flow: it starts skill-brainstorm, skill-validate, skill-plan and skill-verify by itself, builds phase by phase with evals first, and stops only where the user decides. Always start this skill before you build a skill or an agent yourself, also for a small one. Not for features of an app. Use for "build a skill that ...", "build a skill from this ticket", "build this skill from the plan", "continue building this skill", "làm cho tôi một skill ...", "làm skill từ ticket này", "build skill theo plan", "làm tiếp skill này".'
 ---
 

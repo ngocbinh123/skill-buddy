@@ -1,7 +1,7 @@
 {
   "name": "sb",
   "displayName": "Skill Buddy",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Turn an idea into a tested skill or agent, up to the pull request. You approve the requirements, the spec, the plan and the result.",
   "author": {
     "name": "ngocbinh123"

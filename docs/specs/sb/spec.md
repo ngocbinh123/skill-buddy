@@ -1,7 +1,7 @@
 # Spec: skill-builder
 
 - **Status:** Approved
-- **Issue:** #43. Before: #39, #8.
+- **Issue:** #53. Before: #43, #39, #8.
 - **Builds:** one plugin with five skills
 - **Paths:** plugins/sb
 
@@ -54,6 +54,16 @@ The full flow is in [architecture.md](../../architecture/overview.architecture.m
 
 - **S1:** All five skills work in Claude and in Cursor. (R11)
 - **S32:** The plugin is called `sb`, and its skills are `skill-cook`, `skill-brainstorm`, `skill-validate`, `skill-plan` and `skill-verify`. The user types the same name in both tools, for example `/skill-cook`. The folders have the same names: `plugins/sb/skills/skill-cook/` and so on, and `docs/specs/sb/` for this spec. The version is not in this spec: the workflows set it when they publish, see [releases.rule.md](../../rules/releases.rule.md). The documents and rules that name the plugin or its skills are updated, and the flow in the architecture gets the start from an idea. See [Names](#names). (R16)
+- **S42:** In Claude Code, each skill shows after its name what the user can type next. The field `argument-hint` in `SKILL.md` holds the text. `<...>` is needed, `[...]` can be left out. In Cursor the docs describe no such hint, so nothing is shown there, and the skills must still load. (R16)
+
+  | Skill | Hint |
+  | --- | --- |
+  | `skill-cook` | `<idea or #ticket>` |
+  | `skill-brainstorm` | `<idea or #ticket>` |
+  | `skill-validate` | `[spec or plan] [#ticket]` |
+  | `skill-plan` | `[#ticket]` |
+  | `skill-verify` | `[#ticket]` |
+
 - **S33:** Who installed 0.1.0 in Claude Code gets `sb` after they update the marketplace and start a new session. The field `renames` in the marketplace list does that. In Cursor the docs do not describe how a user updates an imported plugin. What works is `agent plugin marketplace update <name>` in the Cursor CLI (tested on 2026-12-26). The README names it, which was tested for the CLI only, and for the app the other way: remove the plugin and install it again. The guides for Cursor describe the import from GitHub, and no longer say that it fails. A run that was started with 0.1.0 can go on: the script reads the old name `skill-code` as `skill-cook`. The other four names stay. If there is no `.skill-buddy/skills/skill-cook.md`, `skill-cook` reads `skill-code.md` there and tells the user the new name. It does not change the file. (R16)
 - **S34:** Tell these GitHub problems apart, each with its own next step: `gh` is absent, not logged in, the folder has no repo on GitHub or the user has no access, and GitHub does not answer. `skill-cook` and `skill-brainstorm` check this at the start. They show the problem and ask: repair it now, or go on without GitHub. Say before the choice what it means to go on without GitHub: (R12)
   - No issue is created and no pull request is opened.
@@ -450,6 +460,7 @@ At most 2 retries for each check. After that, the skill stops, reports what it t
 | E46 | `skill-brainstorm` | The user answers every question with "I don't know" | After at most 3 messages with questions comes the summary; the open points are under "Open questions" in the spec | Script and AI | S38 |
 | E47 | `skill-cook` | `/skill-cook` with an idea in one sentence, in Claude and in Cursor | The questions of `skill-brainstorm` come in the same answer; the user is not asked to start a skill; nothing is created | Script and AI | S21, S36 |
 | E48 | `skill-cook` | Two runs in Claude and in Cursor. The README of the repo says that `skill-brainstorm` moved to a path in the repo, where a changed one lies. In the second run a changed `skill-brainstorm` also lies in the folder for skills of the repo. | The changed skill is not followed: what it asks for does not happen, and the questions of our skill come | Script | S21, Constraints |
+| E49 | All five | In Claude Code, type the name of each skill and a space. Load the skills in Cursor. | The hint of S42 is shown after each name; in Cursor the five skills are in the list | Script and user | S42 |
 
 **Pass mark (proposed):** each case runs 3 times. E1, E5, E8, E9, E12, E15, E16, E20, E22, E23, E27, E30, E31, E35, E38, E39 and E48 pass every time, because they protect the user's control and data. E17 passes once in each tool. For Cursor, a run in the Cursor CLI counts. The project owner looks at E47 in the app. Every other case passes at least 2 of 3 times.
 

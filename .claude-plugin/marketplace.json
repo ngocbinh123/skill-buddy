@@ -12,7 +12,7 @@
         "source": "git-subdir",
         "url": "https://github.com/ngocbinh123/skill-buddy.git",
         "path": "plugins/sb",
-        "ref": "sb-v0.2.3"
+        "ref": "sb-v0.2.4"
       }
     }
   ],

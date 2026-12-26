@@ -31,5 +31,5 @@ In Cursor: /skill-cook a skill that counts the notes in my repo
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-25 | Claude built the skill at once, without a spec and without an approval |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-26 | 0.2.1: 4 answers of the user, pull request opened in the stand-in for GitHub |
+| After build | Claude | Pass | 2026-12-26 | With the hints of #53: 5 answers of the user, pull request opened in the stand-in for GitHub |
 | After build | Cursor | Pass | 2026-12-26 | 0.2.1 in the Cursor CLI, from an idea: 5 answers of the user, no skill started by hand, pull request opened in the stand-in for GitHub |

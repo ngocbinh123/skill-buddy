@@ -1,99 +1,77 @@
 # Plan: sb
 
 - **Status:** Approved
-- **Issue:** #43
+- **Issue:** #53
 - **Spec:** [spec.md](spec.md)
-- **Spec fingerprint:** `acae94a8dffeccefb8c9075d33f4e6de7973a30e2b22830ac34da663046f05aa`
+- **Spec fingerprint:** `9368a361b271f07407c924b56b56e02ac40c3398d896280dcb70a302ffabb80f`
 
 ## Phases
 
 | ID | Phase | Depends on | Covers | Evals |
 | --- | --- | --- | --- | --- |
-| P1 | skill-cook starts the next skill | None | S1, S21 | E32, E47, E48 |
-| P2 | Version, guides and rule | P1 | S32, S33 | E42, E43 |
-| P3 | What 0.2.0 can do still works | P1 | S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S34, S35, S36, S37, S38, S39, S40, S41 | E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E18, E19, E20, E21, E22, E23, E24, E25, E26, E27, E28, E29, E30, E31, E33, E34, E35, E36, E37, E38, E39, E40, E41, E44, E45, E46 |
-| P4 | Verify | P1, P2, P3 | All | All |
+| P1 | A hint after each skill name | None | S42 | E49 |
+| P2 | What was released still works | P1 | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S35, S36, S37, S38, S39, S40, S41 | E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E17, E18, E19, E20, E21, E22, E23, E24, E25, E26, E27, E28, E29, E30, E31, E32, E33, E34, E35, E36, E37, E38, E39, E40, E41, E42, E43, E44, E45, E46, E47, E48 |
+| P3 | Verify | P1, P2 | All | All |
 
-Paths without a folder in front are in `plugins/sb/`. The scripts are copied into the other four skills, and a test compares the copies.
+Paths without a folder in front are in `plugins/sb/`.
 
-## P1: skill-cook starts the next skill
+## P1: A hint after each skill name
 
-**Result:** In Cursor the flow goes on without a command from the user, and a skill of the repo with the same name is never started.
-
-| File | Change |
-| --- | --- |
-| `skills/skill-cook/scripts/start_skill.py` | New: prints the instructions of a skill that lies next to `skill-cook` |
-| `skills/skill-cook/SKILL.md`, `skills/skill-cook/harness/constraints.md` | Changed: the three ways, the full name, the exception |
-| `tests/test_start_skill.py`, `evals/E47-*.md`, `evals/E48-*.md`, `evals/E32-*.md` | New or changed, written first |
-| `evals/E17-*.md` | Changed: in Cursor the run starts from an idea |
-
-**Steps:**
-
-- [ ] Write the unit tests and the evals and run them: new cases fail, guard cases pass
-- [ ] Change the files above
-- [ ] In way 3, name the skill as `/sb:skill-plan` if the tool knows the full name
-- [ ] Run the evals and the tests again: all pass
-- [ ] Commit the phase
-
-**Acceptance test:** `/skill-cook` with an idea leads to the questions of `skill-brainstorm` in one answer, in Claude Code and in the Cursor CLI, also in a repo with a changed `skill-brainstorm`.
-
-## P2: Version, guides and rule
-
-**Result:** Users get 0.2.1, and the guides for Cursor describe the import that works.
+**Result:** In Claude Code the user sees what to type after the name of a skill.
 
 | File | Change |
 | --- | --- |
-| `.claude-plugin/marketplace.json`, `.cursor-plugin/marketplace.json`, both `plugin.json` | Changed: version 0.2.1 and tag `sb-v0.2.1` |
-| `README.md` of the plugin, `docs/guidelines/install-from-cursor.guideline.md`, `docs/guidelines/deliver-to-cursor.guideline.md`, `docs/architecture/overview.architecture.md` | Changed: the import works, how to update, how the next skill is started |
-| `docs/rules/skills.rule.md` | Changed: one sentence in `SKILL-1`, as in the spec |
+| `skills/skill-*/SKILL.md` | Changed: one line `argument-hint` in the front matter, with the text in single quotes, because YAML cuts it at `#` without them |
+| `tests/test_hints.py` | New: the whole line of each skill, with its quotes, is the one of the spec |
+| `evals/E49-*.md` | New, written first |
+| `README.md` | Changed: one sentence about the hint |
 
 **Steps:**
 
-- [ ] Read the guides as a new user of Cursor and list what is wrong
-- [ ] Change the files above
-- [ ] Read them again: nothing on the list is left
+- [ ] Write the test and the eval and run them: both fail
+- [ ] Add the line to the five skills
+- [ ] Run both again: they pass in Claude Code. Record Cursor as "Not run"
 - [ ] Commit the phase
 
-**Acceptance test:** The test of the lists passes, and no guide says that the import fails.
+**Acceptance test:** In a terminal with Claude Code, each of the five names is followed by its hint.
 
-## P3: What 0.2.0 can do still works
+## P2: What was released still works
 
-**Result:** The user of Claude Code sees the same steps as before.
+**Result:** The hint changes nothing in how the skills start and work.
 
 | File | Change |
 | --- | --- |
-| `evals/` | Changed: results of this version |
+| None | Only the front matter changes, not the instructions, the rules and the scripts |
 
 **Steps:**
 
-- [ ] Run the evals of 0.2.0 again: all are guard cases and pass
+- [ ] Compare the five `SKILL.md` with the last release: only the line of the hint is new
+- [ ] Run the unit tests and `claude plugin validate plugins/sb --profile directory --strict`
+- [ ] Run the cases in which a user starts a skill by its name or in words, in Claude Code, 3 times each: E1, E2, E9, E33, E35, E41, E47, E48
 - [ ] Commit the phase
 
-**Acceptance test:** The cases that protect the user pass 3 of 3 times, the others at least 2 of 3 times. If the first two runs of such a case pass, the third one is left out, because it cannot change the result.
+**Acceptance test:** The tests and the check pass, and these cases meet the pass mark of the spec in Claude Code. The other cases keep their last result, because nothing that they test has changed.
 
-## P4: Verify
+## P3: Verify
 
-**Result:** The whole plugin does what the spec says.
+**Result:** The project owner sees the hint in the beta before users of Claude Code get it.
 
 **Steps:**
 
-- [ ] Run E17 in Claude Code, and in the Cursor CLI from an idea to the pull request
-- [ ] Run one trial in a copy of this repo, in Claude Code, from an idea to the pull request in the stand-in for GitHub
-- [ ] Compare the result with every scope item in the spec
-- [ ] Check the token budget
-- [ ] Record the runs in `benchmark.md` and compare the trial with the last one
+- [ ] Run E17 once in Claude Code
+- [ ] Record the run in `benchmark.md`
+- [ ] Show the result to the project owner. After a yes, open the pull request
+- [ ] After the merge the workflow makes the beta. The project owner tries it in Claude Code
+- [ ] Before `.cursor-plugin/marketplace.json` names a version with the hint, the project owner copies `plugins/sb` to `~/.cursor/plugins/local/sb` and checks that the five skills are in the list
 
-**Acceptance test:** The pass mark in the spec is met.
+**Acceptance test:** The pull request lists what was run and what was not.
 
 ## Assumptions
 
-- The evals use a stand-in for `gh`, so no test creates a real issue or pull request.
-- An install or an update is tested with an empty `CLAUDE_CONFIG_DIR` and a local copy of this repo with local tags.
-- "Do it in one go up to the merge" from the project owner is the approval of this plan after a GO.
-- The project owner asked for 0.2.1 with its release, and creates the release on GitHub. The merge and the release follow each other directly, because the lists name the new tag from the merge on.
-- E42: the five names of 0.2.0 were seen in the Cursor CLI on 2026-12-26 after the import from GitHub. The names do not change. The project owner started `skill-brainstorm` and `skill-code` of 0.1.0 in the app.
-- Tokens in Cursor are taken from the output of the CLI. For the app they are not measured.
-- The project owner tries E47 in the Cursor app after the release.
+- The project owner agreed to issue #53 with the texts of the hints.
+- Not all evals run again, because only one line in the front matter changes. The project owner approves that with this plan.
+- There is no login for Cursor here. So E17, E47, E48 and E49 do not run in Cursor for this version, and "The skills still load in Cursor" of the issue stays open in the pull request. No user of Cursor gets the change until then, because their list stays at 0.2.2. The project owner accepts this with the plan.
+- This version has no trial on a real project, which `SKILL-4` asks for. E17 runs in a made-up repo. The project owner accepts this exception with the plan.
 
 ## Open questions
 

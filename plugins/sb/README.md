@@ -34,7 +34,7 @@ In Cursor, open **Customize**, choose **From GitHub Repository**, enter `https:/
 
 ## Use it
 
-1. Open your repo in Claude Code or Cursor and type your idea. One sentence is enough:
+1. Open your repo in Claude Code or Cursor and type your idea. One sentence is enough. After the name of a skill, Claude Code shows what you can type next:
 
    ```text
    /skill-cook a skill that counts the notes in my repo

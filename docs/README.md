@@ -19,6 +19,8 @@ docs/
     └── benchmark.md
 ```
 
+GitHub Pages serves [the web page](https://ngocbinh123.github.io/skill-buddy/) from the branch `master` and the folder `/docs`. With the folder `/ (root)` it shows the README instead.
+
 ## Where does a document go?
 
 ```mermaid

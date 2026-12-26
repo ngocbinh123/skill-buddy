@@ -115,6 +115,14 @@ class FileTest(RepoTest):
         self.assertIn("- **Verdict:** GO", text)
         self.assertIn(documents.text_fingerprint(SPEC), text)
 
+    def test_use_case_without_eval_cannot_get_go(self):
+        spec = self.write("docs/specs/note-counter/spec.md", SPEC.replace("| 0 | E2 |", "| 0 | |"))
+        path = self.write("docs/specs/note-counter/validation.md", make_report("validation", severity="Medium"))
+        with self.assertRaises(documents.DocumentError):
+            documents.finish_report(path, spec, "validation", "Spec fingerprint")
+        self.write("docs/specs/note-counter/validation.md", make_report("validation", severity="High").replace("| S1 |", "| U2 |"))
+        self.assertEqual(documents.finish_report(path, spec, "validation", "Spec fingerprint"), "NO-GO")
+
     def test_eval_results_do_not_change_the_result_fingerprint(self):
         self.write("skills/note-counter/SKILL.md", "x")
         case = "skills/note-counter/evals/E1-three.md"

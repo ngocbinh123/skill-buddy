@@ -273,10 +273,21 @@ def compute_verdict(report: str, kind: str) -> str:
     return "NO-GO" if undone or blocked or check_report(report, kind) else "GO"
 
 
+def missing_findings(report: str, spec: str) -> List[str]:
+    """A use case without an eval must be in the report as a finding that blocks."""
+    if "Use cases" not in read_sections(spec):
+        return []
+    blocking = " ".join(" ".join(row.values()) for row in report_findings(report) if row.get("Severity") in BLOCKING_SEVERITIES)
+    return [f"Add a finding with the severity High that names {item[0]}: {problem}" for problem in check_use_cases(spec)
+            for item in [find_ids(problem, "U") or ["the use cases"]] if item[0] not in blocking]
+
+
 def finish_report(path: Path, subject: Path, kind: str, field: str) -> str:
     """Write the verdict and the fingerprint into the report. Return the verdict."""
     report = read_text(path)
     problems = check_report(report, kind)
+    if kind == "validation":
+        problems += missing_findings(report, read_text(subject))
     if problems:
         raise DocumentError("The report is not complete:\n- " + "\n- ".join(problems))
     verdict = compute_verdict(report, kind)

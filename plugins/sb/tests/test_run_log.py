@@ -399,6 +399,72 @@ class RunLogTest(RepoTest):
         with self.assertRaises(run_log.RunError):
             self.next()
 
+    def change_as(self, by, subject="spec"):
+        return run_log.run_change(self.arguments(subject=subject, by=by))
+
+    def decide(self, point="Folder", choice="skills/note-counter", reason="The rule of the repo"):
+        return run_log.run_decide(self.arguments(point=point, choice=choice, reason=reason))
+
+    def change_and_approve(self, goal):
+        self.change_as("model")
+        spec = SPEC.replace("Count notes.", goal)
+        self.write(FOLDER + "spec.md", spec)
+        self.step("skill-brainstorm", "spec", "passed")
+        self.report("spec")
+        self.approve_as("model", "spec")
+
+    def test_model_changes_an_approved_file_at_most_twice(self):
+        self.to_built()
+        self.use_mode("auto")
+        for goal in ("a", "b"):
+            self.change_and_approve(goal)
+        with self.assertRaisesRegex(run_log.RunError, "2 times"):
+            self.change_as("model")
+        self.assertIsNone(self.log()["open_change"])
+        run = run_log.find_open_run(self.repo, 5)
+        run_log.clear_phase_counts(run)
+        run.save()
+        self.session = run_log.run_continue(self.arguments(mode="auto"))["session"]
+        self.report("spec")
+        self.approve_as("model", "spec")
+        with self.assertRaisesRegex(run_log.RunError, "2 times"):
+            self.change_as("model", "spec")
+        run_log.run_reset(self.arguments(check="changes"))
+        self.change_as("model")
+        self.assertEqual(self.log()["user_corrections"], [])
+
+    def test_approved_file_cannot_change_in_auto_without_the_count(self):
+        self.to_approved_spec()
+        self.use_mode("auto")
+        self.write(FOLDER + "spec.md", SPEC.replace("Count notes.", "Count more."))
+        with self.assertRaisesRegex(run_log.RunError, "change"):
+            self.step("skill-brainstorm", "spec", "passed")
+
+    def test_change_of_the_result_by_the_model_is_not_counted(self):
+        self.to_built()
+        self.use_mode("auto")
+        for _ in range(3):
+            self.change_as("model", "result")
+        self.assertEqual(self.log()["changes_by_model"], 0)
+
+    def test_change_by_the_model_needs_auto(self):
+        self.to_approved_spec()
+        with self.assertRaises(run_log.RunError):
+            self.change_as("model")
+
+    def test_decisions_are_kept_and_printed(self):
+        with self.assertRaises(run_log.RunError):
+            self.decide()
+        self.use_mode("auto")
+        self.decide()
+        self.decide("Solution", "One script", "Counting has one answer")
+        for wrong in ("", "two\nlines", "x" * 301):
+            with self.assertRaises(run_log.RunError):
+                self.decide(choice=wrong)
+        self.assertEqual(run_log.decision_lines(run_log.find_open_run(self.repo, 5)),
+                         ["- **Folder:** skills/note-counter. The rule of the repo.",
+                          "- **Solution:** One script. Counting has one answer."])
+
 
 if __name__ == "__main__":
     unittest.main()

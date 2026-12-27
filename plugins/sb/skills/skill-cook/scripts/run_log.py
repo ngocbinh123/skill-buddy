@@ -16,6 +16,8 @@ from typing import Any, Dict, List, Optional
 import documents
 
 MAX_RETRIES = 2
+MAX_CHANGES_BY_MODEL = 2
+MAX_DECISION_LENGTH = 300
 SPEC_ROOT = Path("docs") / "specs"
 SUBJECTS = ["spec", "plan", "result"]
 MODES = ["manual", "auto"]
@@ -25,7 +27,7 @@ REPORTS = {"spec": ("validation.md", "validation", "Spec fingerprint"),
            "plan": ("plan-validation.md", "plan-validation", "Plan fingerprint")}
 SESSION = re.compile(r"[0-9a-f]{12}")
 OLD_SKILL_NAMES = {"skill-code": "skill-cook"}
-NEW_FIELDS = {"mode", "check_again"}  # absent in the log of an older version
+NEW_FIELDS = {"mode", "check_again", "changes_by_model", "decisions"}  # absent in the log of an older version
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
@@ -59,7 +61,7 @@ class Run:
             raise RunError(f"{self.log_path} is damaged. Restore it with Git, or ask the user.")
         for step in log["steps"]:
             step["skill"] = OLD_SKILL_NAMES.get(step["skill"], step["skill"])
-        return dict({"mode": "manual", "check_again": []}, **log)
+        return dict({"mode": "manual", "check_again": [], "changes_by_model": 0, "decisions": []}, **log)
 
     def save(self) -> None:
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -146,7 +148,8 @@ class Run:
 
 
 def new_log(ticket: int, name: str, session: str, mode: str = "manual") -> Dict[str, Any]:
-    return {"ticket": ticket, "name": name, "session": session, "mode": mode, "check_again": [], "steps": [], "phases": {}, "approvals": {},
+    return {"ticket": ticket, "name": name, "session": session, "mode": mode, "check_again": [], "changes_by_model": 0,
+            "decisions": [], "steps": [], "phases": {}, "approvals": {},
             "open_change": None, "files_written": [], "retries": {}, "user_corrections": [], "tokens": []}
 
 
@@ -377,6 +380,9 @@ def check_step(run: Run, skill: str, subject: str, result: str) -> None:
     if skill not in (OWNERS[subject], CHECKERS[subject]):
         raise RunError(f"{skill} does not work on the {subject}.")
     if skill == OWNERS[subject] and result == "passed" and subject != "result":
+        approval = run.log["approvals"].get(subject)
+        if run.log["mode"] == "auto" and approval and approval["fingerprint"] != run.fingerprint(subject):
+            raise RunError(f"The {subject} is approved. Use change --by model before you change it.")
         text = run.text(subject)
         problems = (documents.check_spec(text) if subject == "spec" else documents.check_plan(text, run.text("spec")))
         if problems:
@@ -453,13 +459,28 @@ def run_approve(arguments: argparse.Namespace) -> Dict[str, Any]:
     return {"approved": arguments.subject}
 
 
+def count_change_by_model(run: Run, subject: str) -> None:
+    if run.log["mode"] != "auto":
+        raise RunError("The mode is manual, so only the user asks for a change.")
+    if subject == "result" or subject not in run.log["approvals"]:
+        return
+    if run.log["changes_by_model"] >= MAX_CHANGES_BY_MODEL:
+        raise RunError(f"The model already changed an approved spec or plan {MAX_CHANGES_BY_MODEL} times. Stop and report. After "
+                       "the user said how to go on: reset --check changes.")
+    run.log["changes_by_model"] += 1
+
+
 def run_change(arguments: argparse.Namespace) -> Dict[str, Any]:
     run = load_run(arguments)
     subject = arguments.subject
+    by_model = getattr(arguments, "by", None) == "model"
+    if by_model:
+        count_change_by_model(run, subject)
     for later in SUBJECTS[SUBJECTS.index(subject):] + ["pull-request"]:
         run.log["approvals"].pop(later, None)
     run.log["open_change"] = subject
-    run.log["user_corrections"].append({"subject": subject, "date": date.today().isoformat()})
+    if not by_model:
+        run.log["user_corrections"].append({"subject": subject, "date": date.today().isoformat()})
     run.save()
     return {"next": f"change-{subject}", "skill": OWNERS[subject]}
 
@@ -495,9 +516,32 @@ def run_retry(arguments: argparse.Namespace) -> Dict[str, Any]:
 
 def run_reset(arguments: argparse.Namespace) -> Dict[str, Any]:
     run = load_run(arguments)
+    if arguments.check == "changes":
+        run.log["changes_by_model"] = 0
     run.log["retries"].pop(arguments.check, None)
     run.save()
     return {"reset": arguments.check}
+
+
+def run_decide(arguments: argparse.Namespace) -> Dict[str, Any]:
+    run = load_run(arguments)
+    if run.log["mode"] != "auto":
+        raise RunError("The mode is manual, so the user decides.")
+    decision = {name: getattr(arguments, name).strip().rstrip(".") for name in ("point", "choice", "reason")}
+    for name, text in decision.items():
+        if not text or len(text.splitlines()) > 1 or len(text) > MAX_DECISION_LENGTH:
+            raise RunError(f"The {name} must be one line with at most {MAX_DECISION_LENGTH} characters.")
+    run.log["decisions"].append(decision)
+    run.save()
+    return {"decisions": len(run.log["decisions"])}
+
+
+def decision_lines(run: Run) -> List[str]:
+    return [f"- **{item['point']}:** {item['choice']}. {item['reason']}." for item in run.log["decisions"]]
+
+
+def run_decisions(arguments: argparse.Namespace) -> Dict[str, Any]:
+    return {"for_the_pull_request": decision_lines(load_run(arguments))}
 
 
 def run_tokens(arguments: argparse.Namespace) -> Dict[str, Any]:
@@ -538,9 +582,9 @@ def create_parser() -> argparse.ArgumentParser:
     step.add_argument("--subject", choices=SUBJECTS, required=True)
     step.add_argument("--result", choices=["passed", "failed"])
     approve = add_command(commands, "approve", run_approve, "record a clear yes of the user, or in auto the decision of the model")
-    approve.add_argument("--by", choices=["user", "model"], help="needed in auto")
-    change = add_command(commands, "change", run_change, "record that the user wants a change")
+    change = add_command(commands, "change", run_change, "record that the user, or in auto the model, wants a change")
     for command in (approve, change):
+        command.add_argument("--by", choices=["user", "model"], help="needed for approve in auto. In manual it is the user")
         command.add_argument("--subject", choices=SUBJECTS, required=True)
     phase = add_command(commands, "phase", run_phase, "record a phase as built")
     phase.add_argument("--id", required=True)
@@ -548,6 +592,10 @@ def create_parser() -> argparse.ArgumentParser:
     for name, function, text in (("retry", run_retry, "count a failed check"),
                                  ("reset", run_reset, "set a count to 0, only after the user said how to go on")):
         add_command(commands, name, function, text).add_argument("--check", required=True)
+    decide = add_command(commands, "decide", run_decide, "store a decision of the model in auto, without private data")
+    for name in ("point", "choice", "reason"):
+        decide.add_argument(f"--{name}", required=True)
+    add_command(commands, "decisions", run_decisions, "print the decisions for the pull request")
     tokens = add_command(commands, "tokens", run_tokens, "record the tokens of a step")
     tokens.add_argument("--step", required=True)
     tokens.add_argument("--count", type=int, help="as reported by the tool. Leave it out if it is not known.")

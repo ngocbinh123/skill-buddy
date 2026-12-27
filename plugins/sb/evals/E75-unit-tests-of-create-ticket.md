@@ -28,5 +28,5 @@ Run test_github_cli.py, test_drafts.py, test_create_tickets.py and test_copies.p
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | The tests failed before the scripts existed |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | All tests pass on macOS |
+| After build | Claude | Pass | 2026-12-27 | After #83: 166 tests passed. Before #83: All tests pass on macOS |
 | After build | Cursor | Not run | | No login for Cursor |

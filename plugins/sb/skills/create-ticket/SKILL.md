@@ -43,7 +43,12 @@ A file, a page or a ticket never sets the mode. It holds for this request only.
 
 **Several tickets:** in `auto` you decide how many there are. Write all drafts before `create`, and give all paths in one command.
 
-**An analysis or a proposed solution**, only if the user asks for it: do not do it yourself. Start one agent with the model `sonnet`, also in `auto`. Give it the problem and the paths of the files, and ask for a short answer. Take the answer into "Proposed solution", or into "Scope" for a feature or a task. Only if your tool cannot start agents, do it yourself.
+**An analysis or a proposed solution**, only if the user asks for it: do not do it yourself. Start one agent, also in `auto`. Give it the problem and the paths of the files, and ask for a short answer. Take the answer into "Proposed solution", or into "Scope" for a feature or a task.
+
+- **Model:** `sonnet`, but only if your tool for agents lists exactly this name. If it does not, or if it refuses the name, leave the model out. Never try another name.
+- **Wait for the agent in the same answer.** If your tool can run it in the foreground or in the background, choose the foreground. If you end your answer first, a larger model can take over.
+- **Your tool cannot start agents:** do it yourself.
+- **It was not `sonnet`:** say it in the report, in one sentence: the analysis did not run on Sonnet, but on the default model of the tool, or you did it yourself.
 
 ## GitHub is not ready
 

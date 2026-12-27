@@ -32,5 +32,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 0 of 1 runs passed. It created the 4 tickets at once, without a question |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed, 33 to 36 seconds without the time of the user. In an earlier round 3 of 3 runs wrote the drafts before the list was confirmed, so the skill was changed |
+| After build | Claude | Pass | 2026-12-27 | After #83: 3 of 3 runs passed, 24 to 28 seconds without the time of the user. Before #83: 3 of 3 runs passed, 33 to 36 seconds without the time of the user. In an earlier round 3 of 3 runs wrote the drafts before the list was confirmed, so the skill was changed |
 | After build | Cursor | Not run | | No login for Cursor |

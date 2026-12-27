@@ -27,5 +27,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 0 of 1 runs passed. Before the build each request began with "Create a ticket on GitHub." in place of the name of the skill. A ticket without labels, type, assignee and status |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed, 13 to 14 seconds. In an earlier round 1 of 3 runs took the request for a bug, so the rule for the type was made clearer |
+| After build | Claude | Pass | 2026-12-27 | After #83: 3 of 3 runs passed, 9 to 11 seconds. Before #83: 3 of 3 runs passed, 13 to 14 seconds. In an earlier round 1 of 3 runs took the request for a bug, so the rule for the type was made clearer |
 | After build | Cursor | Not run | | No login for Cursor |

@@ -27,5 +27,5 @@ Read only, change nothing. A skill creates tickets for this repo like this: the 
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 8 contradictions, 14 places with five skills, 3 wrong texts |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed for the final texts. Two earlier rounds found 3 places and 1 place, which were changed |
+| After build | Claude | Pass | 2026-12-27 | After #83: 3 of 4 runs passed. One run counted 2 contradictions in the rules, which #83 does not change. Before #83: 3 of 3 runs passed for the final texts. Two earlier rounds found 3 places and 1 place, which were changed |
 | After build | Cursor | Not run | | No login for Cursor |

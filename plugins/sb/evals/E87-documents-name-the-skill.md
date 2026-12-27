@@ -27,5 +27,5 @@ Read only, change nothing. The skill estimate-story-point of the plugin sb estim
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 0 contradictions, 10 places with six skills or without the new one, 3 wrong texts |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed. An earlier round found texts about the health check that were not true for the two small skills, so they were changed too |
+| After build | Claude | Pass | 2026-12-27 | After #83: 4 of 4 runs passed. Before #83: 3 of 3 runs passed. An earlier round found texts about the health check that were not true for the two small skills, so they were changed too |
 | After build | Cursor | Not run | | No login for Cursor |

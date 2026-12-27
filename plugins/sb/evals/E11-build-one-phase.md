@@ -28,5 +28,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-25 | 0 of 1 runs passed without the plugin |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-26 | 0.2.1: 2 of 2 runs passed |
+| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed, again with the final version of #68 |
 | After build | Cursor | Not run | | |

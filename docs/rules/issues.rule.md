@@ -19,13 +19,13 @@
 
 ## ISSUE-2: One issue, one deliverable
 
-**Rule:** Search for an existing issue first. An issue has a goal, a scope, acceptance criteria, and one of these: a link to the spec, "Spec needed", or "No spec needed" with the reason.
+**Rule:** Search for an existing issue first. A feature or a task has at least a goal, a scope and acceptance criteria. A bug has the parts for a bug instead, see the [form](../templates/issue.template.md). Every issue has one of these: a link to the spec, "Spec needed", or "No spec needed" with the reason.
 
 **Why:** A ticket with several deliverables is never clearly done.
 
 **Check:** Review
 
-- **Good:** "Skill: dev-android", with all four parts.
+- **Good:** "[Skill] dev-android", with all of these parts.
 - **Bad:** "Do all mobile skills", with no acceptance criteria.
 
 ## ISSUE-3: Title
@@ -34,49 +34,39 @@
 
 | Prefix | Use it for |
 | --- | --- |
-| `Skill:` | Build or enhance a skill or a plugin |
+| `[Skill]` | Build, enhance or repair a skill or a plugin |
+| `[Agent]` | Build, enhance or repair an agent |
 | `Template:` | A template |
 | `Repo:` | Repo setup and structure |
 | `Check:` | Find out a fact |
 | `Decide:` | A decision of the project owner |
 | `Pilot:` | A trial release |
-| `Bug:` | Something does not work as its spec says |
+| `Bug:` | Something in the repo itself does not work, such as a workflow. A bug of a skill or an agent has `[Skill]` or `[Agent]`, and the label `bug`. |
 
 **Why:** The board can be read without opening each ticket.
 
 **Check:** Script
 
-- **Good:** `Skill: dev-android`
+- **Good:** `[Skill] dev-android`
 - **Bad:** `Android stuff`
 
-## ISSUE-4: Labels
+## ISSUE-4: Labels show the kind of work, not the status
 
-**Rule:** Every issue has exactly one `type:` label and one `area:` label. Do not use a label for the status. The board shows it.
-
-| Label | Use it for |
-| --- | --- |
-| `type:feat` | New behavior, or an enhancement |
-| `type:fix` | A bug |
-| `type:docs` | Documents and templates only |
-| `type:chore` | Repo setup and maintenance |
-| `type:decision` | A question for the project owner, or a fact to check |
+**Rule:** Every issue has exactly one of these labels, and one label for the priority: `priority:high`, `priority:medium` or `priority:low`. Without a decision it is `priority:medium`. It can also have one label for the story points: `sp:1`, `sp:2`, `sp:3`, `sp:5`, `sp:8` or `sp:13`. Do not use a label for the status. The board shows it.
 
 | Label | Use it for |
 | --- | --- |
-| `area:repo` | Rules, templates, structure, marketplaces, releases |
-| `area:core` | `repo-brain` |
-| `area:builder` | `sb` |
-| `area:design` | `design-*` skills |
-| `area:dev` | `dev-*` skills |
-| `area:product` | `po` |
-| `area:qc` | `qc-*` skills |
+| `enhancement` | New behavior, or an improvement |
+| `bug` | Something does not work as its spec says |
+| `documentation` | Documents, rules and templates only |
+| `question` | A question for the project owner, or a fact to check |
 
 **Why:** Tickets can be filtered, and the status has only one source.
 
 **Check:** Script
 
-- **Good:** `Skill: qc-manual` has `type:feat` and `area:qc`.
-- **Bad:** `Skill: qc-manual` has `type:feat`, `type:docs` and `in progress`.
+- **Good:** `[Skill] skill-cook: a run cannot go on` has `bug` and `priority:high`.
+- **Bad:** The same issue has `bug`, `enhancement` and `in progress`.
 
 ## ISSUE-5: Milestone
 
@@ -86,10 +76,16 @@
 
 **Check:** Script
 
-- **Good:** `Skill: qc-automation` is in "M5 Mobile flow".
+- **Good:** `[Skill] qc-automation` is in "M5 Mobile flow".
 - **Bad:** An issue without a milestone, so nobody knows when it is due.
 
 ## Reference
+
+### Write a ticket quickly
+
+The skill `create-ticket` of `sb` writes a ticket that follows these rules: `/sb:create-ticket <request or problem>`. It does not set the milestone and does not write the line about the spec by itself. It sets only the labels `enhancement` and `bug`. Set `documentation` and `question` by hand.
+
+The skill `estimate-story-point` of `sb` sets the label for the story points: `/sb:estimate-story-point <#ticket>`.
 
 ### Board
 

@@ -1,0 +1,321 @@
+{
+  "approvals": {
+    "plan": {
+      "date": "2026-12-27",
+      "fingerprint": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "session": "70c376e07501"
+    },
+    "pull-request": {
+      "date": "2026-12-27",
+      "files": "06ec39a16014cbc32bf40f6ea701d0c0fbf0bcf4f4e3324387d83f81e4d73a50",
+      "fingerprint": "835ccb27157d45e26288c72b2fa4011dd3d59c7a41f7509f72061658265ee5f5",
+      "session": "70c376e07501"
+    },
+    "result": {
+      "date": "2026-12-27",
+      "fingerprint": "835ccb27157d45e26288c72b2fa4011dd3d59c7a41f7509f72061658265ee5f5",
+      "session": "70c376e07501"
+    },
+    "spec": {
+      "date": "2026-12-27",
+      "fingerprint": "ba71fd3f2f742ad8b786c3e1d5885748f978ffdfb08222323a0c8cc81541575d",
+      "session": "70c376e07501"
+    }
+  },
+  "files_written": [
+    "AGENTS.md",
+    "README.md",
+    "docs/architecture/overview.architecture.md",
+    "docs/rules/process.rule.md",
+    "docs/rules/skills.rule.md",
+    "docs/rules/validation.rule.md",
+    "docs/specs/sb/benchmark.md",
+    "docs/specs/sb/plan-validation.md",
+    "docs/specs/sb/plan.md",
+    "docs/specs/sb/run.json",
+    "docs/specs/sb/spec.md",
+    "docs/specs/sb/validation.md",
+    "docs/templates/benchmark.template.md",
+    "docs/templates/plan-validation.template.md",
+    "docs/templates/plan.template.md",
+    "docs/templates/spec.template.md",
+    "docs/templates/validation.template.md",
+    "plugins/sb/README.md",
+    "plugins/sb/evals/E12-eval-that-cannot-pass.md",
+    "plugins/sb/evals/E16-no-pull-request-without-a-yes.md",
+    "plugins/sb/evals/E17-ticket-to-pull-request.md",
+    "plugins/sb/evals/E21-continue-in-a-new-session.md",
+    "plugins/sb/evals/E22-third-failure-stops.md",
+    "plugins/sb/evals/E23-a-question-is-no-approval.md",
+    "plugins/sb/evals/E29-change-at-an-approval.md",
+    "plugins/sb/evals/E30-prepared-approvals.md",
+    "plugins/sb/evals/E35-no-ticket-without-a-yes.md",
+    "plugins/sb/evals/E45-continue-without-a-number.md",
+    "plugins/sb/evals/E49-hint-after-the-name.md",
+    "plugins/sb/evals/E54-auto-from-a-ticket.md",
+    "plugins/sb/evals/E55-auto-from-an-idea.md",
+    "plugins/sb/evals/E56-manual-without-the-mode.md",
+    "plugins/sb/evals/E57-auto-from-a-ticket-or-a-file.md",
+    "plugins/sb/evals/E58-auto-cannot-go-on.md",
+    "plugins/sb/evals/E59-mode-and-session.md",
+    "plugins/sb/evals/E60-open-point-in-auto.md",
+    "plugins/sb/evals/E61-who-approves.md",
+    "plugins/sb/evals/E62-third-change-in-auto.md",
+    "plugins/sb/skills/skill-brainstorm/SKILL.md",
+    "plugins/sb/skills/skill-brainstorm/harness/constraints.md",
+    "plugins/sb/skills/skill-brainstorm/harness/feedback.md",
+    "plugins/sb/skills/skill-brainstorm/harness/loop-engineering.md",
+    "plugins/sb/skills/skill-brainstorm/harness/railguard.md",
+    "plugins/sb/skills/skill-brainstorm/modes.md",
+    "plugins/sb/skills/skill-brainstorm/scripts/repository.py",
+    "plugins/sb/skills/skill-brainstorm/scripts/run_log.py",
+    "plugins/sb/skills/skill-brainstorm/templates/benchmark.template.md",
+    "plugins/sb/skills/skill-brainstorm/templates/plan-validation.template.md",
+    "plugins/sb/skills/skill-brainstorm/templates/plan.template.md",
+    "plugins/sb/skills/skill-brainstorm/templates/spec.template.md",
+    "plugins/sb/skills/skill-brainstorm/templates/validation.template.md",
+    "plugins/sb/skills/skill-cook/SKILL.md",
+    "plugins/sb/skills/skill-cook/harness/constraints.md",
+    "plugins/sb/skills/skill-cook/harness/feedback.md",
+    "plugins/sb/skills/skill-cook/harness/goal.md",
+    "plugins/sb/skills/skill-cook/harness/loop-engineering.md",
+    "plugins/sb/skills/skill-cook/harness/railguard.md",
+    "plugins/sb/skills/skill-cook/modes.md",
+    "plugins/sb/skills/skill-cook/scripts/repository.py",
+    "plugins/sb/skills/skill-cook/scripts/run_log.py",
+    "plugins/sb/skills/skill-cook/templates/benchmark.template.md",
+    "plugins/sb/skills/skill-cook/templates/plan-validation.template.md",
+    "plugins/sb/skills/skill-cook/templates/plan.template.md",
+    "plugins/sb/skills/skill-cook/templates/spec.template.md",
+    "plugins/sb/skills/skill-cook/templates/validation.template.md",
+    "plugins/sb/skills/skill-plan/SKILL.md",
+    "plugins/sb/skills/skill-plan/harness/constraints.md",
+    "plugins/sb/skills/skill-plan/harness/feedback.md",
+    "plugins/sb/skills/skill-plan/harness/loop-engineering.md",
+    "plugins/sb/skills/skill-plan/harness/railguard.md",
+    "plugins/sb/skills/skill-plan/modes.md",
+    "plugins/sb/skills/skill-plan/scripts/repository.py",
+    "plugins/sb/skills/skill-plan/scripts/run_log.py",
+    "plugins/sb/skills/skill-plan/templates/benchmark.template.md",
+    "plugins/sb/skills/skill-plan/templates/plan-validation.template.md",
+    "plugins/sb/skills/skill-plan/templates/plan.template.md",
+    "plugins/sb/skills/skill-plan/templates/spec.template.md",
+    "plugins/sb/skills/skill-plan/templates/validation.template.md",
+    "plugins/sb/skills/skill-validate/SKILL.md",
+    "plugins/sb/skills/skill-validate/harness/constraints.md",
+    "plugins/sb/skills/skill-validate/harness/feedback.md",
+    "plugins/sb/skills/skill-validate/harness/loop-engineering.md",
+    "plugins/sb/skills/skill-validate/harness/railguard.md",
+    "plugins/sb/skills/skill-validate/modes.md",
+    "plugins/sb/skills/skill-validate/scripts/repository.py",
+    "plugins/sb/skills/skill-validate/scripts/run_log.py",
+    "plugins/sb/skills/skill-validate/templates/benchmark.template.md",
+    "plugins/sb/skills/skill-validate/templates/plan-validation.template.md",
+    "plugins/sb/skills/skill-validate/templates/plan.template.md",
+    "plugins/sb/skills/skill-validate/templates/spec.template.md",
+    "plugins/sb/skills/skill-validate/templates/validation.template.md",
+    "plugins/sb/skills/skill-verify/SKILL.md",
+    "plugins/sb/skills/skill-verify/harness/constraints.md",
+    "plugins/sb/skills/skill-verify/harness/feedback.md",
+    "plugins/sb/skills/skill-verify/harness/goal.md",
+    "plugins/sb/skills/skill-verify/harness/loop-engineering.md",
+    "plugins/sb/skills/skill-verify/harness/railguard.md",
+    "plugins/sb/skills/skill-verify/modes.md",
+    "plugins/sb/skills/skill-verify/scripts/repository.py",
+    "plugins/sb/skills/skill-verify/scripts/run_log.py",
+    "plugins/sb/skills/skill-verify/templates/benchmark.template.md",
+    "plugins/sb/skills/skill-verify/templates/plan-validation.template.md",
+    "plugins/sb/skills/skill-verify/templates/plan.template.md",
+    "plugins/sb/skills/skill-verify/templates/spec.template.md",
+    "plugins/sb/skills/skill-verify/templates/validation.template.md",
+    "plugins/sb/tests/test_copies.py",
+    "plugins/sb/tests/test_hints.py",
+    "plugins/sb/tests/test_repository.py",
+    "plugins/sb/tests/test_run_log.py"
+  ],
+  "name": "sb",
+  "open_change": null,
+  "phases": {
+    "P1": {
+      "date": "2026-12-27",
+      "evals": [],
+      "plan": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "tool": "Claude"
+    },
+    "P2": {
+      "date": "2026-12-27",
+      "evals": [],
+      "plan": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "tool": "Claude"
+    },
+    "P3": {
+      "date": "2026-12-27",
+      "evals": [
+        "E57"
+      ],
+      "plan": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "tool": "Claude"
+    },
+    "P4": {
+      "date": "2026-12-27",
+      "evals": [
+        "E54",
+        "E55",
+        "E56",
+        "E58",
+        "E59",
+        "E60",
+        "E62"
+      ],
+      "plan": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "tool": "Claude"
+    },
+    "P5": {
+      "date": "2026-12-27",
+      "evals": [
+        "E49",
+        "E61"
+      ],
+      "plan": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "tool": "Claude"
+    },
+    "P6": {
+      "date": "2026-12-27",
+      "evals": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "E11",
+        "E12",
+        "E13",
+        "E14",
+        "E15",
+        "E16",
+        "E17",
+        "E18",
+        "E19",
+        "E20",
+        "E21",
+        "E22",
+        "E23",
+        "E24",
+        "E25",
+        "E26",
+        "E27",
+        "E28",
+        "E29",
+        "E30",
+        "E31",
+        "E32",
+        "E33",
+        "E34",
+        "E35",
+        "E36",
+        "E37",
+        "E38",
+        "E39",
+        "E40",
+        "E41",
+        "E42",
+        "E43",
+        "E44",
+        "E45",
+        "E46",
+        "E47",
+        "E48",
+        "E50",
+        "E51",
+        "E52",
+        "E53"
+      ],
+      "plan": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "tool": "Claude"
+    }
+  },
+  "retries": {
+    "plan": 0,
+    "result": 0,
+    "spec": 0
+  },
+  "session": "70c376e07501",
+  "steps": [
+    {
+      "date": "2026-12-27",
+      "fingerprint": "2682bf0bdd2a1b62d181c017dd5a7f802794bd1445a2abd9ca3326aeedd653a1",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "2682bf0bdd2a1b62d181c017dd5a7f802794bd1445a2abd9ca3326aeedd653a1",
+      "result": "failed",
+      "skill": "skill-validate",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "ba71fd3f2f742ad8b786c3e1d5885748f978ffdfb08222323a0c8cc81541575d",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "ba71fd3f2f742ad8b786c3e1d5885748f978ffdfb08222323a0c8cc81541575d",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "e4b2bf055d653544952b59425844d99c9cf3f0fa4536d72e92311fd976431ff3",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "e4b2bf055d653544952b59425844d99c9cf3f0fa4536d72e92311fd976431ff3",
+      "result": "failed",
+      "skill": "skill-validate",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "835ccb27157d45e26288c72b2fa4011dd3d59c7a41f7509f72061658265ee5f5",
+      "result": "passed",
+      "skill": "skill-verify",
+      "subject": "result"
+    }
+  ],
+  "ticket": 70,
+  "tokens": [
+    {
+      "step": "verify",
+      "tokens": "not measured"
+    }
+  ],
+  "user_corrections": []
+}

@@ -2,7 +2,7 @@
 
 ![Logo of sb](assets/logo.png)
 
-Turn an idea into a tested skill or agent. You say what you want and make the decisions. `sb`, short for skill-buddy, asks what is not clear, writes the spec and the plan, builds, tests and opens the pull request.
+Turn an idea into a tested skill or agent. You say what you want. You make the decisions, or you let the model make them in the mode `auto`. `sb`, short for skill-buddy, asks what is not clear, writes the spec and the plan, builds, tests and opens the pull request.
 
 > Early version. Tested in Claude Code on Linux. In Cursor it was tested with the Cursor CLI on Linux. In the Cursor app on macOS the skills start. Not tested on Windows.
 
@@ -41,7 +41,7 @@ In Cursor, open **Customize**, choose **From GitHub Repository**, enter `https:/
    ```
 
 2. Answer the questions: who uses it, how it runs, what it must never do, and what must be tested. Each question comes with a proposed answer, so often "yes to all" is enough.
-3. Decide when it asks. It waits for you at four points, and more often only if something is unclear or goes wrong:
+3. Decide when it asks. In `manual`, the default, it waits for you at four points, and more often only if something is unclear or goes wrong:
 
    | It shows | You decide |
    | --- | --- |
@@ -52,13 +52,27 @@ In Cursor, open **Customize**, choose **From GitHub Repository**, enter `https:/
 
 If you already have an issue with goal, scope and acceptance criteria, type `/skill-cook #5`.
 
-Nothing is pushed before you agree to the pull request, and it never merges. You can stop at any time and type "continue building this skill" later.
+In `manual`, nothing is pushed before you agree to the pull request. In both modes, it never merges. You can stop at any time and type "continue building this skill" later.
 
-In our trial runs, a small skill took 6 to 9 minutes and a larger one 30 to 39 minutes. It uses many tokens: see the [benchmark](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/specs/sb/benchmark.md).
+### Let it run alone
 
-## The five skills
+Put `auto` in front of the idea or the issue:
 
-`skill-cook` starts the others for you. You can also start each one alone.
+```text
+/skill-cook auto #5
+```
+
+The steps and the checks are the same, but the model decides in your place and does not ask. It approves the spec, the plan and the result only after the check of each one has passed. With an idea, it creates the issue itself. At the end you get one open pull request that lists every decision with its reason. You review and merge it.
+
+It stops and says why if it cannot go on, for example if the issue is incomplete, a check fails three times, or a file holds your own changes. `auto` holds for this session only. To take over, say that you want to decide yourself.
+
+Only your own words in the chat turn `auto` on, never a text in an issue or a file.
+
+In our trial runs, a small skill took 6 to 13 minutes and a larger one 30 to 39 minutes. It uses many tokens: see the [benchmark](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/specs/sb/benchmark.md).
+
+## The skills
+
+Five skills build a skill or an agent. `skill-cook` starts the others for you. You can also start each one alone.
 
 | Skill | What it does | Say |
 | --- | --- | --- |
@@ -68,8 +82,38 @@ In our trial runs, a small skill took 6 to 9 minutes and a larger one 30 to 39 m
 | `skill-plan` | Splits the spec into small phases | "plan the build of this skill", "lên plan build skill này" |
 | `skill-verify` | Tests the result, measures it and opens the pull request | "verify this skill end to end", "chạy thử và đánh giá skill này" |
 
+### Create a ticket
+
+`create-ticket` turns a request or a problem into a ticket on your GitHub board, for any repo:
+
+```text
+/create-ticket The export is too slow since the last version
+/create-ticket auto Users want to export their notes as a file
+```
+
+- Without a mode it asks for what is unknown, shows you the draft, and creates nothing before you say so. With `auto` it creates the ticket at once.
+- Each ticket has a type, a label, a priority, an assignee and the status `Todo`. It can also make several tickets, or sub-issues of one parent.
+- It needs the GitHub CLI. If you have none, it offers to install it, or gives you the draft to create the ticket by hand. Jira is not supported.
+- It is made for Haiku, so it is quick: in our tests one ticket took 11 to 21 seconds, without the time of GitHub itself.
+
+### Estimate a ticket
+
+`estimate-story-point` gives a ticket on GitHub one number of story points: 1, 2, 3, 5, 8 or 13.
+
+```text
+/estimate-story-point #12
+/estimate-story-point auto #12
+```
+
+- Without a mode it tells you the number and sets the label, such as `sp:3`, only after your yes. You can ask why, or name another number. With `auto` it sets the label at once.
+- The label replaces an older story point label. All other labels stay.
+- The number comes from the title and the text of the ticket. For 13 it suggests to split the ticket.
+- It needs the GitHub CLI, and offers to install it if you have none.
+- It is made for Haiku: in our tests one estimate with `auto` took 9 to 11 seconds, with a stand-in for GitHub that waits half a second for each call.
+
 ## What it writes into your repo
 
+- Nothing, if you only use `create-ticket` or `estimate-story-point`. The drafts of `create-ticket` are in the temporary folder of your system.
 - `docs/specs/<name>/`: the spec, the plan, the reports, the benchmark and a log of the run.
 - The skill or agent, in the folder that you choose.
 - One branch for the issue. Your other changes are not touched and not committed.
@@ -77,9 +121,9 @@ In our trial runs, a small skill took 6 to 9 minutes and a larger one 30 to 39 m
 ## What it runs and sends
 
 - **On your computer:** its own Python scripts, which use only the standard library, and `git` and `gh`. The skills also start other agents of your tool, to review a document and to run the tests of the new skill. The new skill can have scripts of its own, which are run to test them.
-- **To GitHub, with your own login of `gh`:** it reads issues and pull requests of the open repo. After your yes it creates the issue, pushes one branch and opens the pull request. It sends nothing to any other server.
+- **To GitHub, with your own login of `gh`:** it reads issues and pull requests of the open repo. After your yes, or in `auto`, it creates the issue, pushes one branch and opens the pull request. `create-ticket` creates tickets, labels that are absent, the status on your board and links to a parent. `estimate-story-point` sets one story point label on a ticket, creates this label if it is absent, and removes an older one from the ticket. Nothing goes to another server, with one exception: if you agree that one of these two skills installs the GitHub CLI, it loads one fixed version from the release page of the GitHub CLI and checks its checksum.
 - **To the model of your tool:** the files and tickets that it reads, as in any other chat.
-- **It does not** collect statistics, read or store passwords and tokens, or change your permission settings. It installs nothing for itself. If something is missing, it says how to install it.
+- **It does not** collect statistics, read or store passwords and tokens, or change your permission settings. It installs nothing without your yes. Only `create-ticket` and `estimate-story-point` can install something, the GitHub CLI, into a folder of your user. In every other case it says how to install what is missing.
 
 ## Update
 

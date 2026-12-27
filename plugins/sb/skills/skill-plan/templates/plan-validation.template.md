@@ -5,7 +5,7 @@ TEMPLATE: plan validation
 Purpose:   Say whether a plan is complete and safe enough to build.
 Use when:  The plan is filled in and has the status Draft.
 Save as:   docs/specs/<skill-name>/plan-validation.md. A new review replaces the old one. Git keeps the history.
-After:     GO: ask the project owner to approve the plan. NO-GO: fix the plan and validate it again.
+After:     GO: ask the project owner to approve the plan. In auto the model approves it. NO-GO: fix the plan and validate it again.
 Rules:     docs/rules/validation.rule.md. It defines the verdict and the severities.
 Delete all comments and replace every <placeholder>.
 -->
@@ -30,8 +30,8 @@ Delete all comments and replace every <placeholder>.
 | L2 | No phase does something that has no ID in the spec | <result> |
 | L3 | Each phase touches about 1 to 3 files and has one acceptance test | <result> |
 | L4 | Each phase depends only on phases above it, and the last one is Verify | <result> |
-| L5 | Each phase writes and runs its evals before it builds | <result> |
-| L6 | No step deletes, overwrites, sends or publishes something without a yes of the user, and no step shows a secret | <result> |
+| L5 | Each phase writes and runs its evals, and the tests of its scripts, before it builds, and cleans up after they pass | <result> |
+| L6 | No step deletes, overwrites, sends or publishes something without a yes of the user, or without the mode `auto` that covers it, and no step shows a secret | <result> |
 | L7 | No open question blocks a phase | <result> |
 
 ## Findings

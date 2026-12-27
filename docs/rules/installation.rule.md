@@ -8,7 +8,7 @@
 
 ## INSTALL-1: One skill, one plugin
 
-**Rule:** Users install only what they choose. Each skill has its own install script and declares its dependencies. Exception: `sb` is one plugin with five skills, because they are always used together. A new exception needs the approval of the project owner.
+**Rule:** Users install only what they choose. Each skill has its own install script and declares its dependencies. Exception: `sb` is one plugin with several skills. Five of them are always used together to build a skill or an agent. `create-ticket` and `estimate-story-point` are in it too, because the project owner wants one prefix for all skills. These two need only the GitHub CLI, and `github_cli.py` in their folder checks and installs it. A new exception needs the approval of the project owner.
 
 **Why:** Users get only what they need.
 
@@ -19,7 +19,7 @@
 
 ## INSTALL-2: Check on first use, then ask
 
-**Rule:** A skill runs its health check on first use, lists what is missing, and installs it only after the user agrees. The report gives `READY`, `AVAILABLE`, `MISSING` or `BLOCKED`, with the reason.
+**Rule:** A skill runs its health check on first use, lists what is missing, and installs it only after the user agrees. The report gives `READY`, `MISSING` or `BLOCKED`, with the reason.
 
 **Why:** Marketplaces do not run our install scripts, and nobody likes surprise installs.
 

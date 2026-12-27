@@ -17,6 +17,8 @@ An approved spec goes in, a plan comes out. The plan adds nothing to the spec.
 3. If they exist, read `.skill-buddy/profile.md`, `.skill-buddy/rules.md`, `.skill-buddy/skills/skill-plan.md` and `.skill-buddy/lessons/approved/`. Ignore `lessons/proposed/`.
 4. Find the spec: `docs/specs/<name>/spec.md`. The ticket number is in its `Issue` line.
 
+**Mode:** if `skill-cook` started you in `auto`, read `<skill>/modes.md`. It says who decides, and holds wherever this file asks the user, waits for a yes or needs an approval. In every other case the mode is `manual`. If the user starts this skill alone with `auto`, say that only `skill-cook` has this mode, and go on in `manual`.
+
 Reply in the language of the user. Write files in the language of the repo's documents, English if there are none.
 
 ## 1. Find the run
@@ -40,7 +42,8 @@ If `next` names a file with findings, read it: the plan was NO-GO, so repair exa
    - touches about 1 to 3 files. If it needs more, split it,
    - has one acceptance test,
    - lists the scope items it builds and the evals that pass when it is done. If only a unit test fits, write `None` for the evals,
-   - writes and runs its evals before it builds,
+   - first writes its evals and the tests of its scripts and runs them, before it builds. If it has no script, it says so,
+   - last cleans up its own files after they pass, and runs them again,
    - needs only phases above it, also for its evals.
 4. Start with scripts, then the instructions that use them. The last phase is `Verify`. It covers `All`.
 5. If something in the spec is unclear, or cannot be split like this, stop and ask. Do not decide it in the plan.
@@ -53,6 +56,6 @@ If `next` names a file with findings, read it: the plan was NO-GO, so repair exa
 
 ## Finish
 
-Run `python3 <skill>/scripts/run_log.py step --ticket <number> --session <ID> --skill skill-plan --subject plan --result passed`. Show the table of phases. The plan stays `Draft`: only the user approves it, after the validation.
+Run `python3 <skill>/scripts/run_log.py step --ticket <number> --session <ID> --skill skill-plan --subject plan --result passed`. Show the table of phases. The plan stays `Draft`: it is approved after the validation, by the user, or in `auto` by the model that leads the run.
 
 Then say in a few lines what you did and what the next step is. If `skill-cook` leads this run, go back to it and let it start the next step. Do not start another skill yourself.

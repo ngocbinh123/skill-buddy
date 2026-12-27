@@ -8,7 +8,7 @@
 
 ## PROCESS-1: Spec-driven development
 
-**Rule:** Follow the order: ticket, spec, validation of the spec, approval, plan, validation of the plan, approval, build, test, real projects, pull request.
+**Rule:** Follow the order: ticket, spec, validation of the spec, approval, plan, validation of the plan, approval, build, test, real projects, pull request. Who approves: see [VALID-6](validation.rule.md#valid-6-go-is-not-an-approval).
 
 **Why:** Skipped steps come back as rework.
 
@@ -83,13 +83,13 @@ flowchart TD
     A -->|complete| S[2. Spec]
     S --> V{3. Validate the spec}
     V -->|NO-GO| S
-    V -->|GO, owner approves| P[4. Plan]
+    V -->|GO and approved| P[4. Plan]
     P --> W{Validate the plan}
     W -->|NO-GO| P
-    W -->|GO, owner approves| B[5. Build: evals first]
+    W -->|GO and approved| B[5. Build: evals first]
     B --> E{6. Test}
     E -->|fail| B
-    E -->|retry limit reached| U[Stop and ask the user]
+    E -->|retry limit reached| U[Stop and ask, in auto stop and report]
     E -->|pass| R{7. Try on real projects}
     R -->|not good enough| B
     R -->|good| Q[8. Pull request]
@@ -101,11 +101,11 @@ flowchart TD
 | --- | --- | --- |
 | 1. Check the ticket | Read the issue on the board. Check that it has a goal, a scope and acceptance criteria, and that it is not a duplicate. | The ticket is complete. If not, stop and fix the ticket first. |
 | 2. Spec | For a new skill, copy the [template](../templates/spec.template.md). For an enhancement, read the current spec, trace the logic, then update the spec. | Every section is filled in. |
-| 3. Validate the spec | Check quality and harness, security, and whether the spec is clear enough to plan. | The verdict is GO and the project owner sets the spec to `Approved`. |
-| 4. Plan | Split the spec into small phases. Each phase works on its own and has one acceptance test. Then validate the plan. | Every spec item has a phase, no phase adds anything else, the verdict on the plan is GO, and the project owner approves the plan. |
+| 3. Validate the spec | Check quality and harness, security, and whether the spec is clear enough to plan. | The verdict is GO and the spec is approved. |
+| 4. Plan | Split the spec into small phases. Each phase works on its own and has one acceptance test. Then validate the plan. | Every spec item has a phase, no phase adds anything else, the verdict on the plan is GO, and the plan is approved. |
 | 5. Build | For each phase, write the evals and run them. New cases fail, guard cases pass. Then build until all pass. | All phases are built. |
 | 6. Test | Run all tests and evals end to end. | The pass mark is met and the token budget is kept. |
-| 7. Try on real projects | Run the skill on real projects. Record the results and the tokens used in `benchmark.md`. | The project owner accepts the results. |
+| 7. Try on real projects | Run the skill on real projects. Record the results and the tokens used in `benchmark.md`. | The results are accepted. |
 | 8. Pull request | Open the pull request, handle the review, merge. | The pull request is merged. A merge can publish a beta, but never a release. See [releases.rule.md](releases.rule.md). |
 
 ### Input and output of each step
@@ -117,7 +117,7 @@ The process as a whole takes a ticket and gives a merged pull request. The outpu
 | 1. Check the ticket | An issue on the board | A complete ticket in `In progress`, and a branch | Search for duplicates. Fix the ticket, not the spec. |
 | 2. Spec | The complete ticket. For an enhancement, also the current spec, evals and code | `spec.md` with status `Draft` | Say what and why, not how. Put unknowns under open questions. |
 | 3. Validate the spec | `spec.md` | `validation.md` with GO or NO-GO, then `spec.md` with status `Approved` | Report real problems only. Each one has a proposed fix. |
-| 4. Plan | The approved `spec.md` | `plan.md` and `plan-validation.md` with GO, then the plan approved by the project owner | About 1 to 3 files and one acceptance test per phase. |
+| 4. Plan | The approved `spec.md` | `plan.md` and `plan-validation.md` with GO, then the approved plan | About 1 to 3 files and one acceptance test per phase. |
 | 5. Build | The approved `plan.md` | The evals and the skill, one commit or more per phase | See the new cases fail before you build. Add nothing extra. |
 | 6. Test | The evals and the skill | The result of every eval | Never weaken an eval to make it pass. |
 | 7. Try on real projects | A skill that passes its evals, and real projects | `benchmark.md` | Work on a copy or in a separate worktree. A branch alone does not protect uncommitted files. |
@@ -125,8 +125,8 @@ The process as a whole takes a ticket and gives a merged pull request. The outpu
 
 All Markdown files in this table are in `docs/specs/<plugin>/`. A ticket that does not build a skill, such as a document or a decision, skips the steps that do not apply. Its pull request says which ones.
 
-The project owner approves the spec and the plan while the work goes on. They do not need pull requests of their own.
+The project owner approves the spec and the plan while the work goes on, and accepts the results. In a run of `sb` in the mode `auto`, the model does it, see [VALID-6](validation.rule.md#valid-6-go-is-not-an-approval). The spec and the plan do not need pull requests of their own.
 
-`sb` will automate these steps. Until it exists, we follow them by hand.
+`sb` automates these steps for a skill or an agent, up to the open pull request. Without `sb`, follow them by hand.
 
 If the build shows that the spec is wrong, change the spec first, then validate it and get it approved again.

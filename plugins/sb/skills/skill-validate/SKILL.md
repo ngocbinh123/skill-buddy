@@ -17,6 +17,8 @@ A spec or a plan goes in, a report comes out. You review. You do not repair.
 3. If they exist, read `.skill-buddy/profile.md`, `.skill-buddy/rules.md`, `.skill-buddy/skills/skill-validate.md` and `.skill-buddy/lessons/approved/`. Ignore `lessons/proposed/`.
 4. Find out what to validate: `docs/specs/<name>/spec.md` or `plan.md`. The ticket number is in its `Issue` line.
 
+**Mode:** if `skill-cook` started you in `auto`, read `<skill>/modes.md`. It says who decides, and holds wherever this file asks the user, waits for a yes or needs an approval. In every other case the mode is `manual`. If the user starts this skill alone with `auto`, say that only `skill-cook` has this mode, and go on in `manual`.
+
 Reply in the language of the user. Write files in the language of the repo's documents, English if there are none.
 
 ## 1. Find the run
@@ -78,6 +80,6 @@ Each finding has a severity, a place, the problem and a concrete fix. If one of 
 
 ## Finish
 
-Run `python3 <skill>/scripts/run_log.py step --ticket <number> --session <ID> --skill skill-validate --subject spec` (or `--subject plan`). Show the verdict and the findings, most severe first. GO is not an approval: the user decides.
+Run `python3 <skill>/scripts/run_log.py step --ticket <number> --session <ID> --skill skill-validate --subject spec` (or `--subject plan`). Show the verdict and the findings, most severe first. GO is not an approval: the user decides, or in `auto` the model that leads the run.
 
 Then say in a few lines what you did and what the next step is. If `skill-cook` leads this run, go back to it and let it start the next step. Do not start another skill yourself.

@@ -1,10 +1,10 @@
 # Architecture
 
-> **Status: partly built.** `plugins/sb/` exists. The rest is a proposal. File names marked as planned may change during review.
+> **Status: partly built.** `plugins/sb/`, the marketplace lists, the workflows, `scripts/publish.py` and `tests/` exist. `manual_install.py`, `repo-brain` and all other plugins are planned. File names marked as planned may change during review.
 
 ## Repository structure
 
-The folders for documents are explained in [docs/README.md](../README.md). Each plugin is one self-contained folder. It holds one skill. `sb` is the exception: it holds five.
+The folders for documents are explained in [docs/README.md](../README.md). Each plugin is one self-contained folder. It holds one skill. `sb` is the exception: it holds seven.
 
 ```text
 skill-buddy/
@@ -41,7 +41,9 @@ skill-buddy/
         └── evals/E<n>-<name>.md         # eval cases, written before the skill
 ```
 
-Plugins do not share code through a common folder. A skill cannot rely on files outside its own folder, because an installed plugin is a separate copy. If two skills need the same script, each one ships its own copy. This also applies to the five skills in `sb`. The same is true for templates: a skill ships its own copy, because `docs/templates/` is not there in the repo of a user.
+`create-ticket` and `estimate-story-point` are small. They have only `SKILL.md`, which holds the six harness layers, and `scripts/`, where `github_cli.py` finds or installs the GitHub CLI.
+
+Plugins do not share code through a common folder. A skill cannot rely on files outside its own folder, because an installed plugin is a separate copy. If two skills need the same script, each one ships its own copy. This also applies to the skills in `sb`. The same is true for templates: a skill ships its own copy, because `docs/templates/` is not there in the repo of a user.
 
 ## One source, two tools
 
@@ -93,7 +95,7 @@ What this means for the design:
 
 ## First use and health check
 
-Marketplaces do not run our install scripts. The skill does the work on first use.
+Marketplaces do not run our install scripts. The skill does the work on first use. `create-ticket` and `estimate-story-point` have no health check. They need only the GitHub CLI, and `github_cli.py` says if it is absent, not signed in or ready, and installs it after a yes. The rest of this section is about the other skills.
 
 ```mermaid
 flowchart TD
@@ -170,7 +172,7 @@ python3 manual_install.py --tool claude              # list the skills and their
 python3 manual_install.py --tool claude <plugin>     # install or update one plugin
 ```
 
-On Windows the Python command can differ. The script copies each folder in `plugins/<plugin>/skills/`, so `sb` gives five folders. It does not install dependencies. The skill does that on first use, the same as after a marketplace install.
+On Windows the Python command can differ. The script copies each folder in `plugins/<plugin>/skills/`, so `sb` gives seven folders. It does not install dependencies. The skill does that on first use, the same as after a marketplace install.
 
 ```mermaid
 flowchart TD
@@ -194,7 +196,7 @@ flowchart TD
 
 ### Dependency file
 
-> **Decided** by the project owner on 2026-12-24. Not built yet.
+> **Decided** by the project owner on 2026-12-24. Built in `sb`.
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -234,11 +236,12 @@ The tools in this example are made up:
 | `supported_os` | Yes | `macos`, `linux`, `windows`. Any other OS is `BLOCKED`. |
 | `dependencies` | Yes | Can be an empty list |
 | `name` | Yes | Shown to the user |
-| `check` | Yes | Command that must end with exit code 0 |
+| `check` | Either this or `script` | Command that must end with exit code 0 |
+| `script` | Either this or `check` | Name of a script in the `scripts/` folder of the skill, for a check that needs more than one command. Exit code 0 means `READY`, any other `BLOCKED`. The script says itself what is wrong, so no other field is needed. |
 | `version` | With `install` | Pinned version. The check must find exactly this one. |
-| `install` | Either this or `help` | Command that adds the pinned version. Never `sudo`. |
+| `install` | With `check`: either this or `help` | Command that adds the pinned version. Never `sudo`. |
 | `min_version` | No, only with `help` | Lowest version, for a tool that the user installs |
-| `help` | Either this or `install` | What the user must do |
+| `help` | With `check`: either this or `install` | What the user must do |
 
 - **State:** if a check fails, a dependency with `install` is `MISSING`, and one with `help` is `BLOCKED`. No field for the state is needed.
 - **Version:** the first number with a dot in the output of `check`, such as `1.2.3`.
@@ -267,7 +270,9 @@ The tools in this example are made up:
 
 ## How sb works
 
-`skill-cook` leads the flow. It starts the other four skills in order and does the build itself. Each skill writes a file in the target repo, and the next one reads it. The skills never read each other's folders, with one exception: to start a skill in a tool that has no way for it, such as Cursor, a script of `skill-cook` prints the `SKILL.md` of that skill. Each one can also be started alone.
+`skill-cook` leads the flow. It starts four other skills in order and does the build itself. `create-ticket` is also in the plugin, but not part of this flow: it turns a request into a ticket, see its [spec](../specs/create-ticket/spec.md). The same is true for `estimate-story-point`, which gives a ticket its story points, see its [spec](../specs/estimate-story-point/spec.md). Each of the five skills of the flow writes a file in the target repo, and the next one reads it. The skills never read each other's folders, with one exception: to start a skill in a tool that has no way for it, such as Cursor, a script of `skill-cook` prints the `SKILL.md` of that skill. Each one can also be started alone.
+
+The diagram shows the mode `manual`. In `auto` the steps and the checks are the same, but the model answers where the diagram asks the user, and it stops and reports where the diagram stops and asks. A script keeps the mode and refuses an approval by the model in `manual`, or before the check has passed. The details are in the [spec](../specs/sb/spec.md#modes).
 
 ```mermaid
 flowchart TD
@@ -289,11 +294,12 @@ flowchart TD
     W -->|NO-GO| B
     W -->|GO| U2{User approves the plan?}
     U2 -->|No| B
-    U2 -->|Yes| D[skill-cook: write the evals for a phase]
-    D --> D1[Run them: new cases fail, guard cases pass]
-    D1 --> D2[Build the phase until its evals pass]
-    D2 -->|next phase| D
-    D2 -->|all phases done| E[skill-verify: run all evals]
+    U2 -->|Yes| D[skill-cook: write the evals and tests for a phase]
+    D --> D1[Run them: what is new fails, what stays passes]
+    D1 --> D2[Build the phase until its evals and tests pass]
+    D2 --> D3[Clean up the files of the phase, run the evals and tests again]
+    D3 -->|next phase| D
+    D3 -->|all phases done| E[skill-verify: run all evals]
     E --> R[Try it on real projects and measure]
     R --> F{Works as the spec says?}
     F -->|Yes| U3{User accepts and agrees to a pull request?}
@@ -311,14 +317,14 @@ flowchart TD
 | `skill-validate` | `spec.md`, later `plan.md` | `validation.md`, later `plan-validation.md`. Each problem comes with a fix. The spec and the plan stay as they are. |
 | `skill-plan` | An approved `spec.md` with a GO verdict | `plan.md` |
 | `skill-cook` | All files of the run, to find the next step. For the build, an approved `plan.md` | The evals, then the skill or agent |
-| `skill-verify` | `spec.md`, the evals and the built result | `benchmark.md`, then the pull request after the user agrees. It never edits the skill. |
+| `skill-verify` | `spec.md`, the evals and the built result | `benchmark.md`, then the pull request after the user agrees, or in `auto`. It never edits the skill. |
 
-- With only an idea, `skill-brainstorm` asks until requirements and use cases are clear, and creates the ticket after a yes. With an incomplete ticket it stops and says what is missing.
+- With only an idea, `skill-brainstorm` asks until requirements and use cases are clear, and creates the ticket after a yes, or in `auto`. With an incomplete ticket it stops and says what is missing.
 - `skill-validate` checks three things: quality and harness, security, and whether the spec is clear enough to plan.
 - Finding no problems is a valid result. It must not invent issues to fill a report.
 - `skill-plan` checks its own plan with a script: every spec item has a phase that builds it, and every phase is small.
 - The report and the plan belong to one exact version of the spec. If the spec changes, both are out of date and the next skill refuses them.
-- After each step, a script reads the files and names the next one. So a run can stop and go on later. Every skill adds its step to `run.json`. See the [spec](../specs/sb/spec.md#scope).
+- After each step, a script reads the files and names the next one. So a run can stop and go on later. Each of the five skills adds its step to `run.json`. See the [spec](../specs/sb/spec.md#scope).
 - `skill-cook` and `skill-verify` must work in both Claude and Cursor, so they do not depend on another vendor's skill.
 - An agent gets the same process as a skill. The spec says which of the two is built.
 
@@ -335,7 +341,7 @@ flowchart LR
     P --> M[Compare with the last benchmark.md]
 ```
 
-If the code and the spec disagree, stop and ask the user which one is right. Then fix the other one.
+If the code and the spec disagree, stop and ask the user which one is right. In `auto` the model chooses and gives the reason. Then fix the other one.
 
 ### Benchmark
 
@@ -408,6 +414,8 @@ Constraints and railguards come first for a safety reason. `.skill-buddy/` arriv
 | Installers and updates | No access |
 
 ## Second brain
+
+> **Planned.** `repo-brain` is not built yet. The skills of `sb` already read `.skill-buddy/` if it exists.
 
 ```mermaid
 stateDiagram-v2

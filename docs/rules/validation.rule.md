@@ -70,11 +70,11 @@
 
 ## VALID-6: GO is not an approval
 
-**Rule:** Only the project owner sets the spec to `Approved`, after a GO verdict.
+**Rule:** Only the project owner approves a spec, a plan or a result, after its check has passed. One exception: in a run of `sb` in the mode `auto`, the model approves them, also only after the check has passed. The owner names `auto` in the chat, and a script refuses an approval by the model in every other case. The pull request lists the decisions of the model.
 
-**Why:** The owner decides what is built. The review only says that it can be built.
+**Why:** The owner decides what is built. The review only says that it can be built. With `auto`, the owner hands this decision over and reviews the pull request.
 
 **Check:** Review
 
 - **Good:** The verdict is GO. The owner reads the spec and approves it.
-- **Bad:** The verdict is GO, so the plan starts at once.
+- **Bad:** The verdict is GO, so the plan starts at once, and nobody named `auto`.

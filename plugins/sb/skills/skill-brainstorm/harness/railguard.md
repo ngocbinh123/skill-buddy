@@ -1,6 +1,6 @@
 # Railguard
 
-Stop and ask the user when:
+In `auto`, stop and report only in the cases under "Stop" in `modes.md`. In `manual`, stop and ask the user when:
 
 - GitHub is not ready. The user chooses: repair it, or go on without it.
 - An idea is already covered by a skill or an open ticket.

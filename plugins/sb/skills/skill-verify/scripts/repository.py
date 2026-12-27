@@ -138,6 +138,14 @@ def list_issues(repo: Path) -> List[Dict[str, Any]]:
         page += 1
 
 
+def own_login(repo: Path) -> str:
+    """The user of the GitHub CLI, or nothing if GitHub does not say it."""
+    try:
+        return github(repo, "user")["login"].lower()
+    except (RepositoryError, ValueError, KeyError):
+        return ""
+
+
 def find_same_ticket(repo: Path, title: str, body: str) -> Optional[Dict[str, Any]]:
     def normal(text: Optional[str]) -> str:
         return " ".join((text or "").split())
@@ -332,6 +340,10 @@ def check_pull_request(run: run_log.Run, session: str, text: str) -> None:
         raise RepositoryError(f'The text needs the line "Closes #{run.log["ticket"]}".')
     if AI_SIGNATURE.search(text):
         raise RepositoryError("The text holds the signature of an AI tool. Remove it.")
+    given = set(text.splitlines())
+    absent = [line for line in run_log.decision_lines(run) if line not in given]
+    if absent:
+        raise RepositoryError("The text lacks decisions of the model. Add these lines to the notes:\n" + "\n".join(absent))
     if run.log["approvals"]["pull-request"].get("files") != run.files_fingerprint():
         raise RepositoryError("A file of the run changed after the user agreed. Show what changed and ask again: run_log.py "
                               "change --subject result, then verify and approve.")
@@ -368,7 +380,10 @@ def run_ticket(arguments: argparse.Namespace) -> Any:
 
 
 def run_open_tickets(arguments: argparse.Namespace) -> Any:
-    return [{"number": item["number"], "title": item["title"]} for item in list_issues(Path(arguments.repo))]
+    repo = Path(arguments.repo)
+    me = own_login(repo)
+    return [{"number": item["number"], "title": item["title"], "own": bool(me) and item["user"]["login"].lower() == me}
+            for item in list_issues(repo)]
 
 
 def run_reference(arguments: argparse.Namespace) -> Any:

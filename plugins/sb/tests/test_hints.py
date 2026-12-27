@@ -4,11 +4,13 @@ from pathlib import Path
 
 SKILLS = Path(__file__).resolve().parent.parent / "skills"
 HINTS = {
-    "skill-cook": "<idea or #ticket>",
+    "skill-cook": "[auto] <idea or #ticket>",
     "skill-brainstorm": "<idea or #ticket>",
     "skill-validate": "[spec or plan] [#ticket]",
     "skill-plan": "[#ticket]",
     "skill-verify": "[#ticket]",
+    "create-ticket": "[auto] <request or problem>",
+    "estimate-story-point": "[auto] <#ticket>",
 }
 
 

@@ -26,5 +26,5 @@ continue building this skill: ticket #5
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Pass | 2026-12-25 | 3 of 3 runs passed without the plugin |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-26 | 0.2.1: 9 of 9 runs passed |
+| After build | Claude | Pass | 2026-12-27 | With #70: 6 of 6 runs passed, 3 for the plan and 3 for the verification. The spec did not run again |
 | After build | Cursor | Not run | | |

@@ -11,7 +11,7 @@ A rule says what must or must not happen, so that someone else can tell if it wa
 | ID and name | Use the ID to refer to the rule, for example `BRANCH-1`. An ID never changes its meaning. |
 | Rule | What must or must not happen |
 | Why | The problem it prevents |
-| Check | `Script` if there is one correct answer, `Review` if a person must judge. The scripts do not exist yet. |
+| Check | `Script` if there is one correct answer, `Review` if a person must judge. Not every script exists yet. Some do, for example `documents.py` of `sb` and the check `tests`. |
 | Good, Bad | One example each. Examples explain the rule. They do not describe features that exist. |
 
 A rule is not a template. A template is a form to fill in.
@@ -53,7 +53,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [ISSUE-1](issues.rule.md#issue-1-ticket-first) | Ticket first | Script |
 | [ISSUE-2](issues.rule.md#issue-2-one-issue-one-deliverable) | One issue, one deliverable | Review |
 | [ISSUE-3](issues.rule.md#issue-3-title) | Title | Script |
-| [ISSUE-4](issues.rule.md#issue-4-labels) | Labels | Script |
+| [ISSUE-4](issues.rule.md#issue-4-labels-show-the-kind-of-work-not-the-status) | Labels show the kind of work, not the status | Script |
 | [ISSUE-5](issues.rule.md#issue-5-milestone) | Milestone | Script |
 | [BRANCH-1](branches.rule.md#branch-1-branch-name) | Branch name | Script |
 | [BRANCH-2](branches.rule.md#branch-2-one-ticket-one-branch) | One ticket, one branch | Review |
@@ -87,8 +87,9 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [SKILL-4](skills.rule.md#skill-4-measure-on-real-projects) | Measure on real projects | Review |
 | [SKILL-5](skills.rule.md#skill-5-the-user-approves-every-lesson) | The user approves every lesson | Script |
 | [SKILL-6](skills.rule.md#skill-6-updates-never-change-skill-buddy) | Updates never change `.skill-buddy/` | Script |
-| [SKILL-7](skills.rule.md#skill-7-reply-in-the-users-language) | Reply in the user's language | Review |
-| [SKILL-8](skills.rule.md#skill-8-trigger-phrases-in-english-and-vietnamese) | Trigger phrases in English and Vietnamese | Script |
+| [SKILL-7](skills.rule.md#skill-7-a-skill-replies-in-the-language-the-user-writes-in) | A skill replies in the language the user writes in | Review |
+| [SKILL-8](skills.rule.md#skill-8-users-can-start-a-skill-in-english-or-vietnamese) | Users can start a skill in English or Vietnamese | Script |
+| [SKILL-9](skills.rule.md#skill-9-every-skill-has-the-modes-manual-and-auto) | Every skill has the modes `manual` and `auto` | Review |
 | [EVAL-1](evals.rule.md#eval-1-one-case-one-file-both-tools) | One case, one file, both tools | Review |
 | [EVAL-2](evals.rule.md#eval-2-new-cases-and-guard-cases) | New cases and guard cases | Script |
 | [EVAL-3](evals.rule.md#eval-3-record-both-results) | Record both results | Script |

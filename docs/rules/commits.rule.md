@@ -19,14 +19,14 @@
 
 ## COMMIT-2: One purpose per commit
 
-**Rule:** A commit does one thing. In a build, each phase has at least one commit of its own.
+**Rule:** A commit does one thing. In a build, each phase has at least one commit of its own. When the pull request is opened, they become one commit for the ticket, see [PR-8](pull-requests.rule.md#pr-8-one-commit).
 
 **Why:** A small commit is easy to review and to undo.
 
 **Check:** Review
 
 - **Good:** One commit adds the evals. The next one builds the phase.
-- **Bad:** One commit holds five phases and a typo fix.
+- **Bad:** During the build, one commit holds five phases and a typo fix.
 
 ## COMMIT-3: No secrets and no private data
 

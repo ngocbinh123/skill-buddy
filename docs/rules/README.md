@@ -71,6 +71,8 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [PR-5](pull-requests.rule.md#pr-5-before-review) | Before review | Script |
 | [PR-6](pull-requests.rule.md#pr-6-review) | Review | Review |
 | [PR-7](pull-requests.rule.md#pr-7-no-ai-signature) | No AI signature | Script |
+| [PR-8](pull-requests.rule.md#pr-8-one-commit) | One commit | Script |
+| [PR-9](pull-requests.rule.md#pr-9-check-every-acceptance-criterion) | Check every acceptance criterion | Review |
 | [CODE-1](coding.rule.md#code-1-scripts-before-ai) | Scripts before AI | Review |
 | [CODE-2](coding.rule.md#code-2-run-anywhere) | Run anywhere | Script |
 | [CODE-3](coding.rule.md#code-3-python-39-standard-library-only) | Python 3.9+ standard library only | Script |
@@ -106,6 +108,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [INSTALL-3](installation.rule.md#install-3-safe-installers) | Safe installers | Review |
 | [RELEASE-1](releases.rule.md#release-1-the-owner-starts-every-release) | The owner starts every release | Script |
 | [RELEASE-2](releases.rule.md#release-2-tag) | Tag | Script |
+| [RELEASE-3](releases.rule.md#release-3-one-release-for-every-tool) | One release for every tool | Script |
 | [WRITE-1](writing.rule.md#write-1-project-language-is-english) | Project language is English | Review |
 | [WRITE-2](writing.rule.md#write-2-plain-words) | Plain words | Review |
 | [WRITE-3](writing.rule.md#write-3-do-not-invent) | Do not invent | Review |

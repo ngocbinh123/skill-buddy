@@ -106,7 +106,7 @@ flowchart TD
 | 5. Build | For each phase, write the evals and run them. New cases fail, guard cases pass. Then build until all pass. | All phases are built. |
 | 6. Test | Run all tests and evals end to end. | The pass mark is met and the token budget is kept. |
 | 7. Try on real projects | Run the skill on real projects. Record the results and the tokens used in `benchmark.md`. | The results are accepted. |
-| 8. Pull request | Open the pull request, handle the review, merge. | The pull request is merged. A merge can publish a beta, but never a release. See [releases.rule.md](releases.rule.md). |
+| 8. Pull request | Squash the commits into one, open the pull request, and check every acceptance criterion. See [PR-8](pull-requests.rule.md#pr-8-one-commit) and [PR-9](pull-requests.rule.md#pr-9-check-every-acceptance-criterion). Handle the review, merge. | The pull request is merged. A merge can publish a beta, but never a release. See [releases.rule.md](releases.rule.md). |
 
 ### Input and output of each step
 
@@ -121,7 +121,7 @@ The process as a whole takes a ticket and gives a merged pull request. The outpu
 | 5. Build | The approved `plan.md` | The evals and the skill, one commit or more per phase | See the new cases fail before you build. Add nothing extra. |
 | 6. Test | The evals and the skill | The result of every eval | Never weaken an eval to make it pass. |
 | 7. Try on real projects | A skill that passes its evals, and real projects | `benchmark.md` | Work on a copy or in a separate worktree. A branch alone does not protect uncommitted files. |
-| 8. Pull request | The branch with all files above | A merged pull request and a ticket in `Done` | List assumptions and open questions. Answer every review comment. |
+| 8. Pull request | The branch with all files above | A merged pull request and a ticket in `Done` | List assumptions and open questions. Tell the user which criteria are not ticked, and why. Answer every review comment. |
 
 All Markdown files in this table are in `docs/specs/<plugin>/`. A ticket that does not build a skill, such as a document or a decision, skips the steps that do not apply. Its pull request says which ones.
 

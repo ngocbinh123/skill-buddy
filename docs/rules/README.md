@@ -71,6 +71,8 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [PR-5](pull-requests.rule.md#pr-5-before-review) | Before review | Script |
 | [PR-6](pull-requests.rule.md#pr-6-review) | Review | Review |
 | [PR-7](pull-requests.rule.md#pr-7-no-ai-signature) | No AI signature | Script |
+| [PR-8](pull-requests.rule.md#pr-8-one-commit) | One commit | Script |
+| [PR-9](pull-requests.rule.md#pr-9-check-every-acceptance-criterion) | Check every acceptance criterion | Review |
 | [CODE-1](coding.rule.md#code-1-scripts-before-ai) | Scripts before AI | Review |
 | [CODE-2](coding.rule.md#code-2-run-anywhere) | Run anywhere | Script |
 | [CODE-3](coding.rule.md#code-3-python-39-standard-library-only) | Python 3.9+ standard library only | Script |

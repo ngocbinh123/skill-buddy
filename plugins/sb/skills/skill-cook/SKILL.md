@@ -89,7 +89,7 @@ Read `docs/specs/<name>/spec.md` and `plan.md`. Work on one phase at a time, the
 6. **Run the evals and tests again** and write down the results. All must pass. If one fails, repair the result, never the eval or the test. After each failed run: `run_log.py retry --ticket <number> --session <ID> --check <P>`. If `may_try_again` is false, stop, show what you tried, and ask.
 7. **Clean up,** also after `repair` and `change-result`. Look at the files that this phase wrote or changed, and only at these: repeated code or text, unclear names, parts that nothing uses. The behavior, the evals and the expected results of the tests stay as they are.
    - If you changed something, run the evals and tests of the phase again. If one fails, repair or undo the cleanup. It counts as a failed run of point 6.
-   - If nothing needs a cleanup, say so and go on.
+   - Before you record the phase, say to the user what you cleaned up, or that nothing needed it. Do this for every phase, also for one without evals.
 8. **Record the phase:** `run_log.py phase --ticket <number> --session <ID> --id <P> --tool Claude`. It checks the results in the eval files. Then commit.
 9. Say what was built, which evals and tests failed before the build and pass now, and what was cleaned up. Go on with `next`.
 

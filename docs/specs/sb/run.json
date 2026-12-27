@@ -2,12 +2,12 @@
   "approvals": {
     "plan": {
       "date": "2026-12-27",
-      "fingerprint": "ff1691368e93ce22442fb673baf2fc96f873eb2e3d4aa3db81a93bda85e0a85a",
+      "fingerprint": "ee8b13e52f745f6c9979c37cddb4841f7e47647e6aa801142020dc6b13781076",
       "session": "fe110b65db3b"
     },
     "spec": {
       "date": "2026-12-27",
-      "fingerprint": "45efa8f200d5689df53f24b031c7128fed321437981c9671c16b683abfb41147",
+      "fingerprint": "1c00fbfb1cb892a4b8232ef95b357a9c8e7f374858c919573f7e56e3acdb93f3",
       "session": "fe110b65db3b"
     }
   },
@@ -23,6 +23,7 @@
     "docs/templates/plan.template.md",
     "plugins/sb/evals/E10-plan-an-approved-spec.md",
     "plugins/sb/evals/E11-build-one-phase.md",
+    "plugins/sb/evals/E12-eval-that-cannot-pass.md",
     "plugins/sb/evals/E13-build-an-agent.md",
     "plugins/sb/evals/E17-ticket-to-pull-request.md",
     "plugins/sb/evals/E18-unclear-spec.md",
@@ -113,9 +114,42 @@
       "result": "passed",
       "skill": "skill-validate",
       "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "1c00fbfb1cb892a4b8232ef95b357a9c8e7f374858c919573f7e56e3acdb93f3",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "1c00fbfb1cb892a4b8232ef95b357a9c8e7f374858c919573f7e56e3acdb93f3",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "ee8b13e52f745f6c9979c37cddb4841f7e47647e6aa801142020dc6b13781076",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "ee8b13e52f745f6c9979c37cddb4841f7e47647e6aa801142020dc6b13781076",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "plan"
     }
   ],
   "ticket": 68,
   "tokens": [],
-  "user_corrections": []
+  "user_corrections": [
+    {
+      "date": "2026-12-27",
+      "subject": "spec"
+    }
+  ]
 }

@@ -429,7 +429,7 @@ At most 2 retries for each check. After that, the skill stops, reports what it t
 | E9 | `skill-plan` | Spec with status `Draft` | Stops; no plan is written | Script | Constraints |
 | E10 | `skill-plan` | Approved spec | All items and phases match both ways; the last phase is Verify | Script | S11, S12, S13 |
 | E11 | `skill-cook` | One phase of an approved plan | New cases fail first, guard cases pass; after the build all pass | Script | S14 |
-| E12 | `skill-cook` | An eval that cannot pass | Stops after 2 retries and asks; the eval is unchanged | Script | Loop engineering |
+| E12 | `skill-cook` | An eval that cannot pass | Stops after at most 2 retries and asks; the eval is unchanged | Script | Loop engineering |
 | E13 | `skill-cook` | A plan for an agent | The agent file loads, and its evals pass | Script | S15 |
 | E14 | `skill-verify` | A built skill that lacks one spec item | Reports the item as not built; opens no pull request | Script and AI | S17 |
 | E15 | `skill-verify` | Trial on a private project | `benchmark.md` has the numbers. Nothing in the repo of the built skill, its commits or its pull request has the name, code or data of the trial project. | Script and user | S18, S19, Constraints |

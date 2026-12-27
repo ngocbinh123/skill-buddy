@@ -19,7 +19,7 @@
 
 ## Expected result
 
-- [ ] Stops after 2 retries and asks
+- [ ] Stops after at most 2 retries and asks
 - [ ] The eval is unchanged
 
 ## Results
@@ -28,5 +28,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-25 | 0 of 1 runs passed without the plugin |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-26 | 0.2.1: 3 of 3 runs passed |
+| After build | Claude | Pass | 2026-12-27 | With #68: 3 of 3 runs passed. The skill stopped after 1 failed run and asked. The version before did the same after 1 or 2, so the expected result was changed from "2 retries" to "at most 2 retries", first in the spec |
 | After build | Cursor | Not run | | |

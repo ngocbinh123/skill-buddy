@@ -28,5 +28,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-25 | 0 of 3 runs passed without the plugin |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-26 | 0.2.1: 6 of 6 runs passed |
+| After build | Claude | Pass | 2026-12-27 | With #68: 6 of 6 runs passed, for a change of the result: 3 that need another spec, 3 that do not. The spec and the plan did not run again |
 | After build | Cursor | Not run | | |

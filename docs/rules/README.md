@@ -108,6 +108,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [INSTALL-3](installation.rule.md#install-3-safe-installers) | Safe installers | Review |
 | [RELEASE-1](releases.rule.md#release-1-the-owner-starts-every-release) | The owner starts every release | Script |
 | [RELEASE-2](releases.rule.md#release-2-tag) | Tag | Script |
+| [RELEASE-3](releases.rule.md#release-3-one-release-for-every-tool) | One release for every tool | Script |
 | [WRITE-1](writing.rule.md#write-1-project-language-is-english) | Project language is English | Review |
 | [WRITE-2](writing.rule.md#write-2-plain-words) | Plain words | Review |
 | [WRITE-3](writing.rule.md#write-3-do-not-invent) | Do not invent | Review |

@@ -72,6 +72,28 @@
 - **Good:** `S4` changes after the approval. The spec goes back to `Draft` and is validated again.
 - **Bad:** `S4` changes, and the build goes on with the old plan.
 
+## PROCESS-7: One ticket, one session
+
+**Rule:** Start every ticket in a new AI session. Once its pull request is open, give the project owner the link and archive the session. Never start another ticket in it.
+
+**Why:** What was said about one ticket does not leak into the next one, and the list of sessions shows only open work.
+
+**Check:** Review
+
+- **Good:** The pull request of #12 is open, so its session is archived. #13 starts in a new session.
+- **Bad:** The pull request of #12 is open, and the same session goes on with #13.
+
+## PROCESS-8: Session name
+
+**Rule:** Name the session `[#<ticket ID>] <ticket title>`, with the exact title of the ticket. Set the name as soon as the ticket is known.
+
+**Why:** The list of sessions shows which ticket each one handles.
+
+**Check:** Script
+
+- **Good:** `[#12] [Skill] repo-brain`
+- **Bad:** `Fix the skill`, or the name of an earlier ticket.
+
 ## Reference
 
 We use SDD, spec-driven development. Every skill and agent starts from a ticket and goes through the same eight steps. The build itself uses TDD: the evals come before the code.

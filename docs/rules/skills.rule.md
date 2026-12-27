@@ -85,7 +85,7 @@ Keep each layer in its own file in `harness/`. A small skill may keep all six in
 
 ## SKILL-7: Reply in the user's language
 
-**Rule:** 
+**Rule:** A skill replies in the language of the user.
 
 **Why:** Users understand and correct a skill best in their own language.
 
@@ -96,7 +96,7 @@ Keep each layer in its own file in `harness/`. A small skill may keep all six in
 
 ## SKILL-8: Trigger phrases in English and Vietnamese
 
-**Rule:** 
+**Rule:** Every skill has trigger phrases in English and in Vietnamese.
 
 **Why:** A skill that does not start on natural words is not used.
 

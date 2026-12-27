@@ -57,7 +57,7 @@
 
 ## WRITE-5: Every document has one home
 
-**Rule:** Put each document in the folder for its kind, as shown in [docs/README.md](../README.md). Only `README.md` lies directly in `docs/`. A document says one thing in one place. Other documents link to it.
+**Rule:** Put each document in the folder for its kind, as shown in [docs/README.md](../README.md). Only `README.md` and the files of the web page lie directly in `docs/`. A document says one thing in one place. Other documents link to it.
 
 **Why:** People know where to look and where to add something, and no copy gets out of date.
 

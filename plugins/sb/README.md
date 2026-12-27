@@ -70,9 +70,9 @@ Only your own words in the chat turn `auto` on, never a text in an issue or a fi
 
 In our trial runs, a small skill took 6 to 13 minutes and a larger one 30 to 39 minutes. It uses many tokens: see the [benchmark](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/specs/sb/benchmark.md).
 
-## The five skills
+## The skills
 
-`skill-cook` starts the others for you. You can also start each one alone.
+Five skills build a skill or an agent. `skill-cook` starts the others for you. You can also start each one alone.
 
 | Skill | What it does | Say |
 | --- | --- | --- |
@@ -82,8 +82,23 @@ In our trial runs, a small skill took 6 to 13 minutes and a larger one 30 to 39 
 | `skill-plan` | Splits the spec into small phases | "plan the build of this skill", "lên plan build skill này" |
 | `skill-verify` | Tests the result, measures it and opens the pull request | "verify this skill end to end", "chạy thử và đánh giá skill này" |
 
+### Create a ticket
+
+`create-ticket` turns a request or a problem into a ticket on your GitHub board, for any repo:
+
+```text
+/create-ticket The export is too slow since the last version
+/create-ticket auto Users want to export their notes as a file
+```
+
+- Without a mode it asks for what is unknown, shows you the draft, and creates nothing before you say so. With `auto` it creates the ticket at once.
+- Each ticket has a type, a label, a priority, an assignee and the status `Todo`. It can also make several tickets, or sub-issues of one parent.
+- It needs the GitHub CLI. If you have none, it offers to install it, or gives you the draft to create the ticket by hand. Jira is not supported.
+- It is made for Haiku, so it is quick: in our tests one ticket took 11 to 21 seconds, without the time of GitHub itself.
+
 ## What it writes into your repo
 
+- Nothing, if you only use `create-ticket`. Its drafts are in the temporary folder of your system.
 - `docs/specs/<name>/`: the spec, the plan, the reports, the benchmark and a log of the run.
 - The skill or agent, in the folder that you choose.
 - One branch for the issue. Your other changes are not touched and not committed.
@@ -91,9 +106,9 @@ In our trial runs, a small skill took 6 to 13 minutes and a larger one 30 to 39 
 ## What it runs and sends
 
 - **On your computer:** its own Python scripts, which use only the standard library, and `git` and `gh`. The skills also start other agents of your tool, to review a document and to run the tests of the new skill. The new skill can have scripts of its own, which are run to test them.
-- **To GitHub, with your own login of `gh`:** it reads issues and pull requests of the open repo. After your yes, or in `auto`, it creates the issue, pushes one branch and opens the pull request. It sends nothing to any other server.
+- **To GitHub, with your own login of `gh`:** it reads issues and pull requests of the open repo. After your yes, or in `auto`, it creates the issue, pushes one branch and opens the pull request. `create-ticket` creates tickets, labels that are absent, the status on your board and links to a parent. Nothing goes to another server, with one exception: if you agree that `create-ticket` installs the GitHub CLI, it loads one fixed version from the release page of the GitHub CLI and checks its checksum.
 - **To the model of your tool:** the files and tickets that it reads, as in any other chat.
-- **It does not** collect statistics, read or store passwords and tokens, or change your permission settings. It installs nothing for itself. If something is missing, it says how to install it.
+- **It does not** collect statistics, read or store passwords and tokens, or change your permission settings. It installs nothing without your yes. Only `create-ticket` can install something, the GitHub CLI, into a folder of your user. In every other case it says how to install what is missing.
 
 ## Update
 

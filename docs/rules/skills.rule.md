@@ -104,3 +104,14 @@ Keep each layer in its own file in `harness/`. A small skill may keep all six in
 
 - **Good:** "write test cases" and "viết test case" both start `qc-manual`.
 - **Bad:** Only "write test cases" starts it.
+
+## SKILL-9: Every skill has the modes `manual` and `auto`
+
+**Rule:** Every skill supports two modes. `manual` is the default: the skill asks, and the user makes every decision. In `auto` the model makes every decision and does not ask. If `auto` cannot go on, it stops and says why.
+
+**Why:** Users know what to expect from every skill, and choose how much they want to decide.
+
+**Check:** Review
+
+- **Good:** Without a mode, the skill shows its draft and waits for a yes. With `auto`, it finishes the work and shows the result.
+- **Bad:** The skill has no `auto`, or it runs in `auto` although the user named no mode.

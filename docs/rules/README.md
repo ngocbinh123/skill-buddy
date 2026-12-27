@@ -89,6 +89,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [SKILL-6](skills.rule.md#skill-6-updates-never-change-skill-buddy) | Updates never change `.skill-buddy/` | Script |
 | [SKILL-7](skills.rule.md#skill-7-a-skill-replies-in-the-language-the-user-writes-in) | A skill replies in the language the user writes in | Review |
 | [SKILL-8](skills.rule.md#skill-8-users-can-start-a-skill-in-english-or-vietnamese) | Users can start a skill in English or Vietnamese | Script |
+| [SKILL-9](skills.rule.md#skill-9-every-skill-has-the-modes-manual-and-auto) | Every skill has the modes `manual` and `auto` | Review |
 | [EVAL-1](evals.rule.md#eval-1-one-case-one-file-both-tools) | One case, one file, both tools | Review |
 | [EVAL-2](evals.rule.md#eval-2-new-cases-and-guard-cases) | New cases and guard cases | Script |
 | [EVAL-3](evals.rule.md#eval-3-record-both-results) | Record both results | Script |

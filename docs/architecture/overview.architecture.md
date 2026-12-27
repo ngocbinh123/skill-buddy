@@ -4,7 +4,7 @@
 
 ## Repository structure
 
-The folders for documents are explained in [docs/README.md](../README.md). Each plugin is one self-contained folder. It holds one skill. `sb` is the exception: it holds six.
+The folders for documents are explained in [docs/README.md](../README.md). Each plugin is one self-contained folder. It holds one skill. `sb` is the exception: it holds seven.
 
 ```text
 skill-buddy/
@@ -40,6 +40,8 @@ skill-buddy/
         ├── tests/                       # unit tests of the scripts
         └── evals/E<n>-<name>.md         # eval cases, written before the skill
 ```
+
+`create-ticket` and `estimate-story-point` are small. They have only `SKILL.md`, which holds the six harness layers, and `scripts/`, where `github_cli.py` finds or installs the GitHub CLI.
 
 Plugins do not share code through a common folder. A skill cannot rely on files outside its own folder, because an installed plugin is a separate copy. If two skills need the same script, each one ships its own copy. This also applies to the skills in `sb`. The same is true for templates: a skill ships its own copy, because `docs/templates/` is not there in the repo of a user.
 
@@ -93,7 +95,7 @@ What this means for the design:
 
 ## First use and health check
 
-Marketplaces do not run our install scripts. The skill does the work on first use.
+Marketplaces do not run our install scripts. The skill does the work on first use. `create-ticket` and `estimate-story-point` have no health check. They need only the GitHub CLI, and `github_cli.py` says if it is absent, not signed in or ready, and installs it after a yes. The rest of this section is about the other skills.
 
 ```mermaid
 flowchart TD
@@ -170,7 +172,7 @@ python3 manual_install.py --tool claude              # list the skills and their
 python3 manual_install.py --tool claude <plugin>     # install or update one plugin
 ```
 
-On Windows the Python command can differ. The script copies each folder in `plugins/<plugin>/skills/`, so `sb` gives six folders. It does not install dependencies. The skill does that on first use, the same as after a marketplace install.
+On Windows the Python command can differ. The script copies each folder in `plugins/<plugin>/skills/`, so `sb` gives seven folders. It does not install dependencies. The skill does that on first use, the same as after a marketplace install.
 
 ```mermaid
 flowchart TD
@@ -268,7 +270,7 @@ The tools in this example are made up:
 
 ## How sb works
 
-`skill-cook` leads the flow. It starts four other skills in order and does the build itself. `create-ticket` is also in the plugin, but not part of this flow: it turns a request into a ticket, see its [spec](../specs/create-ticket/spec.md). Each of these five writes a file in the target repo, and the next one reads it. The skills never read each other's folders, with one exception: to start a skill in a tool that has no way for it, such as Cursor, a script of `skill-cook` prints the `SKILL.md` of that skill. Each one can also be started alone.
+`skill-cook` leads the flow. It starts four other skills in order and does the build itself. `create-ticket` is also in the plugin, but not part of this flow: it turns a request into a ticket, see its [spec](../specs/create-ticket/spec.md). The same is true for `estimate-story-point`, which gives a ticket its story points, see its [spec](../specs/estimate-story-point/spec.md). Each of the five skills of the flow writes a file in the target repo, and the next one reads it. The skills never read each other's folders, with one exception: to start a skill in a tool that has no way for it, such as Cursor, a script of `skill-cook` prints the `SKILL.md` of that skill. Each one can also be started alone.
 
 The diagram shows the mode `manual`. In `auto` the steps and the checks are the same, but the model answers where the diagram asks the user, and it stops and reports where the diagram stops and asks. A script keeps the mode and refuses an approval by the model in `manual`, or before the check has passed. The details are in the [spec](../specs/sb/spec.md#modes).
 

@@ -96,9 +96,24 @@ Five skills build a skill or an agent. `skill-cook` starts the others for you. Y
 - It needs the GitHub CLI. If you have none, it offers to install it, or gives you the draft to create the ticket by hand. Jira is not supported.
 - It is made for Haiku, so it is quick: in our tests one ticket took 11 to 21 seconds, without the time of GitHub itself.
 
+### Estimate a ticket
+
+`estimate-story-point` gives a ticket on GitHub one number of story points: 1, 2, 3, 5, 8 or 13.
+
+```text
+/estimate-story-point #12
+/estimate-story-point auto #12
+```
+
+- Without a mode it tells you the number and sets the label, such as `sp:3`, only after your yes. You can ask why, or name another number. With `auto` it sets the label at once.
+- The label replaces an older story point label. All other labels stay.
+- The number comes from the title and the text of the ticket. For 13 it suggests to split the ticket.
+- It needs the GitHub CLI, and offers to install it if you have none.
+- It is made for Haiku: in our tests one estimate with `auto` took 9 to 11 seconds, with a stand-in for GitHub that waits half a second for each call.
+
 ## What it writes into your repo
 
-- Nothing, if you only use `create-ticket`. Its drafts are in the temporary folder of your system.
+- Nothing, if you only use `create-ticket` or `estimate-story-point`. The drafts of `create-ticket` are in the temporary folder of your system.
 - `docs/specs/<name>/`: the spec, the plan, the reports, the benchmark and a log of the run.
 - The skill or agent, in the folder that you choose.
 - One branch for the issue. Your other changes are not touched and not committed.
@@ -106,9 +121,9 @@ Five skills build a skill or an agent. `skill-cook` starts the others for you. Y
 ## What it runs and sends
 
 - **On your computer:** its own Python scripts, which use only the standard library, and `git` and `gh`. The skills also start other agents of your tool, to review a document and to run the tests of the new skill. The new skill can have scripts of its own, which are run to test them.
-- **To GitHub, with your own login of `gh`:** it reads issues and pull requests of the open repo. After your yes, or in `auto`, it creates the issue, pushes one branch and opens the pull request. `create-ticket` creates tickets, labels that are absent, the status on your board and links to a parent. Nothing goes to another server, with one exception: if you agree that `create-ticket` installs the GitHub CLI, it loads one fixed version from the release page of the GitHub CLI and checks its checksum.
+- **To GitHub, with your own login of `gh`:** it reads issues and pull requests of the open repo. After your yes, or in `auto`, it creates the issue, pushes one branch and opens the pull request. `create-ticket` creates tickets, labels that are absent, the status on your board and links to a parent. `estimate-story-point` sets one story point label on a ticket, creates this label if it is absent, and removes an older one from the ticket. Nothing goes to another server, with one exception: if you agree that one of these two skills installs the GitHub CLI, it loads one fixed version from the release page of the GitHub CLI and checks its checksum.
 - **To the model of your tool:** the files and tickets that it reads, as in any other chat.
-- **It does not** collect statistics, read or store passwords and tokens, or change your permission settings. It installs nothing without your yes. Only `create-ticket` can install something, the GitHub CLI, into a folder of your user. In every other case it says how to install what is missing.
+- **It does not** collect statistics, read or store passwords and tokens, or change your permission settings. It installs nothing without your yes. Only `create-ticket` and `estimate-story-point` can install something, the GitHub CLI, into a folder of your user. In every other case it says how to install what is missing.
 
 ## Update
 

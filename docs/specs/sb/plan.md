@@ -1,6 +1,6 @@
 # Plan: sb
 
-- **Status:** Draft
+- **Status:** Approved
 - **Issue:** #68
 - **Spec:** [spec.md](spec.md)
 - **Spec fingerprint:** `45efa8f200d5689df53f24b031c7128fed321437981c9671c16b683abfb41147`

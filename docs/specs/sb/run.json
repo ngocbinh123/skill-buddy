@@ -1,5 +1,10 @@
 {
   "approvals": {
+    "plan": {
+      "date": "2026-12-27",
+      "fingerprint": "ff1691368e93ce22442fb673baf2fc96f873eb2e3d4aa3db81a93bda85e0a85a",
+      "session": "fe110b65db3b"
+    },
     "spec": {
       "date": "2026-12-27",
       "fingerprint": "45efa8f200d5689df53f24b031c7128fed321437981c9671c16b683abfb41147",

@@ -19,7 +19,7 @@
 
 ## INSTALL-2: Check on first use, then ask
 
-**Rule:** A skill runs its health check on first use, lists what is missing, and installs it only after the user agrees. The report gives `READY`, `AVAILABLE`, `MISSING` or `BLOCKED`, with the reason.
+**Rule:** A skill runs its health check on first use, lists what is missing, and installs it only after the user agrees. The report gives `READY`, `MISSING` or `BLOCKED`, with the reason.
 
 **Why:** Marketplaces do not run our install scripts, and nobody likes surprise installs.
 

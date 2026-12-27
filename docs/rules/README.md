@@ -11,7 +11,7 @@ A rule says what must or must not happen, so that someone else can tell if it wa
 | ID and name | Use the ID to refer to the rule, for example `BRANCH-1`. An ID never changes its meaning. |
 | Rule | What must or must not happen |
 | Why | The problem it prevents |
-| Check | `Script` if there is one correct answer, `Review` if a person must judge. The scripts do not exist yet. |
+| Check | `Script` if there is one correct answer, `Review` if a person must judge. Not every script exists yet. Some do, for example `documents.py` of `sb` and the check `tests`. |
 | Good, Bad | One example each. Examples explain the rule. They do not describe features that exist. |
 
 A rule is not a template. A template is a form to fill in.

@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status: partly built.** `plugins/sb/` exists. The rest is a proposal. File names marked as planned may change during review.
+> **Status: partly built.** `plugins/sb/`, the marketplace lists, the workflows, `scripts/publish.py` and `tests/` exist. `manual_install.py`, `repo-brain` and all other plugins are planned. File names marked as planned may change during review.
 
 ## Repository structure
 
@@ -194,7 +194,7 @@ flowchart TD
 
 ### Dependency file
 
-> **Decided** by the project owner on 2026-12-24. Not built yet.
+> **Decided** by the project owner on 2026-12-24. Built in `sb`.
 
 | Option | For | Against |
 | --- | --- | --- |
@@ -234,11 +234,12 @@ The tools in this example are made up:
 | `supported_os` | Yes | `macos`, `linux`, `windows`. Any other OS is `BLOCKED`. |
 | `dependencies` | Yes | Can be an empty list |
 | `name` | Yes | Shown to the user |
-| `check` | Yes | Command that must end with exit code 0 |
+| `check` | Either this or `script` | Command that must end with exit code 0 |
+| `script` | Either this or `check` | Name of a script in the `scripts/` folder of the skill, for a check that needs more than one command. Exit code 0 means `READY`, any other `BLOCKED`. The script says itself what is wrong, so no other field is needed. |
 | `version` | With `install` | Pinned version. The check must find exactly this one. |
-| `install` | Either this or `help` | Command that adds the pinned version. Never `sudo`. |
+| `install` | With `check`: either this or `help` | Command that adds the pinned version. Never `sudo`. |
 | `min_version` | No, only with `help` | Lowest version, for a tool that the user installs |
-| `help` | Either this or `install` | What the user must do |
+| `help` | With `check`: either this or `install` | What the user must do |
 
 - **State:** if a check fails, a dependency with `install` is `MISSING`, and one with `help` is `BLOCKED`. No field for the state is needed.
 - **Version:** the first number with a dot in the output of `check`, such as `1.2.3`.
@@ -408,6 +409,8 @@ Constraints and railguards come first for a safety reason. `.skill-buddy/` arriv
 | Installers and updates | No access |
 
 ## Second brain
+
+> **Planned.** `repo-brain` is not built yet. The skills of `sb` already read `.skill-buddy/` if it exists.
 
 ```mermaid
 stateDiagram-v2

@@ -1,4 +1,4 @@
-# Validation: skill-builder
+# Validation: sb
 
 - **Verdict:** GO
 - **Issue:** #53

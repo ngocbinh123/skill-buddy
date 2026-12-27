@@ -48,6 +48,8 @@ Stop only when no decision can replace what is absent:
 - It is not clear which run the user means.
 - The only way on would break a rule of the skill, for example change an eval to make it pass, or change a real project.
 
+One refusal is no reason to stop: `claim` refuses a new file that you wrote yourself in this chat, because you wrote it before the claim. Delete this file, claim its path, and write it again. Never do this with a file that was there before you started.
+
 Then report and end. Open no pull request. Say the last finished step, the reason, and what the user can do, for example repair it and start again with `auto`, or go on in `manual`. This is a report, not a question.
 
 Never set a count back to 0 by yourself. Only after the user said how to go on: `run_log.py reset --ticket <number> --session <ID> --check <check>`, with `changes` for the count of changes.

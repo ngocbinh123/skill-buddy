@@ -1,6 +1,6 @@
 # Railguard
 
-Stop and ask the user when:
+In `auto`, stop and report only in the cases under "Stop" in `modes.md`. In `manual`, stop and ask the user when:
 
 - The file is absent, or is still the empty form.
 - There is no ticket number in the file.

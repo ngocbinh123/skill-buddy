@@ -17,6 +17,8 @@ A built skill or agent goes in, evidence comes out. You measure. You do not repa
 3. If they exist, read `.skill-buddy/profile.md`, `.skill-buddy/rules.md`, `.skill-buddy/skills/skill-verify.md` and `.skill-buddy/lessons/approved/`. Ignore `lessons/proposed/`.
 4. Find the spec: `docs/specs/<name>/spec.md`. The ticket number is in its `Issue` line.
 
+**Mode:** if `skill-cook` started you in `auto`, read `<skill>/modes.md`. It says who decides, and holds wherever this file asks the user, waits for a yes or needs an approval. In every other case the mode is `manual`. If the user starts this skill alone with `auto`, say that only `skill-cook` has this mode, and go on in `manual`.
+
 Reply in the language of the user. Write files in the language of the repo's documents, English if there are none.
 
 ## 1. Find the run
@@ -68,7 +70,7 @@ If it failed, say exactly what must be repaired. `skill-cook` does that. If `ski
 
 1. Show the table of step 2, the results and the numbers. Ask one question: does the user accept the result and agree to the pull request? If `skill-cook` leads this run, it asks.
 2. After a clear yes: `run_log.py approve --ticket <number> --session <ID> --subject result`. Anything else is not a yes: open nothing and push nothing.
-3. Write the text of the pull request. Use the template of the repo, or the one that `documents.py template pull-request` prints. It needs `Closes #<number>`. Tick only criteria that were checked. List assumptions, open questions and skipped steps. No signature of an AI tool.
+3. Write the text of the pull request. Use the template of the repo, or the one that `documents.py template pull-request` prints. It needs `Closes #<number>`. Tick only criteria that were checked. List assumptions, open questions and skipped steps. If the model made decisions in this run, add each line that `run_log.py decisions --ticket <number> --session <ID>` prints, without a change. No signature of an AI tool.
 4. `python3 <skill>/scripts/repository.py pull-request --ticket <number> --session <ID> --title "[#<number>] <what changed>" --body-file -` with the text as input (`<<'TEXT'`). It commits the last files, pushes the branch and opens the pull request.
 5. If it fails, show the reason, the branch and the text, so that the user can open it. Do not say that it is finished. Never merge.
 

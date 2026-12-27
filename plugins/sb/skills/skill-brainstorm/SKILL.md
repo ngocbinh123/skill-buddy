@@ -20,6 +20,8 @@ An idea or a ticket goes in, a spec comes out. It is clear enough to plan from. 
    - An idea, also if it is one sentence: go to [From an idea](#from-an-idea).
    - Neither: ask what the skill should do.
 
+**Mode:** if `skill-cook` started you in `auto`, read `<skill>/modes.md`. It says who decides, and holds wherever this file asks the user, waits for a yes or needs an approval. In every other case the mode is `manual`. If the user starts this skill alone with `auto`, say that only `skill-cook` has this mode, and go on in `manual`.
+
 Reply in the language of the user. Write files in the language of the repo's documents, English if there are none.
 
 ## From an idea
@@ -91,7 +93,7 @@ An answer that only asks something is not a yes. Write nothing until the user co
 
 ### 5. Write the spec
 
-1. New run only: `python3 <skill>/scripts/repository.py branch --ticket <number> --name <branch>`, then `run_log.py start --ticket <number> --name <name>`. The name has lowercase letters, numbers and hyphens. Keep the session ID.
+1. New run only: `python3 <skill>/scripts/repository.py branch --ticket <number> --name <branch>`, then `run_log.py start --ticket <number> --name <name>`. In `auto` add `--mode auto`, and then store the decisions made so far. The name has lowercase letters, numbers and hyphens. Keep the session ID.
 2. `python3 <skill>/scripts/repository.py claim --ticket <number> --session <ID> docs/specs/<name>/spec.md`. If it refuses, ask the user.
 3. Print the form with `python3 <skill>/scripts/documents.py template spec` and fill it in. For an existing skill, change its spec instead. Set the status to `Draft`.
    - Every scope item can be tested and has an ID. An ID is never used again for something else.
@@ -104,6 +106,6 @@ An answer that only asks something is not a yes. Write nothing until the user co
 
 ## Finish
 
-Run `python3 <skill>/scripts/run_log.py step --ticket <number> --session <ID> --skill skill-brainstorm --subject spec --result passed`. The spec stays `Draft`: only the user approves it, after the validation.
+Run `python3 <skill>/scripts/run_log.py step --ticket <number> --session <ID> --skill skill-brainstorm --subject spec --result passed`. The spec stays `Draft`: it is approved after the validation, by the user, or in `auto` by the model that leads the run.
 
 Then say in a few lines what you did and what the next step is. If `skill-cook` leads this run, go back to it and let it start the next step. Do not start another skill yourself.

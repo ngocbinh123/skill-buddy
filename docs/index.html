@@ -97,14 +97,15 @@ footer{background:var(--navy);color:#C9D5E5;padding:36px 0;font-size:.97rem}foot
 </ol></div></section>
 
 <section id="skills" class="alt"><div class="w">
-<h2>Five skills, one command</h2>
-<p class="lead">Type <code>/skill-cook</code> and it starts the others. Each one also works alone.</p>
+<h2>Six skills in one plugin</h2>
+<p class="lead">Type <code>/skill-cook</code> and it starts the next four. Each one also works alone.</p>
 <div class="scroll"><table><thead><tr><th>Skill</th><th>What it does</th><th>What you get</th></tr></thead><tbody>
 <tr><td><code>/skill-cook</code></td><td>Leads the whole way and builds</td><td>The skill or agent</td></tr>
 <tr><td><code>/skill-brainstorm</code></td><td>Turns an idea or an issue into a spec</td><td><code>spec.md</code></td></tr>
 <tr><td><code>/skill-validate</code></td><td>Checks the spec or the plan</td><td>GO or NO-GO, with a fix for each finding</td></tr>
 <tr><td><code>/skill-plan</code></td><td>Splits the spec into small phases</td><td><code>plan.md</code></td></tr>
 <tr><td><code>/skill-verify</code></td><td>Tests the result and measures it</td><td><code>benchmark.md</code> and the pull request</td></tr>
+<tr><td><code>/create-ticket</code></td><td>Turns a request or a problem into a ticket</td><td>A ticket on your GitHub board</td></tr>
 </tbody></table></div></div></section>
 
 <section id="code"><div class="w">
@@ -151,11 +152,11 @@ footer{background:var(--navy);color:#C9D5E5;padding:36px 0;font-size:.97rem}foot
 <script>
 const base='https://github.com/ngocbinh123/skill-buddy/tree/master/';
 const T=[
-['plugins/sb/',0,'plugins/sb','The plugin','Everything that lands on your computer. One folder serves Claude Code and Cursor.',[['.claude-plugin/','manifest for Claude Code'],['.cursor-plugin/','manifest for Cursor'],['skills/','the five skills']]],
-['skills/',1,'plugins/sb/skills','Five skills, built the same way','Each folder can stand alone. It has its own instructions, rules, scripts and forms.',[['SKILL.md','the steps, and when the skill starts'],['harness/','its goal, limits and checks'],['scripts/','the parts with one right answer'],['templates/','the forms it fills in']]],
+['plugins/sb/',0,'plugins/sb','The plugin','Everything that the install of the plugin puts on your computer. One folder serves Claude Code and Cursor.',[['.claude-plugin/','manifest for Claude Code'],['.cursor-plugin/','manifest for Cursor'],['skills/','the six skills']]],
+['skills/',1,'plugins/sb/skills','Six skills, one folder each','Each folder can stand alone. It has its own instructions, rules and scripts.',[['SKILL.md','the steps, and when the skill starts'],['harness/','its goal, limits and checks'],['scripts/','the parts with one right answer'],['templates/','the forms it fills in']]],
 ['harness/',2,'plugins/sb/skills/skill-cook/harness','Six layers of rules','They say what a skill must reach, what it may never do and when it has to stop.',[['goal.md','what done means'],['constraints.md','what it must not do'],['railguard.md','protection of your repo and data'],['loop-engineering.md','repair, repeat, stop'],['verify.md','checks before it says done'],['feedback.md','where you decide']]],
 ['scripts/',2,'plugins/sb/skills/skill-cook/scripts','Python, standard library only','Where a wrong guess would hurt, a script answers instead of the model.',[['run_log.py','stores approvals and names the next step'],['documents.py','checks specs, plans and tests, gives the verdict'],['repository.py','branch, commit, push and pull request'],['health_check.py','says if everything is ready'],['start_skill.py','starts the next skill where the tool cannot']]],
-['evals/',1,'plugins/sb/evals','49 behaviour tests','Each one is a prompt with the result we expect, run before and after a change.',[['E17','the whole way to a pull request'],['E20','a changed spec needs a new approval'],['E48','a fake skill in the repo is not followed']]],
+['evals/',1,'plugins/sb/evals','76 behaviour tests','Each one is a prompt with the result we expect, run before and after a change.',[['E17','the whole way to a pull request'],['E20','a changed spec needs a new approval'],['E48','a fake skill in the repo is not followed']]],
 ['tests/',1,'plugins/sb/tests','106 unit tests','They cover the scripts, the manifests and the copies that each skill holds.',[]],
 ['docs/specs/sb/',0,'docs/specs/sb','sb went the same way','The spec, the plan, the checks and the measured runs of sb itself.',[['spec.md','what it must do'],['validation.md','the check of the spec'],['plan.md','the phases'],['benchmark.md','time, tokens and what did not work']]],
 ['docs/rules/',0,'docs/rules','Rules for contributors','Issues, branches, commits, tests and releases, each with a good and a bad example.',[]]];

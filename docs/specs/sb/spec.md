@@ -1,6 +1,6 @@
 # Spec: sb
 
-- **Status:** Draft
+- **Status:** Approved
 - **Issue:** #68. Before: #53, #43, #39, #8.
 - **Builds:** one plugin with five skills
 - **Paths:** plugins/sb

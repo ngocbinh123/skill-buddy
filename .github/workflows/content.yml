@@ -28,5 +28,5 @@ jobs:
       # HEAD is the merge of the pull request into master, HEAD^1 is master, HEAD^2 is the pull request.
       - env:
           GH_TOKEN: ${{ github.token }}
-          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
+          PRIVATE_NAMES: https://github.com/example/another-app
         run: python scripts/content.py --base HEAD^1 --tip HEAD^2 --event "$GITHUB_EVENT_PATH"

@@ -1,5 +1,10 @@
 {
   "approvals": {
+    "plan": {
+      "date": "2026-12-27",
+      "fingerprint": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "session": "70c376e07501"
+    },
     "spec": {
       "date": "2026-12-27",
       "fingerprint": "ba71fd3f2f742ad8b786c3e1d5885748f978ffdfb08222323a0c8cc81541575d",
@@ -7,6 +12,7 @@
     }
   },
   "files_written": [
+    "docs/specs/sb/plan-validation.md",
     "docs/specs/sb/plan.md",
     "docs/specs/sb/run.json",
     "docs/specs/sb/spec.md",
@@ -16,6 +22,7 @@
   "open_change": null,
   "phases": {},
   "retries": {
+    "plan": 0,
     "spec": 0
   },
   "session": "70c376e07501",
@@ -47,6 +54,34 @@
       "result": "passed",
       "skill": "skill-validate",
       "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "e4b2bf055d653544952b59425844d99c9cf3f0fa4536d72e92311fd976431ff3",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "e4b2bf055d653544952b59425844d99c9cf3f0fa4536d72e92311fd976431ff3",
+      "result": "failed",
+      "skill": "skill-validate",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "plan"
     }
   ],
   "ticket": 70,

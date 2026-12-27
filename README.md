@@ -76,7 +76,7 @@ Work moves to the next milestone when the previous one is done. There are no dat
 
 | Milestone | Content | Status |
 | --- | --- | --- |
-| M1 Rules and templates | These documents, and the templates for validation reports, plans, evals and benchmarks | In progress |
+| M1 Rules and templates | These documents, and the templates for validation reports, plans, evals and benchmarks | Done |
 | M2 Marketplace structure | Plugin folders and manifests that load in Claude and Cursor | In progress: tested in Claude Code and the Cursor CLI, no full run in the Cursor app yet |
 | M3 Builder | `sb`: brainstorm, validate, plan, code, verify | Done |
 | M4 Pilot | Release `sb` on Claude first, then on Cursor | In progress |

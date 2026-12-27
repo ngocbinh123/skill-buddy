@@ -74,14 +74,14 @@
 
 ## PROCESS-7: One ticket, one session
 
-**Rule:** Start every ticket in a new AI session. Once its pull request is open, give the project owner the link and archive the session. Never start another ticket in it.
+**Rule:** Start every ticket in a new AI session. Once its pull request is open, give the project owner the link and keep the session. Until the merge, it handles what comes up on its pull request: failed checks, conflicts and comments. Archive the session only after the pull request is merged. Never start another ticket in it.
 
-**Why:** What was said about one ticket does not leak into the next one, and the list of sessions shows only open work.
+**Why:** What was said about one ticket does not leak into the next one. A pull request often needs more work after it is opened, and its own session knows the ticket best. The list of sessions shows only open work.
 
 **Check:** Review
 
-- **Good:** The pull request of #12 is open, so its session is archived. #13 starts in a new session.
-- **Bad:** The pull request of #12 is open, and the same session goes on with #13.
+- **Good:** The pull request of #12 gets a conflict, and the session of #12 resolves it. After the merge, the session is archived. #13 starts in a new session.
+- **Bad:** The session of #12 is archived as soon as its pull request is open, or it goes on with #13.
 
 ## PROCESS-8: Session name
 

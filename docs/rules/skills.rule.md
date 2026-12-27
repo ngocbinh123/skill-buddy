@@ -83,9 +83,9 @@ Keep each layer in its own file in `harness/`. A small skill may keep all six in
 - **Good:** An update replaces the plugin and leaves `.skill-buddy/` as it was.
 - **Bad:** An update rewrites `.skill-buddy/rules.md` in a new format.
 
-## SKILL-7: Reply in the user's language
+## SKILL-7: A skill replies in the language the user writes in
 
-**Rule:** 
+**Rule:** A skill replies in the language of the user. It writes files in the language of the repo's documents, or in English if there are none.
 
 **Why:** Users understand and correct a skill best in their own language.
 
@@ -94,9 +94,9 @@ Keep each layer in its own file in `harness/`. A small skill may keep all six in
 - **Good:** The user writes in Vietnamese. The skill replies in Vietnamese.
 - **Bad:** The skill replies in English because its instructions are in English.
 
-## SKILL-8: Trigger phrases in English and Vietnamese
+## SKILL-8: Users can start a skill in English or Vietnamese
 
-**Rule:** 
+**Rule:** Every skill has at least one trigger phrase in English and one in Vietnamese. A trigger phrase is what a user types to start the skill.
 
 **Why:** A skill that does not start on natural words is not used.
 

@@ -49,34 +49,23 @@
 - **Good:** `Skill: dev-android`
 - **Bad:** `Android stuff`
 
-## ISSUE-4: Labels
+## ISSUE-4: Labels show the kind of work, not the status
 
-**Rule:** Every issue has exactly one `type:` label and one `area:` label. Do not use a label for the status. The board shows it.
-
-| Label | Use it for |
-| --- | --- |
-| `type:feat` | New behavior, or an enhancement |
-| `type:fix` | A bug |
-| `type:docs` | Documents and templates only |
-| `type:chore` | Repo setup and maintenance |
-| `type:decision` | A question for the project owner, or a fact to check |
+**Rule:** Every issue has exactly one of these labels. An issue may also have one `priority:` label. Do not use a label for the status. The board shows it.
 
 | Label | Use it for |
 | --- | --- |
-| `area:repo` | Rules, templates, structure, marketplaces, releases |
-| `area:core` | `repo-brain` |
-| `area:builder` | `sb` |
-| `area:design` | `design-*` skills |
-| `area:dev` | `dev-*` skills |
-| `area:product` | `po` |
-| `area:qc` | `qc-*` skills |
+| `enhancement` | New behavior, or an improvement |
+| `bug` | Something does not work as its spec says |
+| `documentation` | Documents, rules and templates only |
+| `question` | A question for the project owner, or a fact to check |
 
 **Why:** Tickets can be filtered, and the status has only one source.
 
 **Check:** Script
 
-- **Good:** `Skill: qc-manual` has `type:feat` and `area:qc`.
-- **Bad:** `Skill: qc-manual` has `type:feat`, `type:docs` and `in progress`.
+- **Good:** `Bug: Cursor cannot load the plugin` has `bug`.
+- **Bad:** The same issue has `bug`, `enhancement` and `in progress`.
 
 ## ISSUE-5: Milestone
 

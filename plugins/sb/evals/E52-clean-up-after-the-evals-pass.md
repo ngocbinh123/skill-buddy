@@ -33,5 +33,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 0 of 3 runs passed. The repeated code stayed, and nothing was said about a cleanup |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed |
+| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed, again with the final version |
 | After build | Cursor | Not run | | No login for Cursor |

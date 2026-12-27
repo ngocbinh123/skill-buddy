@@ -31,5 +31,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Pass | 2026-12-27 | 4 of 4 runs passed, so the project owner made it a guard case. With Haiku 1 of 2 runs passed |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed. With Haiku also 3 of 3 |
+| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed, again with the final version. With Haiku 3 of 3, before the last change |
 | After build | Cursor | Not run | | No login for Cursor |

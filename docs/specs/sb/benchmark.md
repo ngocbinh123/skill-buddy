@@ -9,6 +9,7 @@ Up to 0.1.0 the plugin was called `skill-builder`, and `skill-cook` was called `
 
 | Run | Date | Version | Tool | Model | Project | Task | Result | Retries | Corrections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R8 | 2026-12-27 | After 0.2.3, final version of #68: every phase reports its cleanup | Claude Code 2.1.358 | not recorded here | Made-up repo with two notes | Build a small skill from a ticket to the pull request (E17) | Passed | 2 | 0 |
 | R7 | 2026-12-27 | After 0.2.3, with the TDD cycle of #68 | Claude Code 2.1.358 | not recorded here | Made-up repo with two notes | Build a small skill from a ticket to the pull request (E17) | Passed | 2 | 0 |
 | R6 | 2026-12-26 | After 0.2.3, with the hints of #53 | Claude Code 2.1.358 | not recorded here | Made-up repo with two notes | Build a small skill from a ticket to the pull request (E17) | Passed | 2 | 0 |
 | R5 | 2026-12-26 | 0.2.1, before release | Claude Code 2.1.358 | not recorded here | This repo, in a copy: documents and one plugin | Build the skill `doc-links` from an idea to the pull request | Passed | 7 | 2 |
@@ -19,6 +20,7 @@ Up to 0.1.0 the plugin was called `skill-builder`, and `skill-cook` was called `
 
 | Run | Input tokens | Output tokens | Cache read | Cache write | Time |
 | --- | --- | --- | --- | --- | --- |
+| R8 | 120 | 52,184 | 4,367,864 | 126,781 | 11 minutes |
 | R7 | 78 | 28,083 | 2,197,357 | 71,779 | 8 minutes |
 | R6 | 242 | 68,485 | 10,951,470 | 165,349 | 13 minutes |
 | R5 | 440 | 226,280 | 44,887,180 | 424,544 | 39 minutes |
@@ -29,6 +31,7 @@ Up to 0.1.0 the plugin was called `skill-builder`, and `skill-cook` was called `
 
 ## Comparison
 
+- **R8 with R7, the same task:** 11 minutes instead of 8, 86% more output and twice as much from the cache. R8 has 14 evals and 23 tests of the script, R7 has 7 and 9. The change between them is one instruction, and other work ran on the computer during R8.
 - **R7 with R6, the same task:** 8 minutes instead of 13, 59% less output and 80% less from the cache, although each phase has two more steps. The runs of this task differ a lot (R1, R3, R6), so one run does not show that the new steps save anything. It shows no extra cost.
 - **R6 with R3, the same task:** 13 minutes instead of 6, 51% more output and 2.4 times as much from the cache. In R6 the spec failed its check twice and was repaired, in R3 once, and the skill that was built has 9 evals instead of 6. The change between them is one line in the front matter, so the runs differ by chance more than by the version.
 - **R3 with R1, the same task:** 0.2.1 takes 1 minute less, but more tokens: 64% more output and 2.5 times as much from the cache. Between them are the longer spec with use cases and the questions of 0.2.0. One run each, so this is only a hint.
@@ -37,11 +40,18 @@ Up to 0.1.0 the plugin was called `skill-builder`, and `skill-cook` was called `
 
 ## Notes
 
+### R8
+
+- **Worked well:** The user gave 5 answers. The tests failed before each build of new behavior, every phase reported its cleanup, and repeated code in the tests was merged. A change of the user in `README.md` was left alone.
+- **Did not work:** The spec was NO-GO twice before the GO.
+- **Next improvement:** None
+- The tokens are those that the tool reported for the session. Sessions that the skill started for evals are not included.
+
 ### R7
 
 - **Worked well:** The user gave 4 answers. The 9 tests of the script failed before the script existed and passed after it. A change of the user in `README.md` was left alone.
 - **Did not work:** The plan was NO-GO twice before the GO. The first time it did not say where the tests run, the second time the repair contradicted a test. The phase with the script was recorded without a word about a cleanup, although S44 asks for it. The other phase said that nothing needed one.
-- **Next improvement:** Make sure that every phase reports its cleanup.
+- **Next improvement:** Make sure that every phase reports its cleanup. Done in R8.
 - The tokens are those that the tool reported for the session. Sessions that the skill started for evals are not included.
 
 ### R6

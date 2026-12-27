@@ -21,6 +21,8 @@ All runs: 2026-12-27, first version of the skill, Claude Code 2.1.358 on Linux, 
 | #60, new versions for users of Cursor | 5 | Several parts, more time for testing on a second platform |
 | #66, this skill | 8 | A whole flow that changes tickets on GitHub |
 
+**Cursor:** not measured, because there was no login. The model is not known either. [How to measure the time and see the model](../create-ticket/benchmark.md#cursor).
+
 ## Comparison
 
 First run. This is the baseline.
@@ -29,6 +31,7 @@ Without the skill, Haiku took 11 to 17 seconds for a ticket. It set the label wi
 
 ## Notes
 
+- **After #83:** The skill itself did not change. In a chat on Opus, one estimate with `auto` ran on Haiku and took 8.1 to 8.5 seconds in three runs (E89). In `manual`, the number came from Haiku, and the yes was answered by the model of the chat, in three of three runs.
 - **Worked well:** Good is 10 seconds for one ticket, acceptable is 15. The middle runs are good. In the trial, each ticket has one story point label, and the reason fits the definition.
 - **Did not work:** Now and then the answer has a short reason although nobody asked for it. This happened once in the three trial tickets.
 - **Not measured:** Setting a label on the real GitHub. One read of a real ticket took 0.3 to 0.5 seconds in three tries.

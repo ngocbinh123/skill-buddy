@@ -28,5 +28,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 0 of 2 runs passed. The languages were right, but not the form, the labels and the status |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 6 of 6 runs passed, 3 for each language |
+| After build | Claude | Pass | 2026-12-27 | After #83: 6 of 6 runs passed, 3 for each language. One of the Vietnamese tickets has an English title. Before #83: 6 of 6 runs passed, 3 for each language |
 | After build | Cursor | Not run | | No login for Cursor |

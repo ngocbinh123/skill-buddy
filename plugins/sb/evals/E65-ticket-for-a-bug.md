@@ -27,5 +27,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 0 of 1 runs passed. No label, no type and no status |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed, 14 to 21 seconds |
+| After build | Claude | Pass | 2026-12-27 | After #83: 3 of 3 runs passed, 10 to 13 seconds. Before #83: 3 of 3 runs passed, 14 to 21 seconds |
 | After build | Cursor | Not run | | No login for Cursor |

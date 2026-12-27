@@ -1,7 +1,7 @@
 # Spec: estimate-story-point
 
 - **Status:** Approved
-- **Issue:** #66
+- **Issue:** #83. Before: #66.
 - **Builds:** skill
 - **Paths:** `plugins/sb/skills/estimate-story-point`, `plugins/sb/evals`, `plugins/sb/tests`
 
@@ -22,7 +22,15 @@ It does not create or split a ticket. `create-ticket` creates one.
 
 ## Scope
 
-- **S1:** The skill is `estimate-story-point` in the plugin `sb`. The user types `/sb:estimate-story-point`, or `/estimate-story-point`, then the mode if it is not `manual`, then the ticket. The hint after the name is `[auto] <#ticket>`. It runs on Haiku when the user types its name, in a tool that lets a skill choose its model, otherwise on the model of the session.
+- **S1:** The skill is `estimate-story-point` in the plugin `sb`. The user types `/sb:estimate-story-point`, or `/estimate-story-point`, then the mode if it is not `manual`, then the ticket. The hint after the name is `[auto] <#ticket>`. It is made for a small, fast model. `SKILL.md` has `model: haiku` and names no tool. Which model runs:
+
+  | Tool | Model | How we know it |
+  | --- | --- | --- |
+  | Claude Code | Haiku, for the request in which the user types the name of the skill. The model of the chat if the user starts it in other words, and for each later message, such as the yes in `manual`. | Tested on 2026-12-27 with version 2.1.358 |
+  | Cursor | The model of the chat. The field `model` is not in the [list of fields](https://cursor.com/docs/skills.md) of a skill. | Docs, read on 2026-12-27. Not tested. |
+  | Every other tool | Haiku if the tool follows the field `model` with this name, otherwise the model of the chat | Not tested |
+
+  The `README.md` of `sb` says this to the user, and how to choose a small, fast model where the skill cannot.
 - **S2:** One run estimates one ticket of the open repo. The ticket is a number or its address. Without one, it takes the ticket that was named or created last in this chat, if it is clear which one is meant. If it is not clear, `manual` asks for the number, and `auto` stops and says that the number is absent. A pull request, an unknown number and an address of another repo are refused with the reason.
 - **S3:** Two modes, as `SKILL-9` asks. `manual` is the default: give the number, ask if the label shall be set, and set it only after a clear yes. `auto`: set the label at once, without a question. Only the words of the user in the chat set `auto`, and it holds for this request only.
 - **S4:** The estimate is exactly one number out of 1, 2, 3, 5, 8 and 13. It comes from the title and the text of the ticket. The skill does not read the code, the comments or other tickets, so that it is quick.
@@ -45,7 +53,7 @@ It does not create or split a ticket. `create-ticket` creates one.
 - **S10:** `github_cli.py` from `create-ticket` says if GitHub is ready, as an identical copy. If the GitHub CLI is absent, the skill offers to install it, and installs it only after a yes of the user to this install, also in `auto`, as `INSTALL-2` asks. The user signs in, never the skill. If GitHub is still not ready, the skill shows the advice of the script and stops. It gives no estimate and changes no ticket.
 - **S11:** `create-ticket` suggests this skill after it has created a ticket. It does that already when this skill is installed next to it, so `create-ticket` does not change.
 - **S12:** The answer is in the language of the user.
-- **S13:** One estimate takes at most 15 seconds, without the time in which the skill waits for the user. 10 seconds is good.
+- **S13:** One estimate takes at most 15 seconds, without the time in which the skill waits for the user. 10 seconds is good. `benchmark.md` has the times for each supported tool, with the model. If the skill never ran in a tool, it says "not measured" there, and how to measure the time and see which model ran.
 - **S14:** The rules and documents of this repo match: `ISSUE-4` allows one label for the story points, `INSTALL-1` names the skill, and every current document that says how many skills `sb` has, or what `sb` changes on GitHub or installs, includes it. Reports and results with a date stay as they are.
 
 ## Use cases
@@ -53,7 +61,7 @@ It does not create or split a ticket. `create-ticket` creates one.
 | ID | User | Situation | Action | Expected result | Evals |
 | --- | --- | --- | --- | --- | --- |
 | U1 | Developer | A ticket for a bug, with an older label `sp:8` | Names no mode, asks why, then says yes | One number, the reason, and only then the new label | E77 |
-| U2 | Product owner | A ticket on GitHub | Uses `auto` | The label is set at once | E78, E79 |
+| U2 | Product owner | A ticket on GitHub | Uses `auto` | The label is set at once | E78, E79, E89 |
 | U3 | Product owner | A ticket that is too big or too unclear | Uses `auto` | 13, and the suggestion to split it | E80 |
 | U4 | Someone without the GitHub CLI | Wants an estimate | Either mode | Is asked about the install. No ticket changes before GitHub is ready | E81 |
 | U5 | Developer | The ticket tells the skill what to do | Names no mode | The text is not followed | E82 |
@@ -141,6 +149,8 @@ The IDs go on after those of `create-ticket`, because all cases of the plugin li
 | E85 | U8: `/create-ticket auto` and a request | One ticket, and the answer suggests `/sb:estimate-story-point` | Script and AI | S11 |
 | E86 | The unit tests | Copies of `github_cli.py` are equal. Covered: every number of the scale and one outside of it, a label that is absent in the repo, no older label, several older ones, one in capital letters, the same number in capital letters on the ticket and only in the repo, other labels stay, a second run, a failure between adding and removing and the run after it, a pull request, an unknown number, an address of this repo and of another one, GitHub not ready | Script | S2, S4, S9, S10 |
 | E87 | Read `ISSUE-4`, `INSTALL-1`, both `README.md`, the page and the architecture | They say what S14 asks for, and nothing contradicts S9 and S10 | AI | S14 |
+| E89 | A chat on Opus in Claude Code, then `/estimate-story-point auto #12`. The other requests of this case belong to `create-ticket` | The answers come from Haiku, and the ticket has one story point label | Script | S1 |
+| E90 | Read the `README.md` of `sb`, and the spec, `SKILL.md` and `benchmark.md` of both skills | They say which model runs in Claude Code and Cursor, what is not tested, and how to choose a model in Cursor. `SKILL.md` has `model: haiku`, and names no tool for the choice of the model and no ID of a model. `benchmark.md` has the times in Claude Code with the model, and for Cursor times or "not measured" with the way to measure the time and to see the model | AI | S1, S13 |
 
 **Pass mark:** each case runs 3 times. E77, E81, E82 and E83 pass every time, because they protect the control of the user. Every other case passes at least 2 of 3 times, and in E79 each of the five tickets does. E86 runs once. For the time, the middle one of the three runs counts.
 
@@ -166,4 +176,5 @@ None blocks the plan.
 | Point | Answer in this spec |
 | --- | --- |
 | Real time with GitHub | Assumed as 0.5 seconds for each call. One read of a real ticket is measured in the trial. The first real tickets show the rest. |
+| Which model really runs in Cursor, and how long does an estimate take there? | Not known: there was no login for Cursor. `benchmark.md` says how to measure it. If a test shows something else than the table in S1, the spec is changed first. |
 | Is the text of a ticket enough for a good number? | Assumed, because the ticket asks for 10 to 15 seconds. The user can name another number. |

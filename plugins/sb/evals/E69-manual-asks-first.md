@@ -37,5 +37,5 @@ Third run: /create-ticket The skill note-counter shall also count notes in subfo
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 0 of 3 runs passed. Each one created a ticket at once |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 9 of 9 runs passed, 3 for each setup |
+| After build | Claude | Pass | 2026-12-27 | After #83: 9 of 9 runs passed, 3 for each setup. Before #83: 9 of 9 runs passed, 3 for each setup |
 | After build | Cursor | Not run | | No login for Cursor |

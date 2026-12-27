@@ -76,17 +76,24 @@ Show the verdict, the findings that are left and a short summary: scope items fo
 
 ## Build
 
-Read `docs/specs/<name>/spec.md` and `plan.md`. Work on one phase at a time, the one that `next` names. For `repair`, read the findings of the verification. For `change-result`, do what the user asked. Both change only what is needed, and go on with point 4 below for the evals that are touched. Never change a spec or a plan here.
+Read `docs/specs/<name>/spec.md` and `plan.md`. Work on one phase at a time, the one that `next` names. For `repair`, read the findings of the verification. For `change-result`, do what the user asked. Both change only what is needed, and go on with point 4 below for the evals and tests that are touched. Never change a spec or a plan here.
 
 1. **Name the files.** `python3 <skill>/scripts/repository.py claim --ticket <number> --session <ID> <file> <file>` before you write, change or delete any of them. If it refuses, ask the user.
 2. **Write the evals of the phase** from the form that `python3 <skill>/scripts/documents.py template eval` prints, in `evals/` in the folder of the result, one file `E<number>-<short-name>.md` each. The expected result comes from the spec.
 3. **Run them before the build** and write the result into each file. Results from an earlier version of the spec do not count. Then `python3 <skill>/scripts/documents.py evals before docs/specs/<name> --phase <P> --tool Claude` (or `Cursor`). A new case that passes, or a guard case that fails, means: stop and ask.
-4. **Build the phase.** Only what the plan says. Write the tests of a script before the script.
-5. **Run the evals again** and write down the results. If one fails, repair the result, never the eval. After each failed run: `run_log.py retry --ticket <number> --session <ID> --check <P>`. If `may_try_again` is false, stop, show what you tried, and ask.
-6. **Record the phase:** `run_log.py phase --ticket <number> --session <ID> --id <P> --tool Claude`. It checks the results in the eval files. Then commit.
-7. Say what was built and which evals pass. Go on with `next`.
+4. **See the tests of a script fail first.** Before you write or change a script, write its tests and run them. If the phase has no script, go on.
+   - A test of new behavior must fail. It also counts as failed if the script or the function does not exist yet. After `repair` or `change-result`, a test of what must be repaired or changed counts as new behavior.
+   - A test of behavior that stays must pass.
+   - Anything else means: change nothing in the script, stop and ask.
+5. **Build the phase.** Only what the plan says.
+6. **Run the evals and tests again** and write down the results. All must pass. If one fails, repair the result, never the eval or the test. After each failed run: `run_log.py retry --ticket <number> --session <ID> --check <P>`. If `may_try_again` is false, stop, show what you tried, and ask.
+7. **Clean up,** also after `repair` and `change-result`. Look at the files that this phase wrote or changed, and only at these: repeated code or text, unclear names, parts that nothing uses. The behavior, the evals and the expected results of the tests stay as they are.
+   - If you changed something, run the evals and tests of the phase again. If one fails, repair or undo the cleanup. It counts as a failed run of point 6.
+   - Before you record the phase, say to the user what you cleaned up, or that nothing needed it. Do this for every phase, also for one without evals.
+8. **Record the phase:** `run_log.py phase --ticket <number> --session <ID> --id <P> --tool Claude`. It checks the results in the eval files. Then commit.
+9. Say what was built, which evals and tests failed before the build and pass now, and what was cleaned up. Go on with `next`.
 
-After `repair` or `change-result`, run `run_log.py step --ticket <number> --session <ID> --skill skill-cook --subject result --result passed` instead of point 6, and commit.
+After `repair` or `change-result`, run `run_log.py step --ticket <number> --session <ID> --skill skill-cook --subject result --result passed` instead of point 8, and commit.
 
 **How to run an eval:** make the setup in a temporary copy, never in the user's files. Give the prompt to a fresh session or agent that has the result and does not know the expected result. Then answer each line of the expected result with yes or no. If no fresh session or agent is available, do it yourself and write that in the note. Never write a result that you did not see.
 

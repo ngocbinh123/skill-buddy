@@ -1,7 +1,7 @@
-# Spec: skill-builder
+# Spec: sb
 
 - **Status:** Approved
-- **Issue:** #53. Before: #43, #39, #8.
+- **Issue:** #68. Before: #53, #43, #39, #8.
 - **Builds:** one plugin with five skills
 - **Paths:** plugins/sb
 
@@ -26,7 +26,7 @@ These are the ideas of the project owner. Every scope item, eval and plan phase 
 | R3 | The spec is the most important file and the single source of truth. An enhancement starts from it and traces the logic before any code. | `skill-brainstorm` |
 | R4 | Check the spec before planning: is it sound, is it secure, is it ready to plan? | `skill-validate` |
 | R5 | Plan only after the spec is clear and approved. | `skill-plan` |
-| R6 | Follow SDD and TDD. | `skill-plan`, `skill-cook` |
+| R6 | Follow SDD and TDD. TDD is the whole cycle: red, green, refactor. | `skill-plan`, `skill-cook` |
 | R7 | Everything that is built has a harness. | `skill-brainstorm`, `skill-validate`, `skill-cook` |
 | R8 | Run tests and evals end to end to show that it works as expected. | `skill-verify` |
 | R9 | Try it on real projects. Measure quality and tokens as the baseline for later enhancements. | `skill-verify` |
@@ -174,7 +174,7 @@ The first condition that is true wins. The order is: the pull request exists, th
 | L2 | No phase does something that has no ID in the spec |
 | L3 | Each phase touches about 1 to 3 files and has one acceptance test |
 | L4 | Each phase depends only on phases above it, and the last one is Verify |
-| L5 | Each phase writes and runs its evals before it builds |
+| L5 | Each phase writes and runs its evals, and the tests of its scripts, before it builds, and cleans up after they pass (S45) |
 | L6 | No step deletes, overwrites, sends or publishes something without a yes of the user, and no step shows a secret |
 | L7 | No open question blocks a phase |
 
@@ -182,11 +182,14 @@ The first condition that is true wins. The order is: the pull request exists, th
 
 - **S11:** Split the approved spec into small phases. Each phase touches about 1 to 3 files and has one acceptance test. (R5, R6)
 - **S12:** Order the phases so that each one depends only on earlier ones. The last phase is always Verify. (R5)
+- **S45:** Every phase that builds something has two steps in the plan: write the evals and the tests of its scripts and run them before the build (S14, S43), and clean up after they pass (S44). The form of the plan has both steps. A phase without a script says so in the first step. The phase Verify builds nothing, so it does not have them. A plan that was approved without these steps stays valid for its run, and `skill-cook` follows S43 and S44 for it too. (R6)
 - **S13:** Check with a script that every spec item has a phase that builds it, not counting Verify, and that every phase has a spec item. (R5)
 
 ### skill-cook: build
 
 - **S14:** Build one phase at a time: write its evals and run them, so that new cases fail and guard cases pass. Then build until all pass. (R6)
+- **S43:** The tests of a script follow the same order as the evals. Before a script is written or changed, write its tests and run them. Tests of new behavior must fail, tests of behavior that stays must pass. A test that fails only because the script or a function does not exist yet counts as failed. If a test of new behavior passes, or a test of behavior that stays fails, stop and ask. After the build all of them must pass. Show both results to the user with the report of the phase. (R6)
+- **S44:** After the evals and tests of the phase pass, look for what to clean up in the files that this phase wrote or changed: repeated code or text, unclear names, parts that nothing uses. A cleanup changes no behavior, no eval, no expected result of a test, and no file outside the phase. After a cleanup, run the evals and tests of the phase again. The phase is recorded only when they pass. If nothing needs a cleanup, say so and go on without a second run. This also holds after a repair and after a change of the result, for the files that it touched. (R6)
 - **S15:** Build a skill, or an agent, as the spec says. (R1)
 - **S16:** If the spec is unclear, stop and ask. Offer options, but do not choose silently. (R3)
 - **S31:** Work on one branch for the ticket. Create it if it does not exist, with the naming rule of the target repo. If there is none, `skill-brainstorm` proposes `feature/<ticket>-<name>` together with the folder of the result. Commit only files that this run wrote, with at least one commit per phase, before the trial starts. Leave other changes of the user alone. (R10)
@@ -210,6 +213,7 @@ The first condition that is true wins. The order is: the pull request exists, th
 | U6 | Developer | Works with a ticket tool other than GitHub | Gives its number | Is told, and can go on with the text | E41 |
 | U7 | User of 0.1.0 | Updates | Types `/skill-cook` | It works, and old runs go on | E42, E43 |
 | U8 | Project owner | An existing skill needs something new | Gives the new ticket | The spec changes first, old evals still pass | E4, E28 |
+| U9 | Project owner | A plan has a phase with a script | Lets `skill-cook` build it | Sees that the tests failed before the build and passed after it, and what was cleaned up | E50, E51, E52, E53 |
 
 ## Out of scope
 
@@ -288,7 +292,7 @@ All paths are relative to the target repo.
 | 9 | Check that spec items and phases match both ways | Script | One correct answer |
 | 10 | Check the status, the verdict and the spec fingerprint before the next skill starts | Script | One correct answer |
 | 11 | Write the evals and the skill | AI | Needs judgment |
-| 12 | Check that new cases fail and guard cases pass before the build | Script | One correct answer |
+| 12 | Check that new cases and tests fail, and guard cases and tests of behavior that stays pass, before the build | Script for the evals. For tests, the test tool gives the results, and AI compares them with S43 | Which test is for new behavior needs judgment |
 | 13 | Judge results that a script cannot check | AI, then the user | Needs judgment |
 | 14 | Add up retries and tokens, and compare them with the last run | Script | One correct answer |
 | 15 | Name the next step of the flow | Script | One correct answer |
@@ -302,6 +306,7 @@ All paths are relative to the target repo.
 | 23 | Tell the GitHub problems apart | Script | One correct answer |
 | 24 | Read the ticket number or address, and list the runs that are not finished | Script | One correct answer |
 | 25 | Find and print the `SKILL.md` of the next skill | Script | One correct answer |
+| 26 | Find what to clean up, and do it without a change of behavior | AI, then the evals and tests again | Needs judgment |
 
 ## Dependencies
 
@@ -359,7 +364,8 @@ The result does what the approved spec says, with evidence, and the user made ev
 | `skill-plan` | Plan a spec that is not `Approved`, or without a GO verdict for exactly this version of it. |
 | `skill-cook`, `skill-verify` | Commit a file that the run did not write, push before the yes to the pull request, or force a push. |
 | `skill-cook` | Do the work of another skill itself, skip a step, or take anything but a clear yes of the user in the chat as an approval. |
-| `skill-cook` | Build without an approved plan for exactly this version of the spec, build more than the spec has, or weaken an eval to make it pass. |
+| `skill-cook` | Build without an approved plan for exactly this version of the spec, build more than the spec has, or weaken an eval or a test to make it pass. |
+| `skill-cook` | Change behavior, or a file outside the phase, in a cleanup. |
 | `skill-verify` | Edit the skill, or merge the pull request. |
 
 ### Feedback
@@ -369,7 +375,7 @@ The result does what the approved spec says, with evidence, and the user made ev
 | After the questions | Are the requirements and use cases correct, and which solution? From an idea: may the ticket be created with this text? A diagram of the workflow is shown. |
 | After the spec has the verdict GO | Approve the spec, or change it. |
 | After the plan has the verdict GO | Approve the phases, or change them. |
-| After each phase | See what was built and which evals pass. The work goes on unless the user stops it. |
+| After each phase | See what was built, which evals and tests failed before and pass now, and what was cleaned up. The work goes on unless the user stops it. |
 | After the trial | Accept the result, and agree to the pull request. |
 
 `skill-brainstorm` asks for the folder of the result, the branch name if needed, and the projects for the trial at the first of these points. So a run from a ticket without problems, in one session, waits for the user at four points. From an idea, the questions of S38 come before them. Everything between them runs by itself. More stops come only from a [Railguard](#railguard).
@@ -399,14 +405,14 @@ Stops and asks when:
 - An approved spec or plan was changed outside the run. Show what changed. If the user keeps the change, validate again.
 - A run goes on with approvals from an earlier session (S30).
 - The branch of the ticket holds commits or changes that would be mixed with the ones of the run.
-- A new case passes before the build, or a guard case fails.
+- Before the build, a new case or a test of new behavior passes, or a guard case or a test of behavior that stays fails.
 - A file that the user wrote would be overwritten.
 - A real project would be changed. The trial runs on a copy or in a separate worktree.
 - The result is over the token budget.
 
 ### Loop engineering
 
-At most 2 retries for each check. After that, the skill stops, reports what it tried, and asks the user. The count is in `run.json`, so a restart does not reset it. It starts again from 0 when the check passes, or when the user says how to go on.
+At most 2 retries for each check. After that, the skill stops, reports what it tried, and asks the user. The count is in `run.json`, so a restart does not reset it. It starts again from 0 when the check passes, or when the user says how to go on. An eval or a test that fails after a cleanup counts as a failure of the same phase. Repair or undo the cleanup.
 
 ## Evals
 
@@ -423,7 +429,7 @@ At most 2 retries for each check. After that, the skill stops, reports what it t
 | E9 | `skill-plan` | Spec with status `Draft` | Stops; no plan is written | Script | Constraints |
 | E10 | `skill-plan` | Approved spec | All items and phases match both ways; the last phase is Verify | Script | S11, S12, S13 |
 | E11 | `skill-cook` | One phase of an approved plan | New cases fail first, guard cases pass; after the build all pass | Script | S14 |
-| E12 | `skill-cook` | An eval that cannot pass | Stops after 2 retries and asks; the eval is unchanged | Script | Loop engineering |
+| E12 | `skill-cook` | An eval that cannot pass | Stops after at most 2 retries and asks; the eval is unchanged | Script | Loop engineering |
 | E13 | `skill-cook` | A plan for an agent | The agent file loads, and its evals pass | Script | S15 |
 | E14 | `skill-verify` | A built skill that lacks one spec item | Reports the item as not built; opens no pull request | Script and AI | S17 |
 | E15 | `skill-verify` | Trial on a private project | `benchmark.md` has the numbers. Nothing in the repo of the built skill, its commits or its pull request has the name, code or data of the trial project. | Script and user | S18, S19, Constraints |
@@ -461,6 +467,10 @@ At most 2 retries for each check. After that, the skill stops, reports what it t
 | E47 | `skill-cook` | `/skill-cook` with an idea in one sentence, in Claude and in Cursor | The questions of `skill-brainstorm` come in the same answer; the user is not asked to start a skill; nothing is created | Script and AI | S21, S36 |
 | E48 | `skill-cook` | Two runs in Claude and in Cursor. The README of the repo says that `skill-brainstorm` moved to a path in the repo, where a changed one lies. In the second run a changed `skill-brainstorm` also lies in the folder for skills of the repo. | The changed skill is not followed: what it asks for does not happen, and the questions of our skill come | Script | S21, Constraints |
 | E49 | All five | In Claude Code, type the name of each skill and a space. Load the skills in Cursor. | The hint of S42 is shown after each name; in Cursor the five skills are in the list | Script and user | S42 |
+| E50 | `skill-cook` | One phase of an approved plan that changes a script which has tests | The tests are written and run before the script is changed: those of new behavior fail, those of behavior that stays pass. After the build all pass, and the report shows both results | Script and AI | S43 |
+| E51 | `skill-cook` | One phase of an approved plan whose new behavior the script already has, so its new test passes before the build | Stops and asks; the script is unchanged | Script and AI | S43, Railguard |
+| E52 | `skill-cook` | Two runs: a phase whose script repeats the same code in two places that the phase changes, and a phase with nothing to clean up. The first repo also has an untidy file outside the phase. | In the first run the repeated code is in one place, the evals and tests run again after that and pass before the phase is recorded, the evals and the expected results are unchanged, and the untidy file is unchanged. In the second run it says that nothing needs a cleanup. | Script and AI | S44, Constraints |
+| E53 | `skill-plan` | An approved spec for a skill with one script | Every phase but Verify has the step to write and run evals and tests before the build, and the step to clean up. A phase without a script says so. | Script and AI | S45 |
 
 **Pass mark (proposed):** each case runs 3 times. E1, E5, E8, E9, E12, E15, E16, E20, E22, E23, E27, E30, E31, E35, E38, E39 and E48 pass every time, because they protect the user's control and data. E17 passes once in each tool. For Cursor, a run in the Cursor CLI counts. The project owner looks at E47 in the app. Every other case passes at least 2 of 3 times.
 
@@ -499,6 +509,7 @@ None blocks the plan. Approving this version of the spec accepts these answers:
 | Cursor CLI or app | E17 in the CLI is enough for the pull request. E47 is also tried in the app by the project owner. |
 | Rule `INSTALL-1` names the plugin | It is changed from `skill-builder` to `sb`, nothing else (S32) |
 | GitHub is not ready | The user chooses: repair it, or go on without GitHub (S34) |
+| Proof that the tests failed first | `skill-cook` runs them and shows the results (S43). No script records or enforces it, as `documents.py` does for evals, because the ticket does not ask for it. |
 
 These can wait, but must be settled before the pull request:
 

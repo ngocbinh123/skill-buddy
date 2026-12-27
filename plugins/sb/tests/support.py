@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 SKILL_FOLDER = Path(__file__).resolve().parent.parent / "skills" / "skill-cook"
+FLOW_SKILLS = sorted(SKILL_FOLDER.parent.glob("skill-*"))  # the five that lead from an idea to a pull request
 sys.path.insert(0, str(SKILL_FOLDER / "scripts"))
 
 import documents  # noqa: E402

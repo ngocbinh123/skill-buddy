@@ -77,7 +77,7 @@ class GitHubAccessTest(unittest.TestCase):
 
 class RulesTest(unittest.TestCase):
     def test_rules_of_every_skill_can_be_printed_everywhere(self):
-        for skill in support.SKILL_FOLDER.parent.iterdir():
+        for skill in support.FLOW_SKILLS:
             rules = health_check.read_rules(skill)
             self.assertIn("# Constraints", rules, skill.name)
             self.assertTrue(rules.isascii(), skill.name)

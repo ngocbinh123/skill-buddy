@@ -26,7 +26,7 @@ class StartSkillTest(unittest.TestCase):
             self.assertIn(str(start_skill.SKILLS_FOLDER / name), output)
 
     def test_list_is_complete(self):
-        found = {path.name for path in start_skill.SKILLS_FOLDER.iterdir() if path.is_dir()}
+        found = {path.name for path in start_skill.SKILLS_FOLDER.glob("skill-*")}
         self.assertEqual(found, set(start_skill.OTHER_SKILLS) | {"skill-cook"})
 
     def test_other_names_and_paths_are_refused(self):

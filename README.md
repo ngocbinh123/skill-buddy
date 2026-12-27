@@ -28,7 +28,7 @@ flowchart LR
 
 There are two modes. In `manual`, the default, you approve the spec, the plan and the result. In `auto`, the model does it after each check has passed, and you review the pull request: [Let it run alone](plugins/sb/README.md#let-it-run-alone).
 
-`sb` is one plugin with five skills. They are used together, so they are installed together. What each one does: [The five skills](plugins/sb/README.md#the-five-skills).
+`sb` is one plugin with six skills. Five of them build a skill or an agent together. `create-ticket` turns a request or a problem into a ticket on your GitHub board. What each one does: [The skills](plugins/sb/README.md#the-skills).
 
 ## Install
 

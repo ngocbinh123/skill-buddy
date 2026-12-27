@@ -9,6 +9,7 @@ HINTS = {
     "skill-validate": "[spec or plan] [#ticket]",
     "skill-plan": "[#ticket]",
     "skill-verify": "[#ticket]",
+    "create-ticket": "[auto] <request or problem>",
 }
 
 

@@ -45,7 +45,7 @@
 
 ```mermaid
 flowchart TD
-    P[Pull request] --> T{Tests}
+    P[Pull request] --> T{Tests and security}
     T -->|red| X[No merge]
     T -->|green| M[Owner merges into master]
     M --> C{Did plugins/sb change?}
@@ -75,15 +75,43 @@ The check `tests` runs on every pull request, each time code is pushed to it. Wh
 | Part | What it finds |
 | --- | --- |
 | Unit tests in `plugins/sb/tests/` | A mistake in the scripts of the skills, or in the lists of the marketplaces |
-| Unit tests in `tests/` | A mistake in `scripts/publish.py`. They publish into a throwaway repo. |
+| Unit tests in `tests/` | A mistake in `scripts/publish.py` or `scripts/security.py`. They publish into a throwaway repo. |
 | `claude plugin validate --strict` | A manifest that Claude Code does not accept |
 
 It does not check:
 
 - How well a skill works. That takes the [evals](evals.rule.md) and the owner who tries the beta.
 - An install in Cursor.
+- Security. That is the check `security`.
 
 To run it on your computer, with Claude Code installed: `python3 scripts/publish.py check`
+
+### What the security check finds
+
+The check `security` runs on every pull request, next to `tests`. It has read access only. [scripts/security.py](../../scripts/security.py) does the work. For each finding, the log says what it is, where it is and what to do.
+
+| Part | Tool | What it finds | What blocks the merge |
+| --- | --- | --- | --- |
+| Secrets | [Betterleaks](https://github.com/betterleaks/betterleaks) | A key, token or password in any commit of the pull request or in its message, also if a later commit deletes it | Every finding |
+| Python code | [Bandit](https://github.com/PyCQA/bandit) | An unsafe piece of code in any Python file, such as `eval` or a shell command made from text | Severity `medium` and higher |
+| Workflows | [zizmor](https://github.com/zizmorcore/zizmor) | An unsafe workflow: text of a stranger that runs as a command, too many rights, an action that is not pinned to a commit or has a known problem | Severity `medium` and higher |
+| Dependencies | [GitHub Advisory Database](https://github.com/advisories) | A version with a known problem, or without one exact version. It reads the packages that the workflows and the `dependencies.json` files install, `scripts/security-requirements.txt`, and the GitHub CLI in `github_cli.py`. | Severity `medium` and higher |
+
+An unsafe dependency blocks every pull request, also one about something else and one that did not add it. Repair the dependency first, in its own pull request.
+
+If a finding is a false alarm, write the reason next to the line and turn off only that finding: `# nosec <ID>` for Bandit, `# zizmor: ignore[<name>]` for zizmor. The project owner sees both in the review. If a tool or GitHub does not answer, the check is red and says "Not checked". Start it again.
+
+It does not find:
+
+- A secret without a known form, such as a short password in a sentence, or one in the text of the ticket or the pull request. A secret that is found is public already, so revoke it first.
+- A problem that nobody has reported yet, or one in the logic of the code.
+- A dependency that is installed in another way, such as `npx`, `curl` or a package that an installed package loads by itself.
+- What the user has installed already, such as Git.
+- An unsafe instruction to the model in a skill.
+- A new problem in a dependency while there is no pull request.
+- A pull request that weakens the check itself. Look closely at each change of `.github/`, `scripts/security.py` and a line that turns off a finding.
+
+To run it on your computer, commit your change, install the three tools as in [security.yml](../../.github/workflows/security.yml), sign in to the GitHub CLI and run: `python3 scripts/security.py`
 
 ### Add a tool
 

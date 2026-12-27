@@ -23,11 +23,12 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       # The newest commit of master, also when an old run is started again.
-      - uses: actions/checkout@v6
+      # The credentials stay, because publish.py pushes. No artifact is uploaded that could hold them.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 # zizmor: ignore[artipacked]
         with:
           ref: master
           fetch-depth: 0
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.9"
       - run: npm install --global @anthropic-ai/claude-code@2.1.358

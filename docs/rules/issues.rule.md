@@ -52,7 +52,7 @@
 
 ## ISSUE-4: Labels show the kind of work, not the status
 
-**Rule:** Every issue has exactly one of these labels, and one label for the priority: `priority:high`, `priority:medium` or `priority:low`. Without a decision it is `priority:medium`. Do not use a label for the status. The board shows it.
+**Rule:** Every issue has exactly one of these labels, and one label for the priority: `priority:high`, `priority:medium` or `priority:low`. Without a decision it is `priority:medium`. It can also have one label for the story points: `sp:1`, `sp:2`, `sp:3`, `sp:5`, `sp:8` or `sp:13`. Do not use a label for the status. The board shows it.
 
 | Label | Use it for |
 | --- | --- |
@@ -84,6 +84,8 @@
 ### Write a ticket quickly
 
 The skill `create-ticket` of `sb` writes a ticket that follows these rules: `/sb:create-ticket <request or problem>`. It does not set the milestone and does not write the line about the spec by itself. It sets only the labels `enhancement` and `bug`. Set `documentation` and `question` by hand.
+
+The skill `estimate-story-point` of `sb` sets the label for the story points: `/sb:estimate-story-point <#ticket>`.
 
 ### Board
 

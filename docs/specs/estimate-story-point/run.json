@@ -1,0 +1,228 @@
+{
+  "approvals": {
+    "plan": {
+      "by": "model",
+      "date": "2026-12-27",
+      "fingerprint": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
+      "session": "19854ea5a9ab"
+    },
+    "pull-request": {
+      "by": "user",
+      "date": "2026-12-27",
+      "files": "14a6bfb32129216890b408896a9ba923046bd99aace186160a45069eb393a24a",
+      "fingerprint": "d4bbffca5faea89b180d35f1e46b66e078c6fcd05a2e66fd837f0d4b5bbe6b63",
+      "session": "19854ea5a9ab"
+    },
+    "result": {
+      "by": "model",
+      "date": "2026-12-27",
+      "fingerprint": "d4bbffca5faea89b180d35f1e46b66e078c6fcd05a2e66fd837f0d4b5bbe6b63",
+      "session": "19854ea5a9ab"
+    },
+    "spec": {
+      "by": "model",
+      "date": "2026-12-27",
+      "fingerprint": "5416aa9633d3c6739d82693bf45a874364723860468f41daaa2bec98a822005a",
+      "session": "19854ea5a9ab"
+    }
+  },
+  "changes_by_model": 0,
+  "check_again": [],
+  "decisions": [
+    {
+      "choice": "The model chooses the row of the table, a script reads the ticket and sets the label",
+      "point": "How the number is found",
+      "reason": "The number needs judgment, the label has one correct answer; a formula is not in the ticket"
+    },
+    {
+      "choice": "Haiku through the front matter",
+      "point": "Model",
+      "reason": "The limit is 15 seconds, and create-ticket does the same"
+    },
+    {
+      "choice": "Title and text of the ticket only, not the code or the comments",
+      "point": "What the estimate reads",
+      "reason": "The limit is 15 seconds"
+    },
+    {
+      "choice": "The ticket of this chat; otherwise manual asks and auto stops",
+      "point": "No ticket is named",
+      "reason": "The skill is suggested right after a ticket was created"
+    },
+    {
+      "choice": "It is set if it is on the scale",
+      "point": "The user wants another number",
+      "reason": "The user decides in manual"
+    },
+    {
+      "choice": "Ask before the install",
+      "point": "The GitHub CLI is absent in auto",
+      "reason": "INSTALL-2 allows no install without a yes"
+    },
+    {
+      "choice": "sp:13 is set, and splitting is suggested",
+      "point": "Label for a ticket of 13 points",
+      "reason": "The ticket asks for exactly one label afterwards"
+    },
+    {
+      "choice": "sp: and a number, in capital or small letters",
+      "point": "What counts as an older story point label",
+      "reason": "This is the form in the ticket; another label is never removed by a guess"
+    },
+    {
+      "choice": "feature/sleepy-dijkstra-cpa1ay",
+      "point": "Name of the branch",
+      "reason": "The session may push to this branch only; it differs from BRANCH-1"
+    },
+    {
+      "choice": "They name the new label and the new skill",
+      "point": "ISSUE-4 and INSTALL-1 change",
+      "reason": "The rules would contradict the skill otherwise; the owner approves them with the pull request"
+    },
+    {
+      "choice": "It uses a copy of the plugin without the new folder",
+      "point": "Finding F1 of the plan: the first run of E85",
+      "reason": "The folder alone already makes create-ticket suggest the skill"
+    },
+    {
+      "choice": "Accepted",
+      "point": "The answer sometimes has a short reason that nobody asked for",
+      "reason": "The number, the label and the question are right each time, and the instructions already forbid it"
+    },
+    {
+      "choice": "Corrected for create-ticket and estimate-story-point",
+      "point": "Texts that say each skill has a health check",
+      "reason": "They were already wrong for create-ticket, and the new skill made them wrong once more"
+    },
+    {
+      "choice": "A copy of this repo with the texts of #60, #66 and #73",
+      "point": "Projects for the trial",
+      "reason": "No other project was named, and no real label may be changed by a test"
+    }
+  ],
+  "files_written": [
+    "README.md",
+    "docs/architecture/overview.architecture.md",
+    "docs/index.html",
+    "docs/rules/installation.rule.md",
+    "docs/rules/issues.rule.md",
+    "docs/specs/estimate-story-point/benchmark.md",
+    "docs/specs/estimate-story-point/plan-validation.md",
+    "docs/specs/estimate-story-point/plan.md",
+    "docs/specs/estimate-story-point/run.json",
+    "docs/specs/estimate-story-point/spec.md",
+    "docs/specs/estimate-story-point/validation.md",
+    "plugins/sb/README.md",
+    "plugins/sb/evals/E77-manual-asks-before-the-label.md",
+    "plugins/sb/evals/E78-auto-sets-the-label.md",
+    "plugins/sb/evals/E79-examples-of-the-table.md",
+    "plugins/sb/evals/E80-large-tickets.md",
+    "plugins/sb/evals/E81-estimate-without-github.md",
+    "plugins/sb/evals/E82-ticket-that-gives-orders.md",
+    "plugins/sb/evals/E83-number-of-the-user.md",
+    "plugins/sb/evals/E84-which-ticket-is-meant.md",
+    "plugins/sb/evals/E85-suggested-after-a-new-ticket.md",
+    "plugins/sb/evals/E86-unit-tests-of-estimate-story-point.md",
+    "plugins/sb/evals/E87-documents-name-the-skill.md",
+    "plugins/sb/skills/estimate-story-point/SKILL.md",
+    "plugins/sb/skills/estimate-story-point/scripts/github_cli.py",
+    "plugins/sb/skills/estimate-story-point/scripts/story_points.py",
+    "plugins/sb/tests/test_hints.py",
+    "plugins/sb/tests/test_story_points.py"
+  ],
+  "mode": "auto",
+  "name": "estimate-story-point",
+  "open_change": null,
+  "phases": {
+    "P1": {
+      "date": "2026-12-27",
+      "evals": [
+        "E86"
+      ],
+      "plan": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
+      "tool": "Claude"
+    },
+    "P2": {
+      "date": "2026-12-27",
+      "evals": [
+        "E77",
+        "E78",
+        "E79",
+        "E80",
+        "E81",
+        "E82",
+        "E83",
+        "E84",
+        "E85"
+      ],
+      "plan": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
+      "tool": "Claude"
+    },
+    "P3": {
+      "date": "2026-12-27",
+      "evals": [
+        "E87"
+      ],
+      "plan": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
+      "tool": "Claude"
+    }
+  },
+  "retries": {
+    "plan": 0,
+    "result": 0,
+    "spec": 0
+  },
+  "session": "19854ea5a9ab",
+  "steps": [
+    {
+      "date": "2026-12-27",
+      "fingerprint": "36c13959ba3ec964b08ab11292f2999f123b78192618be88976692881eca7fed",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "5416aa9633d3c6739d82693bf45a874364723860468f41daaa2bec98a822005a",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "5416aa9633d3c6739d82693bf45a874364723860468f41daaa2bec98a822005a",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "d4bbffca5faea89b180d35f1e46b66e078c6fcd05a2e66fd837f0d4b5bbe6b63",
+      "result": "passed",
+      "skill": "skill-verify",
+      "subject": "result"
+    }
+  ],
+  "ticket": 66,
+  "tokens": [
+    {
+      "step": "verify",
+      "tokens": "not measured"
+    }
+  ],
+  "user_corrections": []
+}

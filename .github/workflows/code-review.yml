@@ -1,0 +1,105 @@
+name: Code review
+
+# It only comments on the pull request. It is no required check, so it never blocks the merge.
+# Never pull_request_target: it would give the secret to the pull request of a stranger.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+permissions: {}
+
+# A new push stops the review of the older commit.
+concurrency:
+  group: code-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  code-review:
+    name: code-review
+    # GitHub gives no secret to a pull request from a fork or from Dependabot, so there is nothing to run.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The reviewer gives feedback and never changes the code. This job reads text of the pull request, so it has no
+    # right to write on GitHub. The next job writes the comments.
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      answer: ${{ steps.review.outputs.answer }}
+    env:
+      NUMBER: ${{ github.event.pull_request.number }}
+      COMMIT: ${{ github.event.pull_request.head.sha }}
+    steps:
+      # The commit of the pull request, not its merge, so that the line numbers fit.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: npm install --global @anthropic-ai/claude-code@2.1.358
+      # The files that Claude Code loads by itself come from the base, so that a pull request does not steer its review.
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          instructions='(^|/)(CLAUDE\.md|CLAUDE\.local\.md|AGENTS\.md|\.claude(/.*)?)$'
+          git ls-files -z | grep -zE "$instructions" | xargs -0 -r rm -f --
+          git ls-tree -r -z --name-only "$BASE" | grep -zE "$instructions" | xargs -0 -r git checkout "$BASE" --
+      # /code-review is part of Claude Code. It counts toward the Claude plan of the owner of the token.
+      - id: review
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          newest=$(gh pr view "$NUMBER" --json headRefOid --jq .headRefOid)
+          if [ "$newest" != "$COMMIT" ]; then
+            echo "There is a newer commit. Look at its run instead."
+            exit 1
+          fi
+          # If the change cannot be read, stop here, so that nothing else is reviewed in its place.
+          gh pr diff "$NUMBER" > "$RUNNER_TEMP/change.diff"
+          # Only these two commands without options: with --jq, the GitHub CLI can read the token from the environment.
+          # /proc holds the token of the Claude plan. GitHub also drops an answer with a secret in it.
+          lines="The line of a finding is its line number in the file at the head of the pull request,
+          never a line number of the diff output. Open the file and take the number from there.
+          AGENTS.md, CLAUDE.md and .claude/ are here as they are in the base: for them, take the text and the line from the diff."
+          answer=$(claude -p "/code-review medium $NUMBER" --output-format json --model sonnet --max-turns 60 \
+            --setting-sources project --strict-mcp-config \
+            --append-system-prompt "$lines" --append-subagent-system-prompt "$lines" \
+            --disallowedTools "Read(//proc/**)" \
+            --allowedTools "Agent,Bash(gh pr view $NUMBER),Bash(gh pr diff $NUMBER)") || true
+          echo "answer=$answer" | tr -d '\r' | head -n 1 >> "$GITHUB_OUTPUT"
+
+  comments:
+    name: code-review comments
+    needs: code-review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # The merge of the pull request, so that the script is there also for an older branch.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      # With a GitHub App of the owner, the comments have its name and picture. Without one, they come from github-actions.
+      - id: app
+        if: vars.REVIEWER_CLIENT_ID != ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.REVIEWER_CLIENT_ID }}
+          private-key: ${{ secrets.REVIEWER_PRIVATE_KEY }}
+          permission-pull-requests: write
+      - env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          ANSWER: ${{ needs.code-review.outputs.answer }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf '%s' "$ANSWER" > "$RUNNER_TEMP/answer.json"
+          python3 scripts/review_comments.py "$RUNNER_TEMP/answer.json" "$GITHUB_REPOSITORY" "$NUMBER" "$COMMIT"

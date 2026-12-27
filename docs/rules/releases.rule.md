@@ -28,6 +28,17 @@
 - **Good:** A fix for `sb-v1.0.0` is released as `sb-v1.0.1`.
 - **Bad:** Move `sb-v1.0.0` to a newer commit.
 
+## RELEASE-3: One release for every tool
+
+**Rule:** A run of the workflow Release or Beta publishes to every supported tool at once. On `master`, the list of every tool names the branch `stable`. No tool has a step of its own, and no file is changed by hand after a run. A tool that is added later gets its own list in the same form, and the steps of a release stay the same.
+
+**Why:** A step for one tool is forgotten, and its users stay on an old version.
+
+**Check:** Script
+
+- **Good:** The list for Cursor names `stable`, as the list for Claude Code does. The release moves `stable`, and both lead to the new version.
+- **Bad:** After each release, someone changes the tag in the list for one tool.
+
 ## Reference
 
 ### How it works
@@ -46,11 +57,11 @@ flowchart TD
 
 | Place | Holds | Its lists point to |
 | --- | --- | --- |
-| `master` | The code of all merged pull requests | `stable` for Claude Code, the tag of a release for Cursor |
+| `master` | The code of all merged pull requests | `stable`, for every tool |
 | `stable` | The last release | Its own tag |
 | `beta` | The last beta | Its own tag |
 
-- Users add the marketplace from `master`. In Claude Code they get what is on `stable`. In Cursor they get a new release after [the tag in the list is changed](../guidelines/deliver-to-cursor.guideline.md#update-a-plugin).
+- Users add the marketplace from `master`. In every tool they get what is on `stable`. Whether Cursor accepts a branch there is [not tested yet](../guidelines/deliver-to-cursor.guideline.md#not-known-yet).
 - A release holds the files of the last beta. Only the version is different.
 - The workflows never write to `master`. The `version` in its manifests is not used and is not changed by hand.
 - [scripts/publish.py](../../scripts/publish.py) does the work. The line `Source:` in each published commit names the commit on `master`.
@@ -74,4 +85,11 @@ It does not check:
 
 To run it on your computer, with Claude Code installed: `python3 scripts/publish.py check`
 
-How to do it: [Deliver a plugin to Claude Code](../guidelines/deliver-to-claude.guideline.md).
+### Add a tool
+
+1. Add its list and its manifest, in the form of the two that exist. The list names `stable`.
+2. Add their folder to `MANIFEST_FOLDERS` in [scripts/publish.py](../../scripts/publish.py) and to `LISTS` in [test_marketplace.py](../../plugins/sb/tests/test_marketplace.py).
+
+The workflows and the steps of a release do not change.
+
+How to do a release: [Deliver a plugin to Claude Code](../guidelines/deliver-to-claude.guideline.md#release). The release is the same for every tool.

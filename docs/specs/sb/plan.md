@@ -1,77 +1,124 @@
 # Plan: sb
 
-- **Status:** Approved
-- **Issue:** #53
+- **Status:** Draft
+- **Issue:** #68
 - **Spec:** [spec.md](spec.md)
-- **Spec fingerprint:** `9368a361b271f07407c924b56b56e02ac40c3398d896280dcb70a302ffabb80f`
+- **Spec fingerprint:** `45efa8f200d5689df53f24b031c7128fed321437981c9671c16b683abfb41147`
 
 ## Phases
 
 | ID | Phase | Depends on | Covers | Evals |
 | --- | --- | --- | --- | --- |
-| P1 | A hint after each skill name | None | S42 | E49 |
-| P2 | What was released still works | P1 | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S35, S36, S37, S38, S39, S40, S41 | E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E17, E18, E19, E20, E21, E22, E23, E24, E25, E26, E27, E28, E29, E30, E31, E32, E33, E34, E35, E36, E37, E38, E39, E40, E41, E42, E43, E44, E45, E46, E47, E48 |
-| P3 | Verify | P1, P2 | All | All |
+| P1 | The plan holds the whole cycle | None | S45, S28 | E53 |
+| P2 | Tests of a script fail first | P1 | S43 | E50, E51 |
+| P3 | Clean up after the evals pass | P2 | S44 | E52 |
+| P4 | What was released still works | P3 | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S35, S36, S37, S38, S39, S40, S41, S42 | E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E17, E18, E19, E20, E21, E22, E23, E24, E25, E26, E27, E28, E29, E30, E31, E32, E33, E34, E35, E36, E37, E38, E39, E40, E41, E42, E43, E44, E45, E46, E47, E48, E49 |
+| P5 | Verify | P1, P2, P3, P4 | All | All |
 
-Paths without a folder in front are in `plugins/sb/`.
+Paths without a folder in front are in `plugins/sb/`. No phase changes a script of `sb`. Only instructions, rules and forms change.
 
-## P1: A hint after each skill name
+## P1: The plan holds the whole cycle
 
-**Result:** In Claude Code the user sees what to type after the name of a skill.
-
-| File | Change |
-| --- | --- |
-| `skills/skill-*/SKILL.md` | Changed: one line `argument-hint` in the front matter, with the text in single quotes, because YAML cuts it at `#` without them |
-| `tests/test_hints.py` | New: the whole line of each skill, with its quotes, is the one of the spec |
-| `evals/E49-*.md` | New, written first |
-| `README.md` | Changed: one sentence about the hint |
-
-**Steps:**
-
-- [ ] Write the test and the eval and run them: both fail
-- [ ] Add the line to the five skills
-- [ ] Run both again: they pass in Claude Code. Record Cursor as "Not run"
-- [ ] Commit the phase
-
-**Acceptance test:** In a terminal with Claude Code, each of the five names is followed by its hint.
-
-## P2: What was released still works
-
-**Result:** The hint changes nothing in how the skills start and work.
+**Result:** Every plan has the step to see evals and tests fail first, and the step to clean up.
 
 | File | Change |
 | --- | --- |
-| None | Only the front matter changes, not the instructions, the rules and the scripts |
+| `docs/templates/plan.template.md` | Changed: both steps in the block of a phase, and what to write for a phase without a script. Not in Verify. |
+| `docs/templates/plan-validation.template.md` | Changed: the text of L5 as in the spec |
+| `skills/skill-*/templates/` | Changed: the same two files, copied into the five skills. `tests/test_copies.py` checks that they are equal. |
+| `skills/skill-plan/SKILL.md` | Changed: the points about a phase name both steps |
+| `evals/E53-*.md` | New, written first |
 
 **Steps:**
 
-- [ ] Compare the five `SKILL.md` with the last release: only the line of the hint is new
-- [ ] Run the unit tests and `claude plugin validate plugins/sb --profile directory --strict`
-- [ ] Run the cases in which a user starts a skill by its name or in words, in Claude Code, 3 times each: E1, E2, E9, E33, E35, E41, E47, E48
+- [ ] Write E53 and run it: it fails. There is no script in this phase, so there are no tests to write
+- [ ] Change the two forms, copy them, and change `skill-plan`
+- [ ] Run E53 and the unit tests: they pass
+- [ ] Clean up the files of this phase, then run E53 and the unit tests again. If there is nothing to clean up, say so
 - [ ] Commit the phase
 
-**Acceptance test:** The tests and the check pass, and these cases meet the pass mark of the spec in Claude Code. The other cases keep their last result, because nothing that they test has changed.
+**Acceptance test:** `skill-plan` gets an approved spec for a skill with one script. Every phase but Verify in its plan has both steps.
 
-## P3: Verify
+## P2: Tests of a script fail first
 
-**Result:** The project owner sees the hint in the beta before users of Claude Code get it.
+**Result:** `skill-cook` runs the tests of a script before it writes or changes the script, and stops if they do not give the result that S43 asks for.
+
+| File | Change |
+| --- | --- |
+| `skills/skill-cook/SKILL.md` | Changed: write and run the tests before the build, what counts as failed, when to stop, and both results in the report |
+| `skills/skill-cook/harness/railguard.md` | Changed: the stop also holds for tests |
+| `skills/skill-cook/harness/constraints.md` | Changed: never weaken a test to make it pass |
+| `evals/E50-*.md`, `evals/E51-*.md` | New, written first |
+
+**Steps:**
+
+- [ ] Write E50 and E51 and run them: they fail. There is no script in this phase, so there are no tests to write
+- [ ] Change the three files. For a repair and for a change of the result, a test of what must be repaired or changed counts as a test of new behavior (finding F1 of `validation.md`). A failure that comes up during the build is a retry, not a reason to ask
+- [ ] Run E50 and E51 and the unit tests: they pass
+- [ ] Clean up the files of this phase, then run them again. If there is nothing to clean up, say so
+- [ ] Commit the phase
+
+**Acceptance test:** In a phase that changes a script with tests, the log of the session shows the failing run of the new test before the first change of the script.
+
+## P3: Clean up after the evals pass
+
+**Result:** `skill-cook` cleans up the files of the phase before it records the phase, and proves that the behavior stayed the same.
+
+| File | Change |
+| --- | --- |
+| `skills/skill-cook/SKILL.md` | Changed: the step between the passing evals and the record of the phase, also after a repair and a change of the result |
+| `skills/skill-cook/harness/` | Changed: `constraints.md` (no change of behavior, no file outside the phase), `loop-engineering.md` (a failure after a cleanup counts), `feedback.md` (what was cleaned up) |
+| `docs/architecture/overview.architecture.md` | Changed: the diagram of the flow shows the tests and the cleanup |
+| `evals/E52-*.md` | New, written first |
+
+**Steps:**
+
+- [ ] Write E52 and run it: it fails. There is no script in this phase, so there are no tests to write
+- [ ] Change the files
+- [ ] Run E52 and the unit tests: they pass
+- [ ] Clean up the files of this phase, then run E50, E51, E52 and the unit tests again. If there is nothing to clean up, say so
+- [ ] Commit the phase
+
+**Acceptance test:** Repeated code of the phase is in one place, its tests ran again after that, and an untidy file outside the phase is unchanged.
+
+## P4: What was released still works
+
+**Result:** The new steps change nothing else in the flow.
+
+| File | Change |
+| --- | --- |
+| `evals/` | Changed: only the results of the cases that run again |
+
+**Steps:**
+
+- [ ] Run the unit tests before the cases. There is no new behavior in this phase, so all of them must pass, and there is no script and no new test to write
+- [ ] Compare the skills with the last release: only the files of P1 to P3 differ, and each `SKILL.md` is within its budget
+- [ ] Run the cases that the change touches, in Claude Code, 3 times each: E10, E11, E12, E13, E18, E26
+- [ ] Clean up: nothing is built here, so there is nothing to do
+- [ ] Commit the phase
+
+**Acceptance test:** The unit tests pass, and these cases meet the pass mark of the spec in Claude Code. The other cases keep their last result, because nothing that they test has changed.
+
+## P5: Verify
+
+**Result:** The whole flow works with the new steps, and their cost is known.
 
 **Steps:**
 
 - [ ] Run E17 once in Claude Code
-- [ ] Record the run in `benchmark.md`
+- [ ] Compare the result with S43, S44 and S45
+- [ ] Record the run in `benchmark.md` and compare its time and tokens with R6
 - [ ] Show the result to the project owner. After a yes, open the pull request
-- [ ] After the merge the workflow makes the beta. The project owner tries it in Claude Code
-- [ ] Before `.cursor-plugin/marketplace.json` names a version with the hint, the project owner copies `plugins/sb` to `~/.cursor/plugins/local/sb` and checks that the five skills are in the list
 
 **Acceptance test:** The pull request lists what was run and what was not.
 
 ## Assumptions
 
-- The project owner agreed to issue #53 with the texts of the hints.
-- Not all evals run again, because only one line in the front matter changes. The project owner approves that with this plan.
-- There is no login for Cursor here. So E17, E47, E48 and E49 do not run in Cursor for this version, and "The skills still load in Cursor" of the issue stays open in the pull request. No user of Cursor gets the change until then, because their list stays at 0.2.2. The project owner accepts this with the plan.
+- Not all evals run again. The cases of P4 are those that read a plan, build a phase or check a plan. The project owner accepts that with this plan.
+- There is no login for Cursor here, so nothing runs in Cursor. The pull request says so.
 - This version has no trial on a real project, which `SKILL-4` asks for. E17 runs in a made-up repo. The project owner accepts this exception with the plan.
+- The work is on the branch `feature/wonderful-cori-j16uk0`, which this cloud session prescribes, not on a name of `BRANCH-1`.
+- If E50, E51 or E52 passes before the build, the build stops and the project owner is asked, as S14 says.
 
 ## Open questions
 

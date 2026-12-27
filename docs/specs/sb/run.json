@@ -7,6 +7,7 @@
     }
   },
   "files_written": [
+    "docs/specs/sb/plan-validation.md",
     "docs/specs/sb/plan.md",
     "docs/specs/sb/run.json",
     "docs/specs/sb/spec.md",
@@ -16,6 +17,7 @@
   "open_change": null,
   "phases": {},
   "retries": {
+    "plan": 0,
     "spec": 0
   },
   "session": "fe110b65db3b",
@@ -33,6 +35,20 @@
       "result": "passed",
       "skill": "skill-validate",
       "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "ff1691368e93ce22442fb673baf2fc96f873eb2e3d4aa3db81a93bda85e0a85a",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "ff1691368e93ce22442fb673baf2fc96f873eb2e3d4aa3db81a93bda85e0a85a",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "plan"
     }
   ],
   "ticket": 68,

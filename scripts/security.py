@@ -46,16 +46,19 @@ class Advisory(NamedTuple):
     address: str
     summary: str
     repaired_in: Optional[str]
+    malware: bool
 
     @property
     def blocks(self) -> bool:
-        return self.severity not in LEVELS or LEVELS.index(self.severity) >= LEVELS.index(BLOCKS_FROM)
+        return self.malware or self.severity not in LEVELS or LEVELS.index(self.severity) >= LEVELS.index(BLOCKS_FROM)
 
 
 Ask = Callable[[Dependency], List[Advisory]]
 
-# An old version with known problems. If the database does not report it, no other answer can be trusted.
+# An old version with known problems, and malware. If the database does not report both, no other answer can be trusted.
 KNOWN_UNSAFE = Dependency("npm", "@anthropic-ai/claude-code", "1.0.0", "self-test")
+# Every version is malware: https://github.com/advisories/GHSA-5qp4-hqhx-c3q8. Only ask about it, never install it.
+KNOWN_MALWARE = Dependency("npm", "opsie", "1.0.0", "self-test")
 
 INSTALL = re.compile(r"\b(npm (?:install|i)|pip3? install|go install)\s+([^&|;#]+)")
 PACKAGES = {  # ecosystem, and how one exact version is written
@@ -156,11 +159,14 @@ def read_dependencies(repo: Path, commit: str) -> List[Dependency]:
 
 
 def ask_github(repo: Path) -> Ask:
-    """The GitHub Advisory Database knows the packages of all ecosystems that we use."""
+    """The GitHub Advisory Database knows the packages of all ecosystems that we use. It reports malware only if asked for that type."""
     def ask(dependency: Dependency) -> List[Advisory]:
-        answer = json.loads(run(["gh", "api", "--method", "GET", "advisories", "-f", f"ecosystem={dependency.ecosystem}",
-                                 "-f", f"affects={dependency.name}@{dependency.version}", "-F", "per_page=100"], repo))
-        return [read_advisory(item, dependency.name) for item in answer if not item.get("withdrawn_at")]
+        found: List[Advisory] = []
+        for kind in ("reviewed", "malware"):
+            answer = json.loads(run(["gh", "api", "--method", "GET", "advisories", "-f", f"type={kind}", "-f", f"ecosystem={dependency.ecosystem}",
+                                     "-f", f"affects={dependency.name}@{dependency.version}", "-F", "per_page=100"], repo))
+            found += [read_advisory(item, dependency.name) for item in answer if not item.get("withdrawn_at")]
+        return found
 
     return ask
 
@@ -168,14 +174,16 @@ def ask_github(repo: Path) -> Ask:
 def read_advisory(item: Dict[str, object], name: str) -> Advisory:
     versions = [part.get("first_patched_version") for part in item.get("vulnerabilities") or []
                 if (part.get("package") or {}).get("name") == name]
-    return Advisory(str(item["severity"]), str(item["html_url"]), str(item["summary"]), next(filter(None, versions), None))
+    return Advisory(str(item["severity"]), str(item["html_url"]), str(item["summary"]), next(filter(None, versions), None),
+                    item["type"] == "malware")
 
 
 def check_dependencies(dependencies: List[Dependency], ask: Ask) -> bool:
     """Show every unsafe dependency, also one that was there before the change. Return True if one blocks the merge."""
-    if not ask(KNOWN_UNSAFE):
-        raise SecurityError(f"The GitHub Advisory Database does not report {KNOWN_UNSAFE.name} {KNOWN_UNSAFE.version}, "
-                            "which has known problems. So its other answers cannot be trusted.")
+    for known, malware in ((KNOWN_UNSAFE, False), (KNOWN_MALWARE, True)):
+        if not any(advisory.malware == malware for advisory in ask(known)):
+            raise SecurityError(f"The GitHub Advisory Database does not report {known.name} {known.version}, which "
+                                f"{'is malware' if malware else 'has known problems'}. So its other answers cannot be trusted.")
     blocked = False
     for dependency in dependencies:
         if dependency.version is None:
@@ -184,11 +192,17 @@ def check_dependencies(dependencies: List[Dependency], ask: Ask) -> bool:
             continue
         for advisory in ask(dependency):
             blocked = blocked or advisory.blocks
-            repair = f"Use {advisory.repaired_in} or newer." if advisory.repaired_in else "There is no repaired version: use something else."
-            print(f"{describe(advisory.blocks)} {dependency.place}: {dependency.name} {dependency.version}, severity "
-                  f"{advisory.severity}: {advisory.summary}\n  {repair} {advisory.address}")
-    print(f"{len(dependencies)} dependencies checked.")
+            print(f"{describe(advisory.blocks)} {dependency.place}: {dependency.name} {dependency.version}, "
+                  f"{'malware, ' if advisory.malware else ''}severity {advisory.severity}: {advisory.summary}\n"
+                  f"  {describe_repair(advisory)} {advisory.address}")
+    print(f"{len(dependencies)} dependencies checked for known problems and for malware.")
     return blocked
+
+
+def describe_repair(advisory: Advisory) -> str:
+    if advisory.malware:
+        return "Remove the package, do not only change the version."
+    return f"Use {advisory.repaired_in} or newer." if advisory.repaired_in else "There is no repaired version: use something else."
 
 
 def describe(blocks: bool) -> str:
@@ -214,7 +228,7 @@ def check(repo: Path, base: str, ask: Ask) -> int:
     for tool in list_tools(base):
         run_part(tool.title, lambda tool=tool: run_tool(tool, repo), tool.advice)
     run_part("Dependencies", lambda: check_dependencies(read_dependencies(repo, "HEAD"), ask),
-        "Use a version without the problem, or do without the dependency.")
+        "Remove malware. For any other problem, use a version without it, or do without the dependency.")
     print()
     if found:
         print(f"Findings that block the merge: {', '.join(found)}.")

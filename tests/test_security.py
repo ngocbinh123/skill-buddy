@@ -30,7 +30,7 @@ jobs:
 
 
 def advisory(severity, **changes):
-    item = {"severity": severity, "html_url": "https://example.com/1", "summary": "A problem", "withdrawn_at": None,
+    item = {"type": "reviewed", "severity": severity, "html_url": "https://example.com/1", "summary": "A problem", "withdrawn_at": None,
             "vulnerabilities": [{"package": {"name": "other"}, "first_patched_version": "9.9.9"},
                                 {"package": {"name": "tool"}, "first_patched_version": "1.2.4"}]}
     return dict(item, **changes)
@@ -88,10 +88,12 @@ class ReadTest(unittest.TestCase):
 
 
 class DependenciesTest(unittest.TestCase):
-    def check(self, severity=None, version="1.0.0", known=True, **changes):
+    def check(self, severity=None, version="1.0.0", silent=None, **changes):
+        """Check one dependency. The database does not report the self-test 'silent'."""
         def ask(item):
-            if item is security.KNOWN_UNSAFE:
-                return ["a problem"] if known else []
+            for known, kind in ((security.KNOWN_UNSAFE, "reviewed"), (security.KNOWN_MALWARE, "malware")):
+                if item is known:
+                    return [] if item is silent else [security.read_advisory(advisory("high", type=kind), item.name)]
             return [security.read_advisory(advisory(severity, **changes), item.name)] if severity else []
 
         output = io.StringIO()
@@ -112,18 +114,59 @@ class DependenciesTest(unittest.TestCase):
     def test_a_problem_that_was_there_before_blocks(self):
         with mock.patch.object(security, "list_tools", return_value=[]), contextlib.redirect_stdout(io.StringIO()), \
                 mock.patch.object(security, "read_dependencies", return_value=[dependency()]):
-            self.assertEqual(security.check(Path("."), "base", lambda _: [security.read_advisory(advisory("high"), "tool")]), 1)
+            self.assertEqual(security.check(Path("."), "base", lambda _: [
+                    security.read_advisory(advisory("high", type=kind), "tool") for kind in ("reviewed", "malware")]), 1)
 
     def test_no_exact_version_blocks(self):
         self.assertTrue(self.check(version=None)[0])
 
+    def test_malware_blocks_at_every_severity(self):
+        for severity in ("low", "medium", "high", "critical", "unknown"):
+            self.assertTrue(self.check(severity, type="malware")[0], severity)
+
+    def test_the_result_says_that_it_is_malware_and_to_remove_it(self):
+        output = self.check("low", type="malware")[1]
+        for text in ("[blocks the merge] file:1: tool 1.0.0, malware, severity low: A problem",
+                     "Remove the package, do not only change the version.", "https://example.com/1"):
+            self.assertIn(text, output)
+        self.assertNotIn("or newer", output)
+        self.assertNotIn("malware,", self.check("high")[1])
+
     def test_a_silent_database_is_a_failure(self):
-        with self.assertRaises(security.SecurityError):
-            self.check(known=False)
+        for known in (security.KNOWN_UNSAFE, security.KNOWN_MALWARE):
+            with self.assertRaisesRegex(security.SecurityError, known.name):
+                self.check(silent=known)
+
+    def test_an_answer_of_the_wrong_type_is_a_failure(self):
+        for kind in ("reviewed", "malware"):
+            with self.assertRaises(security.SecurityError), contextlib.redirect_stdout(io.StringIO()):
+                security.check_dependencies([], lambda item: [security.read_advisory(advisory("high", type=kind), item.name)])
+
+    def test_github_is_asked_for_known_problems_and_for_malware(self):
+        def answer(command, _):
+            return json.dumps([advisory("low", type=kind) for kind in ("reviewed", "malware") if f"type={kind}" in command])
+
+        with mock.patch.object(security, "run", side_effect=answer) as run:
+            found = security.ask_github(Path("."))(dependency())
+        self.assertEqual([item.malware for item in found], [False, True])
+        for call in run.call_args_list:
+            self.assertIn("affects=tool@1.0.0", call[0][0])
+
+    def test_a_question_about_malware_that_fails_is_not_a_pass(self):
+        def answer(command, _):
+            if "type=malware" in command:
+                raise security.SecurityError("no answer")
+            return json.dumps([advisory("high")])
+
+        output = io.StringIO()
+        with mock.patch.object(security, "list_tools", return_value=[]), mock.patch.object(security, "read_dependencies", return_value=[]), \
+                mock.patch.object(security, "run", side_effect=answer), contextlib.redirect_stdout(output):
+            self.assertEqual(security.check(Path("."), "base", security.ask_github(Path("."))), 2)
+        self.assertIn("Not checked: no answer", output.getvalue())
 
     def test_withdrawn_advisories_do_not_count(self):
         answer = json.dumps([advisory("high"), advisory("high", withdrawn_at="2026-01-31T10:00:00Z")])
-        with mock.patch.object(security, "run", return_value=answer):
+        with mock.patch.object(security, "run", side_effect=[answer, "[]"]):
             self.assertEqual(len(security.ask_github(Path("."))(dependency())), 1)
 
 

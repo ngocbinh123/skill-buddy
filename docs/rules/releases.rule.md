@@ -95,9 +95,9 @@ The check `security` runs on every pull request, next to `tests`. It has read ac
 | Secrets | [Betterleaks](https://github.com/betterleaks/betterleaks) | A key, token or password in any commit of the pull request or in its message, also if a later commit deletes it | Every finding |
 | Python code | [Bandit](https://github.com/PyCQA/bandit) | An unsafe piece of code in any Python file, such as `eval` or a shell command made from text | Severity `medium` and higher |
 | Workflows | [zizmor](https://github.com/zizmorcore/zizmor) | An unsafe workflow: text of a stranger that runs as a command, too many rights, an action that is not pinned to a commit or has a known problem | Severity `medium` and higher |
-| Dependencies | [GitHub Advisory Database](https://github.com/advisories) | A version with a known problem, or without one exact version. It reads the packages that the workflows and the `dependencies.json` files install, `scripts/security-requirements.txt`, and the GitHub CLI in `github_cli.py`. | Severity `medium` and higher |
+| Dependencies | [GitHub Advisory Database](https://github.com/advisories) | Malware, a version with a known problem, or one without an exact version. It reads the packages that the workflows and the `dependencies.json` files install, `scripts/security-requirements.txt`, and the GitHub CLI in `github_cli.py`. | Malware always, a known problem from severity `medium`, and every version that is not exact |
 
-An unsafe dependency blocks every pull request, also one about something else and one that did not add it. Repair the dependency first, in its own pull request.
+An unsafe dependency blocks every pull request, also one about something else and one that did not add it. Repair the dependency first, in its own pull request. If it is malware, remove the package, do not only change the version.
 
 If a finding is a false alarm, write the reason next to the line and turn off only that finding: `# nosec <ID>` for Bandit, `# zizmor: ignore[<name>]` for zizmor. The project owner sees both in the review. If a tool or GitHub does not answer, the check is red and says "Not checked". Start it again.
 

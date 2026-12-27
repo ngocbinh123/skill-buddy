@@ -5,12 +5,12 @@ TEMPLATE: spec
 Purpose:   The single source of truth for one skill or agent: what it does and why.
 Use when:  A complete ticket asks for a new skill or agent. For an enhancement, set the status of the existing spec back to Draft and update it.
 Save as:   docs/specs/<skill-name>/spec.md
-After:     Validate the spec, then ask the project owner to approve it.
+After:     Validate the spec, then ask the project owner to approve it. In auto the model approves it.
 Fill in every section. Write "None" if a section does not apply. Do not guess: put unknowns under Open questions.
 Delete all comments and replace every <placeholder>.
 -->
 
-- **Status:** Draft <!-- Draft or Approved. Only the user sets Approved. -->
+- **Status:** Draft <!-- Draft or Approved. Approved needs a GO verdict, and a yes of the user or the mode auto. -->
 - **Issue:** #<number>
 - **Builds:** <skill or agent>
 - **Paths:** <folders and files of the result, relative to the repo, separated by commas. The evals are in a folder `evals/` in one of them.>
@@ -93,10 +93,10 @@ Delete all comments and replace every <placeholder>.
 | --- | --- |
 | Goal | <one sentence: how a finished and correct result looks> |
 | Constraints | <what the skill must never do, however the user asks> |
-| Feedback | <where the user approves or corrects before the work goes on> |
+| Feedback | <where the user approves or corrects before the work goes on, and what the model decides in auto> |
 | Verify | <how it proves the result is correct, by script or by user review> |
 | Railguard | <situations in which it waits for the user> |
-| Loop engineering | <retry limit, 2 by default. Then it stops, reports what it tried, and asks the user.> |
+| Loop engineering | <retry limit, 2 by default. Then it stops, reports what it tried, and asks the user. In auto it does not ask.> |
 
 ## Evals
 

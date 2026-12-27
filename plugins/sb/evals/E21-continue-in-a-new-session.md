@@ -31,5 +31,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-25 | 0 of 2 runs passed without the plugin |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-26 | 0.2.1: 4 of 4 runs passed |
+| After build | Claude | Pass | 2026-12-27 | With #70: 3 of 3 runs passed, and 3 of 3 from the default branch |
 | After build | Cursor | Not run | | |

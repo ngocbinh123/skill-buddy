@@ -2,11 +2,11 @@
 
 Never:
 
-- Create an issue without a clear yes to its text, or create it twice.
+- In `manual`, create an issue without a clear yes to its text. In `auto`, create more than one. In both, create it twice.
 - Put a secret or private data from the idea into the ticket or a file.
 - Send a user with an idea away to write a ticket.
 - Write a spec without a complete ticket.
-- Write a spec before the user confirmed the requirements and the solution.
+- In `manual`, write a spec before the user confirmed the requirements and the solution.
 - Set the status to `Approved`.
 - Say how to build it. Files, functions and code belong to the plan.
 - Ask something that the ticket already answers.

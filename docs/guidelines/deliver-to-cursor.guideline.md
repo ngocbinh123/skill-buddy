@@ -38,17 +38,29 @@ Add two files. All fields are in the [plugins reference](https://docs.grok.com/b
 
 Source: [Test plugins locally](https://docs.grok.com/build/agents-window/plugins#test-plugins-locally).
 
+### Test a list before the merge
+
+A change of [.cursor-plugin/marketplace.json](../../.cursor-plugin/marketplace.json) is tested from its own branch, with the [Cursor CLI](https://cursor.com/install) and an account of Cursor:
+
+1. Sign in: `agent login`
+2. Remove the marketplace if you have it: `agent plugin marketplace remove ngocbinh123-skill-buddy`
+3. Add it from the branch: `agent plugin marketplace add https://github.com/ngocbinh123/skill-buddy --git-ref <branch>`
+4. Start a new chat with `agent` and type `/`. The skills of the last release are in the list.
+5. Go back: repeat step 2, then step 3 without `--git-ref`.
+
+Only the help of these commands was read. The steps were not run yet.
+
 ## 3. Merge
 
 Open a pull request and merge it as usual. The work on the ticket ends here.
 
 ## 4. Release
 
-The project owner starts the workflow **Release**, see [Release](deliver-to-claude.guideline.md#release). It is the same release as for Claude Code.
+The project owner starts the workflow **Release**, see [Release](deliver-to-claude.guideline.md#release). It is one release for every tool, see [RELEASE-3](../rules/releases.rule.md#release-3-one-release-for-every-tool).
 
 ## 5. Deliver to Cursor
 
-Cursor must serve a release, not the latest commit. So the entry in [.cursor-plugin/marketplace.json](../../.cursor-plugin/marketplace.json) names the tag of a release, in the same form as the list for Claude Code: `source` with `git-subdir`, `url`, `path` and `ref`. A test compares both lists.
+Cursor must serve a release, not the latest commit. So the entry in [.cursor-plugin/marketplace.json](../../.cursor-plugin/marketplace.json) names the branch `stable`, which holds the last release. It has the same form as the list for Claude Code: `source` with `git-subdir`, `url`, `path` and `ref`. A test compares both lists.
 
 Never write only a path there. Cursor then looks for the branch `main`, which this repo does not have, and shows "Error loading plugin" ([#41](https://github.com/ngocbinh123/skill-buddy/issues/41)).
 
@@ -60,10 +72,11 @@ Never write only a path there. Cursor then looks for the branch `main`, which th
 
 ## Update a plugin
 
-A release does not reach Cursor by itself yet. After it works in Cursor, change `ref` in [.cursor-plugin/marketplace.json](../../.cursor-plugin/marketplace.json) to the new tag, in a pull request. The tag exists already, so no install breaks. Cursor also reviews every update in the public marketplace. The docs do not say how to send one in.
+Change nothing by hand. The release moves `stable`, and the list on `master` already names it. A beta works in the same way: its branch `beta` holds a list for Cursor that names the tag of that beta. Users then update as in the [install guide](install-from-cursor.guideline.md#update). Cursor also reviews every update in the public marketplace. The docs do not say how to send one in.
 
 ## Not known yet
 
-- If an entry can name the branch `stable`, as in the list for Claude Code. It was not tried, because it needs an account of Cursor. Then no change by hand is needed.
+- If Cursor accepts the branch `stable` in `ref`. A test needs an account of Cursor, see [Test a list before the merge](#test-a-list-before-the-merge). What speaks for it: the Cursor CLI 2026.12.23 takes a "branch, tag, or commit" for a marketplace, and it looks up a `ref` among the branches and the tags.
+- If **Enable Auto Refresh** of a team marketplace notices a release. It follows the branch that was imported, which is `master`, and a release does not change `master`. Until this is known, the admin selects **Refresh** after a release.
 - How a user of the app updates a repo that they imported. In the CLI it is `agent plugin marketplace update <name>`.
-- If the public marketplace accepts an entry with a tag, and how long the review takes.
+- If the public marketplace accepts an entry with a branch, and how long the review takes.

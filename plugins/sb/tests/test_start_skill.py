@@ -30,7 +30,7 @@ class StartSkillTest(unittest.TestCase):
         self.assertEqual(found, set(start_skill.OTHER_SKILLS) | {"skill-cook"})
 
     def test_other_names_and_paths_are_refused(self):
-        for name in ("skill-cook", "../skill-plan", "/tmp/skill-plan", ""):
+        for name in ("skill-cook", "../skill-plan", "/skill-plan", ""):
             with self.assertRaises(SystemExit):
                 self.run_script(name)
 

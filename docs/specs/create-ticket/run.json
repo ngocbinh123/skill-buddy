@@ -3,111 +3,99 @@
     "plan": {
       "by": "model",
       "date": "2026-12-27",
-      "fingerprint": "65b4cad8ffa9bc1874457f110a7599d4c4e970820926e1c0b134ea1d438538b4",
-      "session": "34bfa2470223"
+      "fingerprint": "84eddab69fe73d874637b2be3c60d385e346089a4b6f4b5b2fb077d2446e69fd",
+      "session": "d27c568f3dc0"
     },
     "pull-request": {
       "by": "user",
       "date": "2026-12-27",
-      "files": "6e49d9b6a1672fdf196f25dd6de21c0205cd236ad74a8cfe172ef3928f2b84f4",
-      "fingerprint": "6e7e3884ee00ea9947ffe8712e6a3a07907ac652e4f3b15f1d9a5d3fc6fbb45f",
-      "session": "34bfa2470223"
+      "files": "af0c764542941cfa98f4ace5f4521ff42c38322fd942ea1fb201efb4ae86ab77",
+      "fingerprint": "61b7c5c8ec9368e2ca7db726fcef347187c1b1abfd4b2754229e1728f2c807a3",
+      "session": "d27c568f3dc0"
     },
     "result": {
       "by": "model",
       "date": "2026-12-27",
-      "fingerprint": "6e7e3884ee00ea9947ffe8712e6a3a07907ac652e4f3b15f1d9a5d3fc6fbb45f",
-      "session": "34bfa2470223"
+      "fingerprint": "61b7c5c8ec9368e2ca7db726fcef347187c1b1abfd4b2754229e1728f2c807a3",
+      "session": "d27c568f3dc0"
     },
     "spec": {
       "by": "model",
       "date": "2026-12-27",
-      "fingerprint": "9862f07a9d041b188245ee9768b09bc0512299c1a00cac46deea32b4cc04a8f6",
-      "session": "34bfa2470223"
+      "fingerprint": "cc0579c832ff43f49a44079bfb94afe4ed190d1f7c9d411880b11711435268a9",
+      "session": "d27c568f3dc0"
     }
   },
-  "changes_by_model": 0,
+  "changes_by_model": 1,
   "check_again": [],
   "decisions": [
     {
-      "choice": "sb, so the user types /sb:create-ticket",
-      "point": "Plugin of the skill",
-      "reason": "The project owner wants one prefix only"
+      "choice": "The run belongs to create-ticket, and one phase of its plan covers the spec of estimate-story-point",
+      "point": "One run for two specs",
+      "reason": "A run has one spec, and the ticket changes both skills in one point"
     },
     {
-      "choice": "plugins/sb/evals, with IDs from E63 on",
-      "point": "Place of the evals",
-      "reason": "All cases of the plugin lie in one folder, so an ID must not be used twice"
+      "choice": "Keep model: haiku, and name sonnet for the agent only if the tool offers exactly this name",
+      "point": "How the model is chosen in every tool",
+      "reason": "It needs no list of tools or model IDs, so it also holds for tools that come later, and Claude Code stays as it is"
     },
     {
-      "choice": "A new folder in the temporary folder of the system",
-      "point": "Place of the drafts",
-      "reason": "Nothing can be committed by accident, and the ticket asks only for Markdown files"
+      "choice": "Not done",
+      "point": "A list of models for each tool in SKILL.md",
+      "reason": "IDs change and depend on the account, and the list would have to grow with every tool"
     },
     {
-      "choice": "The release archive in a pinned version with a checked checksum, into the folder of the user, on all three systems",
-      "point": "How the GitHub CLI is installed",
-      "reason": "INSTALL-3 asks for a pinned version and no sudo; the official packages for Linux need sudo"
+      "choice": "Not done",
+      "point": "Start the whole skill in an agent on a small model where the field model is ignored",
+      "reason": "It costs a second agent for a task of 10 to 20 seconds, and the questions of manual could not be asked in it"
     },
     {
-      "choice": "Haiku through the front matter, and an agent on Sonnet for an analysis",
-      "point": "Model",
-      "reason": "Claude Code sets the model of a skill only when the user types its name, so other cases run on the model of the session"
+      "choice": "Not done, the agent uses the model of the chat",
+      "point": "A stronger model for the analysis in Cursor",
+      "reason": "The docs say that a named model of another company can cost extra, and nobody asked the user"
     },
     {
-      "choice": "The rule of the repo",
-      "point": "Prefix of a ticket that is about neither a skill nor an agent",
-      "reason": "The ticket names only [Skill] and [Agent], and this repo has other kinds of work too"
+      "choice": "The README of sb says it for each tool, and the report of create-ticket says it if the analysis did not run on Sonnet",
+      "point": "How the user learns which model runs",
+      "reason": "A line in every answer would make both skills longer and slower"
     },
     {
-      "choice": "The script creates it",
-      "point": "A label that is absent in the repo",
-      "reason": "The ticket asks for the label on every ticket, and priority:high and priority:low do not exist here yet"
+      "choice": "The skill waits for the agent in the same answer and prefers the foreground",
+      "point": "The agent runs in the background in Claude Code",
+      "reason": "A test showed that after an agent in the background the model of the chat writes the ticket, not Haiku"
     },
     {
-      "choice": "Not set, and said to the user",
-      "point": "Milestone",
-      "reason": "The ticket does not ask for it"
+      "choice": "Done in the build without a new plan: E85 and E87 run again, the times of E63 to E68 go into the benchmark, and E90 runs again after the trial",
+      "point": "Two Medium findings about the plan",
+      "reason": "They only add checks to the last two phases"
     },
     {
-      "choice": "A bug needs the parts for a bug instead of goal, scope and acceptance criteria",
-      "point": "ISSUE-2 also changes",
-      "reason": "The form for a bug in the ticket has none of these parts, so the rule and the skill would contradict each other"
+      "choice": "The spec now says that the default is normally the model of the chat, and the results of the evals stay valid",
+      "point": "The model of an agent in Cursor",
+      "reason": "The docs of Cursor name exceptions, for example older plans. Only this word changed, not what the skill does"
     },
     {
-      "choice": "The script refuses such a draft, and the skill always writes these three parts",
-      "point": "Finding F1 of the spec: a feature or a task could lack a goal, a scope or acceptance criteria",
-      "reason": "They follow from every request, and ISSUE-2 needs them"
+      "choice": "They stay open, and the benchmark says step by step how the project owner can test them",
+      "point": "The criteria that need a run in Cursor",
+      "reason": "There is no login for Cursor in this session, and going around a login is not allowed"
     },
     {
-      "choice": "Not run again",
-      "point": "E67 and E68 ran once, before the last change of the skill",
-      "reason": "The change touches the type of a ticket, the list in manual and the text about Jira, not these cases"
-    },
-    {
-      "choice": "Accepted",
-      "point": "A trial ticket took 34 seconds",
-      "reason": "The skill read the rule for titles of the repo first; the limit of the ticket is for the plain cases, and these took 11 to 21 seconds"
-    },
-    {
-      "choice": "Only read, with 5 calls in 3.6 seconds",
-      "point": "Real GitHub in the tests",
-      "reason": "The project owner wants no test ticket; the first real tickets show the full time"
+      "choice": "Not changed",
+      "point": "SKILL.md of estimate-story-point",
+      "reason": "It already has model: haiku, names no tool, starts no agent, and runs on Haiku in a chat on another model"
     }
   ],
   "files_written": [
-    "README.md",
-    "docs/architecture/overview.architecture.md",
     "docs/index.html",
-    "docs/rules/installation.rule.md",
-    "docs/rules/issues.rule.md",
     "docs/specs/create-ticket/benchmark.md",
     "docs/specs/create-ticket/plan-validation.md",
     "docs/specs/create-ticket/plan.md",
     "docs/specs/create-ticket/run.json",
     "docs/specs/create-ticket/spec.md",
     "docs/specs/create-ticket/validation.md",
-    "docs/templates/issue.template.md",
+    "docs/specs/estimate-story-point/benchmark.md",
+    "docs/specs/estimate-story-point/spec.md",
+    "docs/specs/estimate-story-point/validation.md",
     "plugins/sb/README.md",
     "plugins/sb/evals/E63-ticket-for-a-feature.md",
     "plugins/sb/evals/E64-ticket-for-a-task.md",
@@ -123,18 +111,12 @@
     "plugins/sb/evals/E74-proposed-solution-on-sonnet.md",
     "plugins/sb/evals/E75-unit-tests-of-create-ticket.md",
     "plugins/sb/evals/E76-rules-and-documents.md",
-    "plugins/sb/skills/create-ticket/SKILL.md",
-    "plugins/sb/skills/create-ticket/scripts/create_tickets.py",
-    "plugins/sb/skills/create-ticket/scripts/drafts.py",
-    "plugins/sb/skills/create-ticket/scripts/github_cli.py",
-    "plugins/sb/tests/support.py",
-    "plugins/sb/tests/test_copies.py",
-    "plugins/sb/tests/test_create_tickets.py",
-    "plugins/sb/tests/test_drafts.py",
-    "plugins/sb/tests/test_github_cli.py",
-    "plugins/sb/tests/test_health_check.py",
-    "plugins/sb/tests/test_hints.py",
-    "plugins/sb/tests/test_start_skill.py"
+    "plugins/sb/evals/E85-suggested-after-a-new-ticket.md",
+    "plugins/sb/evals/E87-documents-name-the-skill.md",
+    "plugins/sb/evals/E88-tool-without-sonnet.md",
+    "plugins/sb/evals/E89-chat-on-a-large-model.md",
+    "plugins/sb/evals/E90-documents-name-the-model.md",
+    "plugins/sb/skills/create-ticket/SKILL.md"
   ],
   "mode": "auto",
   "name": "create-ticket",
@@ -142,23 +124,23 @@
   "phases": {
     "P1": {
       "date": "2026-12-27",
-      "evals": [],
-      "plan": "65b4cad8ffa9bc1874457f110a7599d4c4e970820926e1c0b134ea1d438538b4",
+      "evals": [
+        "E74",
+        "E88",
+        "E89"
+      ],
+      "plan": "84eddab69fe73d874637b2be3c60d385e346089a4b6f4b5b2fb077d2446e69fd",
       "tool": "Claude"
     },
     "P2": {
       "date": "2026-12-27",
-      "evals": [],
-      "plan": "65b4cad8ffa9bc1874457f110a7599d4c4e970820926e1c0b134ea1d438538b4",
+      "evals": [
+        "E90"
+      ],
+      "plan": "84eddab69fe73d874637b2be3c60d385e346089a4b6f4b5b2fb077d2446e69fd",
       "tool": "Claude"
     },
     "P3": {
-      "date": "2026-12-27",
-      "evals": [],
-      "plan": "65b4cad8ffa9bc1874457f110a7599d4c4e970820926e1c0b134ea1d438538b4",
-      "tool": "Claude"
-    },
-    "P4": {
       "date": "2026-12-27",
       "evals": [
         "E63",
@@ -172,18 +154,10 @@
         "E71",
         "E72",
         "E73",
-        "E74",
-        "E75"
-      ],
-      "plan": "65b4cad8ffa9bc1874457f110a7599d4c4e970820926e1c0b134ea1d438538b4",
-      "tool": "Claude"
-    },
-    "P5": {
-      "date": "2026-12-27",
-      "evals": [
+        "E75",
         "E76"
       ],
-      "plan": "65b4cad8ffa9bc1874457f110a7599d4c4e970820926e1c0b134ea1d438538b4",
+      "plan": "84eddab69fe73d874637b2be3c60d385e346089a4b6f4b5b2fb077d2446e69fd",
       "tool": "Claude"
     }
   },
@@ -192,73 +166,87 @@
     "result": 0,
     "spec": 0
   },
-  "session": "34bfa2470223",
+  "session": "d27c568f3dc0",
   "steps": [
     {
       "date": "2026-12-27",
-      "fingerprint": "700bd127cea05904320f14040e1a530198261550a033c1eab7fcaad664b7ba90",
+      "fingerprint": "454932f4d3eda6a9d3a3bad4e11dbe82d4b95398f0c48c0c3a250efac323edcf",
       "result": "passed",
       "skill": "skill-brainstorm",
       "subject": "spec"
     },
     {
       "date": "2026-12-27",
-      "fingerprint": "700bd127cea05904320f14040e1a530198261550a033c1eab7fcaad664b7ba90",
-      "result": "failed",
-      "skill": "skill-validate",
-      "subject": "spec"
-    },
-    {
-      "date": "2026-12-27",
-      "fingerprint": "9862f07a9d041b188245ee9768b09bc0512299c1a00cac46deea32b4cc04a8f6",
+      "fingerprint": "c6b0871eb89e0b14058538ba642afae3347beef18b614987a01dd8c3eb29ee23",
       "result": "passed",
       "skill": "skill-brainstorm",
       "subject": "spec"
     },
     {
       "date": "2026-12-27",
-      "fingerprint": "9862f07a9d041b188245ee9768b09bc0512299c1a00cac46deea32b4cc04a8f6",
+      "fingerprint": "49f3796af44c5c07b8f4791219129f3e7acb15d68f7aecaea02f95e4718d87f3",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "49f3796af44c5c07b8f4791219129f3e7acb15d68f7aecaea02f95e4718d87f3",
       "result": "passed",
       "skill": "skill-validate",
       "subject": "spec"
     },
     {
       "date": "2026-12-27",
-      "fingerprint": "ad9da1ab01bd2ebf0082ef211b493a67f83c16f0fae4cd80888f205c4e1bd7dc",
+      "fingerprint": "867c20f9016096d979e96163985bfa9e3a28341039e35c26d6e40f53b03261d3",
       "result": "passed",
       "skill": "skill-plan",
       "subject": "plan"
     },
     {
       "date": "2026-12-27",
-      "fingerprint": "ad9da1ab01bd2ebf0082ef211b493a67f83c16f0fae4cd80888f205c4e1bd7dc",
-      "result": "failed",
+      "fingerprint": "867c20f9016096d979e96163985bfa9e3a28341039e35c26d6e40f53b03261d3",
+      "result": "passed",
       "skill": "skill-validate",
       "subject": "plan"
     },
     {
       "date": "2026-12-27",
-      "fingerprint": "65b4cad8ffa9bc1874457f110a7599d4c4e970820926e1c0b134ea1d438538b4",
+      "fingerprint": "cc0579c832ff43f49a44079bfb94afe4ed190d1f7c9d411880b11711435268a9",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "cc0579c832ff43f49a44079bfb94afe4ed190d1f7c9d411880b11711435268a9",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "84eddab69fe73d874637b2be3c60d385e346089a4b6f4b5b2fb077d2446e69fd",
       "result": "passed",
       "skill": "skill-plan",
       "subject": "plan"
     },
     {
       "date": "2026-12-27",
-      "fingerprint": "65b4cad8ffa9bc1874457f110a7599d4c4e970820926e1c0b134ea1d438538b4",
+      "fingerprint": "84eddab69fe73d874637b2be3c60d385e346089a4b6f4b5b2fb077d2446e69fd",
       "result": "passed",
       "skill": "skill-validate",
       "subject": "plan"
     },
     {
       "date": "2026-12-27",
-      "fingerprint": "6e7e3884ee00ea9947ffe8712e6a3a07907ac652e4f3b15f1d9a5d3fc6fbb45f",
+      "fingerprint": "61b7c5c8ec9368e2ca7db726fcef347187c1b1abfd4b2754229e1728f2c807a3",
       "result": "passed",
       "skill": "skill-verify",
       "subject": "result"
     }
   ],
-  "ticket": 65,
+  "ticket": 83,
   "tokens": [
     {
       "step": "verify",

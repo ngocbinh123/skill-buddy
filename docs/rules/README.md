@@ -11,7 +11,7 @@ A rule says what must or must not happen, so that someone else can tell if it wa
 | ID and name | Use the ID to refer to the rule, for example `BRANCH-1`. An ID never changes its meaning. |
 | Rule | What must or must not happen |
 | Why | The problem it prevents |
-| Check | `Script` if there is one correct answer, `Review` if a person must judge. Not every script exists yet. Some do, for example `documents.py` of `sb` and the check `tests`. |
+| Check | `Script` if there is one correct answer, `Review` if a person must judge. Not every script exists yet. Some do, for example `documents.py` of `sb` and the checks `tests` and `security`. |
 | Good, Bad | One example each. Examples explain the rule. They do not describe features that exist. |
 
 A rule is not a template. A template is a form to fill in.
@@ -50,6 +50,8 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [PROCESS-4](process.rule.md#process-4-docs-first) | Docs first | Review |
 | [PROCESS-5](process.rule.md#process-5-everything-can-be-traced) | Everything can be traced | Script |
 | [PROCESS-6](process.rule.md#process-6-no-old-approvals) | No old approvals | Script |
+| [PROCESS-7](process.rule.md#process-7-one-ticket-one-session) | One ticket, one session | Review |
+| [PROCESS-8](process.rule.md#process-8-session-name) | Session name | Script |
 | [ISSUE-1](issues.rule.md#issue-1-ticket-first) | Ticket first | Script |
 | [ISSUE-2](issues.rule.md#issue-2-one-issue-one-deliverable) | One issue, one deliverable | Review |
 | [ISSUE-3](issues.rule.md#issue-3-title) | Title | Script |
@@ -71,6 +73,8 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [PR-5](pull-requests.rule.md#pr-5-before-review) | Before review | Script |
 | [PR-6](pull-requests.rule.md#pr-6-review) | Review | Review |
 | [PR-7](pull-requests.rule.md#pr-7-no-ai-signature) | No AI signature | Script |
+| [PR-8](pull-requests.rule.md#pr-8-one-commit) | One commit | Script |
+| [PR-9](pull-requests.rule.md#pr-9-check-every-acceptance-criterion) | Check every acceptance criterion | Review |
 | [CODE-1](coding.rule.md#code-1-scripts-before-ai) | Scripts before AI | Review |
 | [CODE-2](coding.rule.md#code-2-run-anywhere) | Run anywhere | Script |
 | [CODE-3](coding.rule.md#code-3-python-39-standard-library-only) | Python 3.9+ standard library only | Script |
@@ -106,6 +110,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [INSTALL-3](installation.rule.md#install-3-safe-installers) | Safe installers | Review |
 | [RELEASE-1](releases.rule.md#release-1-the-owner-starts-every-release) | The owner starts every release | Script |
 | [RELEASE-2](releases.rule.md#release-2-tag) | Tag | Script |
+| [RELEASE-3](releases.rule.md#release-3-one-release-for-every-tool) | One release for every tool | Script |
 | [WRITE-1](writing.rule.md#write-1-project-language-is-english) | Project language is English | Review |
 | [WRITE-2](writing.rule.md#write-2-plain-words) | Plain words | Review |
 | [WRITE-3](writing.rule.md#write-3-do-not-invent) | Do not invent | Review |

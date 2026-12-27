@@ -26,5 +26,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 0 of 1 runs passed. The links were there, but no label, type or status |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 1 of 1 runs passed, 49 seconds |
+| After build | Claude | Pass | 2026-12-27 | After #83: 1 of 1 runs passed, 31 seconds. Before #83: 1 of 1 runs passed, 49 seconds |
 | After build | Cursor | Not run | | No login for Cursor |

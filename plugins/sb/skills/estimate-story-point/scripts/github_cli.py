@@ -103,7 +103,7 @@ def system_key(system: str, machine: str) -> str:
 
 
 def download(address: str) -> bytes:
-    with urllib.request.urlopen(address, timeout=DOWNLOAD_SECONDS) as answer:
+    with urllib.request.urlopen(address, timeout=DOWNLOAD_SECONDS) as answer:  # an https address of RELEASE  # nosec B310
         return answer.read()
 
 
@@ -148,7 +148,7 @@ def install() -> str:
     try:
         with os.fdopen(handle, "wb") as file:
             file.write(content)
-        os.chmod(draft, 0o755)
+        os.chmod(draft, 0o755)  # a program must be executable  # nosec B103
         if not runs(Path(draft)):
             raise InstallError("The program does not run on this computer, so it was removed again.")
         os.replace(draft, target)

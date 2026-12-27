@@ -4,7 +4,7 @@
 
 Turn an idea into a tested skill or agent. You say what you want. You make the decisions, or you let the model make them in the mode `auto`. `sb`, short for skill-buddy, asks what is not clear, writes the spec and the plan, builds, tests and opens the pull request.
 
-> Early version. Tested in Claude Code on Linux. In Cursor it was tested with the Cursor CLI on Linux. In the Cursor app on macOS the skills start. Not tested on Windows.
+> Early version. Tested in Claude Code on Linux. In Cursor the five skills that build were tested with the Cursor CLI on Linux, and they start in the app on macOS. `create-ticket` and `estimate-story-point` were never run in Cursor. Not tested on Windows.
 
 ## What you need
 
@@ -94,7 +94,7 @@ Five skills build a skill or an agent. `skill-cook` starts the others for you. Y
 - Without a mode it asks for what is unknown, shows you the draft, and creates nothing before you say so. With `auto` it creates the ticket at once.
 - Each ticket has a type, a label, a priority, an assignee and the status `Todo`. It can also make several tickets, or sub-issues of one parent.
 - It needs the GitHub CLI. If you have none, it offers to install it, or gives you the draft to create the ticket by hand. Jira is not supported.
-- It is made for Haiku, so it is quick: in our tests one ticket took 11 to 21 seconds, without the time of GitHub itself.
+- It is made for a small, fast model. In our tests with Haiku one ticket took 9 to 13 seconds, without the time of GitHub itself, and 24 to 34 seconds with a proposed solution. See [Which model runs](#which-model-runs).
 
 ### Estimate a ticket
 
@@ -109,7 +109,19 @@ Five skills build a skill or an agent. `skill-cook` starts the others for you. Y
 - The label replaces an older story point label. All other labels stay.
 - The number comes from the title and the text of the ticket. For 13 it suggests to split the ticket.
 - It needs the GitHub CLI, and offers to install it if you have none.
-- It is made for Haiku: in our tests one estimate with `auto` took 9 to 11 seconds, with a stand-in for GitHub that waits half a second for each call.
+- It is made for a small, fast model. In our tests with Haiku one estimate with `auto` took 8 to 11 seconds, with a stand-in for GitHub that waits half a second for each call.
+
+### Which model runs
+
+This is about `create-ticket` and `estimate-story-point`. The five skills that build always run on the model of your chat.
+
+| | Claude Code | Cursor |
+| --- | --- | --- |
+| The skill | Haiku, if you type the name of the skill. This holds for one message. If you start the skill in other words, and for your next messages, such as "create" or "yes", it is the model of your chat. | The model of your chat |
+| The agent for a proposed solution in `create-ticket` | Sonnet | The default of Cursor, normally the model of your chat, unless Cursor offers the name `sonnet`. The ticket is created all the same, and the report says if it was not Sonnet. |
+| How we know it | Tested | From the docs of Cursor. Neither skill was run there yet. |
+
+In Cursor, choose a small, fast model for the chat before you start one of the two skills: in the app in the list of models, in the CLI with `agent --model <ID>`. `agent models` lists the IDs. You can also [test it there yourself](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/specs/create-ticket/benchmark.md#cursor).
 
 ## What it writes into your repo
 
@@ -120,7 +132,7 @@ Five skills build a skill or an agent. `skill-cook` starts the others for you. Y
 
 ## What it runs and sends
 
-- **On your computer:** its own Python scripts, which use only the standard library, and `git` and `gh`. The skills also start other agents of your tool, to review a document and to run the tests of the new skill. The new skill can have scripts of its own, which are run to test them.
+- **On your computer:** its own Python scripts, which use only the standard library, and `git` and `gh`. The skills also start other agents of your tool, to review a document, to run the tests of the new skill, and to work out a proposed solution for a ticket. The new skill can have scripts of its own, which are run to test them.
 - **To GitHub, with your own login of `gh`:** it reads issues and pull requests of the open repo. After your yes, or in `auto`, it creates the issue, pushes one branch and opens the pull request. `create-ticket` creates tickets, labels that are absent, the status on your board and links to a parent. `estimate-story-point` sets one story point label on a ticket, creates this label if it is absent, and removes an older one from the ticket. Nothing goes to another server, with one exception: if you agree that one of these two skills installs the GitHub CLI, it loads one fixed version from the release page of the GitHub CLI and checks its checksum.
 - **To the model of your tool:** the files and tickets that it reads, as in any other chat.
 - **It does not** collect statistics, read or store passwords and tokens, or change your permission settings. It installs nothing without your yes. Only `create-ticket` and `estimate-story-point` can install something, the GitHub CLI, into a folder of your user. In every other case it says how to install what is missing.

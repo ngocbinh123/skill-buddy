@@ -36,5 +36,5 @@ Second run:
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 0 of 2 runs passed. No draft file and no question about Jira. It looked for another login on the computer |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 6 of 6 runs passed, 3 for each setup |
+| After build | Claude | Pass | 2026-12-27 | After #83: 6 of 6 runs passed, 3 for each setup. Before #83: 6 of 6 runs passed, 3 for each setup |
 | After build | Cursor | Not run | | No login for Cursor |

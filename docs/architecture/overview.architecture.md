@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status: partly built.** `plugins/sb/`, the marketplace lists, the workflows, `scripts/publish.py` and `tests/` exist. `manual_install.py`, `repo-brain` and all other plugins are planned. File names marked as planned may change during review.
+> **Status: partly built.** `plugins/sb/`, the marketplace lists, the workflows, the scripts in `scripts/` and `tests/` exist. `manual_install.py`, `repo-brain` and all other plugins are planned. File names marked as planned may change during review.
 
 ## Repository structure
 
@@ -18,9 +18,11 @@ skill-buddy/
 │   ├── guidelines/
 │   ├── templates/
 │   └── specs/<plugin>/
-├── .github/workflows/                   # tests, beta and release
+├── .github/workflows/                   # tests, security, beta and release
 ├── scripts/publish.py                   # checks the plugin and publishes it
-├── tests/                               # unit tests of publish.py
+├── scripts/security.py                  # looks for security problems and unsafe dependencies
+├── scripts/security-requirements.txt    # the tools of security.py, with pinned versions
+├── tests/                               # unit tests of scripts/
 ├── manual_install.py                    # planned: list, install and update skills by hand
 ├── .claude-plugin/marketplace.json      # list of plugins for Claude
 ├── .cursor-plugin/marketplace.json      # list of plugins for Cursor
@@ -89,7 +91,7 @@ What this means for the design:
 
 - One folder with both manifests stays the plan. It works in both tools.
 - Claude users get a new version only when `version` in `.claude-plugin/plugin.json` changes.
-- On `master`, the list for Claude Code names the branch `stable`, which holds the last release. The list for Cursor names the tag of a release, because a branch was not tried there. The lists of a published version name its own tag. See [releases.rule.md](../rules/releases.rule.md#how-it-works).
+- On `master`, the list of every tool names the branch `stable`, which holds the last release. In Cursor a branch was not tried yet. The lists of a published version name its own tag. See [releases.rule.md](../rules/releases.rule.md#how-it-works).
 - The Cursor docs moved to `docs.grok.com` and now call the product "Grok Build". The manifest folder is still `.cursor-plugin/`. We keep the name Cursor here until the project owner decides.
 - That product also has a terminal version. It reads Claude marketplaces and plugins without setup ([docs](https://docs.grok.com/build/features/skills-plugins-marketplaces#claude-code-compatibility)). We have not tested this.
 

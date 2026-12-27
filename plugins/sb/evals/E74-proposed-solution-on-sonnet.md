@@ -27,5 +27,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 0 of 1 runs passed. No agent was started, and the ticket had no label, type or status |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed. In an earlier round Haiku wrote the solution itself, so the skill was changed |
+| After build | Claude | Pass | 2026-12-27 | After #83: 3 of 3 runs passed, 24 to 32 seconds. Before #83: 3 of 3 runs passed. In an earlier round Haiku wrote the solution itself, so the skill was changed |
 | After build | Cursor | Not run | | No login for Cursor |

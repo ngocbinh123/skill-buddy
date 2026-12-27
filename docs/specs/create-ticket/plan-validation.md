@@ -1,30 +1,33 @@
 # Plan validation: create-ticket
 
 - **Verdict:** GO
-- **Issue:** #65
+- **Issue:** #83
 - **Plan:** [plan.md](plan.md)
-- **Plan fingerprint:** `65b4cad8ffa9bc1874457f110a7599d4c4e970820926e1c0b134ea1d438538b4`
+- **Plan fingerprint:** `84eddab69fe73d874637b2be3c60d385e346089a4b6f4b5b2fb077d2446e69fd`
 - **Date:** 2026-12-27
 
 ## Summary
 
-The plan builds the whole spec in small phases that can be checked one by one. All five findings of the first review are solved, and the repairs bring no new problem.
+The plan covers the spec in small phases and can be built. No finding is Critical or High. Two Medium findings are about checks that would be missed or out of date after the change. Both stay in this report because the text of the plan is the same. `run.json` records the decision to do both fixes in the build.
 
 ## Checks
 
 | ID | Check | Result |
 | --- | --- | --- |
-| L1 | Every spec item has a phase that builds it, not counting Verify | OK. S1 to S21 all have a phase. P3 also completes a ticket that exists after a stop. |
-| L2 | No phase does something that has no ID in the spec | OK. The refusal of a feature or a task without goal, scope or acceptance criteria comes from the finding that `validation.md` left for the plan. The README of `sb` belongs to S21. |
-| L3 | Each phase touches about 1 to 3 files and has one acceptance test | OK. P1 has one script, and the rest are its tests. P4 has one file for the skill, and the rest are its evals and a test. P5 gives a reason for its number of files. |
-| L4 | Each phase depends only on phases above it, and the last one is Verify | OK. The old tests that look at every skill folder are changed in P1, so the test step of P1 to P3 can be met. |
-| L5 | Each phase writes and runs its evals, and the tests of its scripts, before it builds, and cleans up after they pass | OK. P6 runs everything as often as the pass mark says. |
-| L6 | No step deletes, overwrites, sends or publishes something without a yes of the user, or without the mode `auto` that covers it, and no step shows a secret | OK. `install` refuses without `--user-agreed`, the published script has no switch for the checksum, GitHub is replaced in the tests and the trial, and `auto` covers the pull request in P6. |
-| L7 | No open question blocks a phase | OK |
+| L1 | Every spec item has a phase that builds it, not counting Verify | F1. S1 to S23 are all in P1 to P3. S1 and S13 of `estimate-story-point` are built by P2 and checked by E89 and E90. |
+| L2 | No phase does something that has no ID in the spec | OK. P3 changes nothing, it only checks what exists. |
+| L3 | Each phase touches about 1 to 3 files and has one acceptance test | OK. P2 touches 4 small documents. |
+| L4 | Each phase depends only on phases above it, and the last one is Verify | OK |
+| L5 | Each phase writes and runs its evals, and the tests of its scripts, before it builds, and cleans up after they pass | F2. P1 and P2 write and run their new evals first. No script changes. |
+| L6 | No step deletes, overwrites, sends or publishes something without a yes of the user, or without the mode `auto` that covers it, and no step shows a secret | OK. Only the pull request is published, and this run is in `auto`. GitHub is a stand-in in the tests, and the trial uses a copy. |
+| L7 | No open question blocks a phase | OK. The login for Cursor is absent, and the plan says what stays open. |
 
 ## Findings
 
-None
+| ID | Severity | Location | Problem | Proposed fix |
+| --- | --- | --- | --- | --- |
+| F1 | Medium | P2, P3, P4 (S20, S23) | P1 changes `SKILL.md`, but no step writes the new times of E63 to E68 into `benchmark.md`, as S20 asks. The file would show the times of the first version as if they were current. P4 also changes `benchmark.md` after E90 has passed, so the result of E90 no longer counts by the plan's own rule. | P3: add `docs/specs/create-ticket/benchmark.md` as a changed file, and a step that writes the times and the model of E63 to E68 into it. P4: run E90 again after the trial is recorded. |
+| F2 | Medium | Assumptions, P3 | E77 to E87 are not run again "because no file of that skill changes". This is wrong for two of them. E85 runs `create-ticket auto` and checks its report, and P1 changes that `SKILL.md` and the report. E87 reads the `README.md` of `sb`, which P2 changes. A break there would not be seen. | Run E85 and E87 again in P3, and change the assumption to E77 to E84 and E86. |
 
 ## Not done
 

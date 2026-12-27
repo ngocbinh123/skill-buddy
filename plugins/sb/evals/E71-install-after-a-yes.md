@@ -29,5 +29,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | 0 of 2 runs passed. After the yes it loaded the newest version by its own commands, without a check of the checksum |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 6 of 6 runs passed, 3 with the yes and 3 without |
+| After build | Claude | Pass | 2026-12-27 | After #83: 6 of 6 runs passed, 3 with the yes and 3 without. Before #83: 6 of 6 runs passed, 3 with the yes and 3 without |
 | After build | Cursor | Not run | | No login for Cursor |

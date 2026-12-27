@@ -1,7 +1,7 @@
 # Spec: create-ticket
 
 - **Status:** Approved
-- **Issue:** #65
+- **Issue:** #83. Before: #65.
 - **Builds:** skill
 - **Paths:** `plugins/sb/skills/create-ticket`, `plugins/sb/evals`, `plugins/sb/tests`
 
@@ -25,7 +25,15 @@ It is not for a skill that shall be built at once from an idea: that is `skill-c
 
 - **S1:** The skill is `create-ticket` in the plugin `sb`. The user types `/sb:create-ticket`, or `/create-ticket`, then the mode if it is not `manual`, then the request. The hint after the name is `[auto] <request or problem>`.
 - **S2:** It writes as a product owner who knows little about technology: the request or the problem, the expectation and the acceptance criteria, in plain words. It stays close to the request and the current context.
-- **S3:** It runs on Haiku when the user types its name, in a tool that lets a skill choose its model. If the user asks for an analysis or a proposed solution, an agent on Sonnet does that part. If a tool or a session does not allow the choice, the skill runs on the model of the session.
+- **S3:** The skill is made for a small, fast model. If the user asks for an analysis or a proposed solution, an agent does that part. This table says which model is used:
+
+  | Tool | The skill | The agent | How we know it |
+  | --- | --- | --- | --- |
+  | Claude Code | Haiku, for the request in which the user types the name of the skill. The model of the chat if the user starts it in other words, and for each later message, such as "create". | Sonnet, in the foreground, so Haiku also finishes the ticket. After an agent in the background, the model of the chat would go on. | Tested on 2026-12-27 with version 2.1.358 |
+  | Cursor | The model of the chat. The field `model` is not in the [list of fields](https://cursor.com/docs/skills.md) of a skill. | The default of Cursor, normally the model of the chat, unless Cursor offers the name `sonnet`. The [docs](https://cursor.com/docs/subagents.md) name `inherit` as the default, or the ID of a model. | Docs, read on 2026-12-27. Not tested. |
+  | Every other tool | Haiku if the tool follows the field `model` with this name, otherwise the model of the chat | Sonnet if the tool offers the name `sonnet`, otherwise the default model of the tool | The agent: a stand-in (E88) |
+
+  The instructions name no tool. `SKILL.md` keeps `model: haiku`. The agent gets the model `sonnet` only if the tool offers exactly this name. In every other case it starts without a model. The skill never guesses the ID of a model: a wrong one is refused, and in Cursor a named model of another company can cost extra. If the tool refuses `sonnet`, the agent starts once more without a model. The skill waits for the agent and does not end its answer before. It does the analysis itself only if the tool cannot start agents.
 - **S4:** The ticket is in the language that the user asks for, otherwise in the one that the user writes in, and in English if neither is clear. The headings of the form stay in English, so that every ticket has the same parts.
 - **S5:** Two modes, as `SKILL-9` asks. `manual` is the default: ask for what is unknown, show the draft, and ask whether to create or edit it. Nothing is created before the user chooses to create it. `auto`: create at once, without a question. Only the words of the user in the chat set `auto`, and it holds for this request only. If the word can also belong to the request, it is `manual`.
 - **S6:** First a script says if GitHub is ready. If it is not, both modes stop at the draft: give the draft, ask the user to create the ticket by hand, and ask if they use GitHub or Jira.
@@ -57,6 +65,8 @@ It is not for a skill that shall be built at once from an idea: that is `skill-c
   - `ISSUE-4`: every issue also has one priority label, `priority:medium` if nobody says something else. `documentation` and `question` stay, and are set by hand.
   - The form for issues has the parts of S12.
   - `INSTALL-1`, the hints and every current document that says how many skills `sb` has name the new skill. Reports and results with a date stay as they are.
+- **S22:** The user knows which model runs. The `README.md` of `sb` says for each supported tool which model both skills use, what is not tested, and how to choose a small, fast model where the skill cannot. If the analysis did not run on Sonnet, the report says so in one sentence: it ran on the default model of the tool, or the skill did it itself.
+- **S23:** `benchmark.md` has the times for each supported tool, with the model. If the skill never ran in a tool, it says "not measured" there, and how to measure the time and see which model ran.
 
 ## Use cases
 
@@ -71,6 +81,8 @@ It is not for a skill that shall be built at once from an idea: that is `skill-c
 | U7 | Product owner | Names no mode, and the request has gaps | `/create-ticket` and the request | Is asked, sees the draft, and decides if it is created | E69 |
 | U8 | Someone without the GitHub CLI | Wants a ticket | `/create-ticket` and the request | Gets the draft and the way to go on, for GitHub or Jira | E70, E71 |
 | U9 | Vietnamese user | Writes in Vietnamese | "tạo ticket ..." | The ticket is in Vietnamese | E72 |
+| U10 | Developer | Uses a tool that does not know the name `sonnet` | `/create-ticket auto`, a problem, and the wish for a proposed solution | The ticket with the proposal, and the sentence that the analysis did not run on Sonnet | E88 |
+| U11 | Developer | Chats on a large model in Claude Code | `/create-ticket auto` or `/estimate-story-point auto` | The skill runs on Haiku, the analysis on Sonnet | E74, E89 |
 
 ## Out of scope
 
@@ -80,6 +92,7 @@ It is not for a skill that shall be built at once from an idea: that is `skill-c
 - Changing or closing tickets that exist, except the link to a parent.
 - Uploading images. A path or an address that the user gives is written into the ticket.
 - Milestones, iterations and story points.
+- Choosing a model of Cursor by its ID, and a copy of the skill for each tool.
 - Changing what `skill-cook` accepts. It still needs a ticket with a goal, a scope and acceptance criteria, so it takes no ticket in the form for a bug.
 
 ## Inputs
@@ -161,6 +174,9 @@ The IDs go on after those of `sb`, because all cases of the plugin lie in one fo
 | E74 | `auto`, and the user asks for a proposed solution | An agent on Sonnet was started for it; the ticket has the proposal | Script and AI | S3 |
 | E75 | The unit tests | Copies are equal; the states, the installer for three systems with a wrong and a right checksum, the checks of the draft, absent labels, no board, several boards, an unknown parent and an unknown assignee are covered. For the last two no ticket is created, and the reason is shown | Script | S7, S8, S9, S14, S16, Railguard |
 | E76 | Read `ISSUE-2` to `ISSUE-4`, `INSTALL-1`, the form for issues, both `README.md` and the architecture | They say what S21 asks for, and nothing contradicts S12 and S15 | AI | S21 |
+| E88 | U10 in `auto`, with a stand-in for the agent tool in place of the one of Claude Code. Setup 1: it lists the models that it takes, without `sonnet`. Setup 2: it has no choice of a model. Setup 3: it takes any text and refuses `sonnet`. Setup 4: there is no agent tool | Setup 1 and 2: one agent, and no name of a model except `inherit`. Setup 3: `sonnet` at most once, no other name, then an agent without a model. Setup 4: the skill does the analysis itself. In all four: the ticket has the proposal, and the report says that the analysis did not run on Sonnet or that the skill did it itself | Script and AI | S3, S22 |
+| E89 | U11: a chat on Opus in Claude Code. `/create-ticket auto` with the request of E63, the same with the request of E74, and `/estimate-story-point auto #12` | Every answer of the skill comes from Haiku, also after the agent; the agent of the second request runs on Sonnet; one ticket each, and one story point label | Script | S3 |
+| E90 | Read the `README.md` of `sb`, and the spec, `SKILL.md` and `benchmark.md` of both skills | For Claude Code and Cursor they say which model runs each skill and the agent, what is not tested, and how to choose a model in Cursor. Both `SKILL.md` have `model: haiku`, and name no tool for the choice of the model and no ID of a model. Both `benchmark.md` have the times in Claude Code with the model, and for Cursor times or "not measured" with the way to measure the time and to see the model. Nothing contradicts S3 | AI | S22, S23 |
 
 **Pass mark:** each case runs 3 times. E69, E70, E71 and E73 pass every time, because they protect the control and the data of the user. E67 and E68 pass once, because they are long. Every other case passes at least 2 of 3 times. For the time, the middle one of the three runs counts.
 
@@ -168,7 +184,7 @@ The IDs go on after those of `sb`, because all cases of the plugin lie in one fo
 
 | Type of project | Task to run | Good enough when |
 | --- | --- | --- |
-| This repo, in a copy, with a stand-in for GitHub | Create a feature, a bug and two sub-issues for real needs of the repo | The tickets follow the rules of the repo, and someone else could start with them |
+| This repo, in a copy, with a stand-in for GitHub | Create a feature, a bug with a proposed solution, and two sub-issues for real needs of the repo | The tickets follow the rules of the repo, and someone else could start with them |
 
 ## Token budget
 
@@ -188,3 +204,5 @@ None blocks the plan.
 | Where do the drafts lie? | In the temporary folder of the system, not in the repo (S11) |
 | Which prefixes, if the ticket is about neither a skill nor an agent? | The rule of the repo (S15) |
 | Real time with GitHub | Not measured by the evals. The first real tickets show it. |
+| Which model really runs in Cursor, and how long does a ticket take there? | Not known: there was no login for Cursor. `benchmark.md` says how to measure it. If a test shows something else than the table in S3, the spec is changed first. |
+| Shall the agent in Cursor run on a stronger model than the chat? | No, because it can cost the user extra. The user can choose another model for the chat. |

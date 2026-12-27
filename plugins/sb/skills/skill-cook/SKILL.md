@@ -87,10 +87,13 @@ Read `docs/specs/<name>/spec.md` and `plan.md`. Work on one phase at a time, the
    - Anything else means: change nothing in the script, stop and ask.
 5. **Build the phase.** Only what the plan says.
 6. **Run the evals and tests again** and write down the results. All must pass. If one fails, repair the result, never the eval or the test. After each failed run: `run_log.py retry --ticket <number> --session <ID> --check <P>`. If `may_try_again` is false, stop, show what you tried, and ask.
-7. **Record the phase:** `run_log.py phase --ticket <number> --session <ID> --id <P> --tool Claude`. It checks the results in the eval files. Then commit.
-8. Say what was built, and which evals and tests failed before the build and pass now. Go on with `next`.
+7. **Clean up,** also after `repair` and `change-result`. Look at the files that this phase wrote or changed, and only at these: repeated code or text, unclear names, parts that nothing uses. The behavior, the evals and the expected results of the tests stay as they are.
+   - If you changed something, run the evals and tests of the phase again. If one fails, repair or undo the cleanup. It counts as a failed run of point 6.
+   - If nothing needs a cleanup, say so and go on.
+8. **Record the phase:** `run_log.py phase --ticket <number> --session <ID> --id <P> --tool Claude`. It checks the results in the eval files. Then commit.
+9. Say what was built, which evals and tests failed before the build and pass now, and what was cleaned up. Go on with `next`.
 
-After `repair` or `change-result`, run `run_log.py step --ticket <number> --session <ID> --skill skill-cook --subject result --result passed` instead of point 7, and commit.
+After `repair` or `change-result`, run `run_log.py step --ticket <number> --session <ID> --skill skill-cook --subject result --result passed` instead of point 8, and commit.
 
 **How to run an eval:** make the setup in a temporary copy, never in the user's files. Give the prompt to a fresh session or agent that has the result and does not know the expected result. Then answer each line of the expected result with yes or no. If no fresh session or agent is available, do it yourself and write that in the note. Never write a result that you did not see.
 

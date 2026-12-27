@@ -12,6 +12,7 @@
     }
   },
   "files_written": [
+    "docs/architecture/overview.architecture.md",
     "docs/specs/sb/plan-validation.md",
     "docs/specs/sb/plan.md",
     "docs/specs/sb/run.json",
@@ -21,11 +22,14 @@
     "docs/templates/plan.template.md",
     "plugins/sb/evals/E50-tests-fail-first.md",
     "plugins/sb/evals/E51-behavior-is-there-already.md",
+    "plugins/sb/evals/E52-clean-up-after-the-evals-pass.md",
     "plugins/sb/evals/E53-plan-has-the-whole-cycle.md",
     "plugins/sb/skills/skill-brainstorm/templates/plan-validation.template.md",
     "plugins/sb/skills/skill-brainstorm/templates/plan.template.md",
     "plugins/sb/skills/skill-cook/SKILL.md",
     "plugins/sb/skills/skill-cook/harness/constraints.md",
+    "plugins/sb/skills/skill-cook/harness/feedback.md",
+    "plugins/sb/skills/skill-cook/harness/loop-engineering.md",
     "plugins/sb/skills/skill-cook/harness/railguard.md",
     "plugins/sb/skills/skill-cook/templates/plan-validation.template.md",
     "plugins/sb/skills/skill-cook/templates/plan.template.md",
@@ -53,6 +57,14 @@
       "evals": [
         "E50",
         "E51"
+      ],
+      "plan": "ff1691368e93ce22442fb673baf2fc96f873eb2e3d4aa3db81a93bda85e0a85a",
+      "tool": "Claude"
+    },
+    "P3": {
+      "date": "2026-12-27",
+      "evals": [
+        "E52"
       ],
       "plan": "ff1691368e93ce22442fb673baf2fc96f873eb2e3d4aa3db81a93bda85e0a85a",
       "tool": "Claude"

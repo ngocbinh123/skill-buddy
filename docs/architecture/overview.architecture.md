@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status: partly built.** `plugins/sb/`, the marketplace lists, the workflows, `scripts/publish.py` and `tests/` exist. `manual_install.py`, `repo-brain` and all other plugins are planned. File names marked as planned may change during review.
+> **Status: partly built.** `plugins/sb/`, the marketplace lists, the workflows, the scripts in `scripts/` and `tests/` exist. `manual_install.py`, `repo-brain` and all other plugins are planned. File names marked as planned may change during review.
 
 ## Repository structure
 
@@ -18,9 +18,11 @@ skill-buddy/
 │   ├── guidelines/
 │   ├── templates/
 │   └── specs/<plugin>/
-├── .github/workflows/                   # tests, beta and release
+├── .github/workflows/                   # tests, security, beta and release
 ├── scripts/publish.py                   # checks the plugin and publishes it
-├── tests/                               # unit tests of publish.py
+├── scripts/security.py                  # looks for security problems and unsafe dependencies
+├── scripts/security-requirements.txt    # the tools of security.py, with pinned versions
+├── tests/                               # unit tests of scripts/
 ├── manual_install.py                    # planned: list, install and update skills by hand
 ├── .claude-plugin/marketplace.json      # list of plugins for Claude
 ├── .cursor-plugin/marketplace.json      # list of plugins for Cursor

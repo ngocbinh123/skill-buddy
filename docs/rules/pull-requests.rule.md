@@ -59,7 +59,7 @@
 
 ## PR-5: Before review
 
-**Rule:** The evals pass, the token budget is kept, and the documents match the code. Read your own diff first.
+**Rule:** The evals pass, the token budget is kept, the checks `tests` and `security` are green, and the documents match the code. Read your own diff first. What the checks find: see [releases.rule.md](releases.rule.md#what-the-tests-check).
 
 **Why:** The time of the reviewer goes to judgment, not to finding failures.
 

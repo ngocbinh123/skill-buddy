@@ -290,11 +290,12 @@ flowchart TD
     W -->|NO-GO| B
     W -->|GO| U2{User approves the plan?}
     U2 -->|No| B
-    U2 -->|Yes| D[skill-cook: write the evals for a phase]
-    D --> D1[Run them: new cases fail, guard cases pass]
-    D1 --> D2[Build the phase until its evals pass]
-    D2 -->|next phase| D
-    D2 -->|all phases done| E[skill-verify: run all evals]
+    U2 -->|Yes| D[skill-cook: write the evals and tests for a phase]
+    D --> D1[Run them: what is new fails, what stays passes]
+    D1 --> D2[Build the phase until its evals and tests pass]
+    D2 --> D3[Clean up the files of the phase, run the evals and tests again]
+    D3 -->|next phase| D
+    D3 -->|all phases done| E[skill-verify: run all evals]
     E --> R[Try it on real projects and measure]
     R --> F{Works as the spec says?}
     F -->|Yes| U3{User accepts and agrees to a pull request?}

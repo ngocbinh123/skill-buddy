@@ -43,8 +43,12 @@ A script can read this table and compare it with the spec.
 
 **Steps:**
 
-- [ ] Write the evals and run them: new cases fail, guard cases pass
+<!-- The first and the last step are in every phase but Verify. If the phase has no script, write "No script in this phase" in place of the tests. -->
+
+- [ ] Write the evals, and the tests of the scripts, and run them: what is new fails, what must stay the same passes
 - [ ] <step>
+- [ ] Run the evals and tests: all pass
+- [ ] Clean up the files of this phase without a change of behavior, then run the evals and tests again
 
 **Acceptance test:** <one test, and its expected result>
 

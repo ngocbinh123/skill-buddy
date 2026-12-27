@@ -40,7 +40,8 @@ If `next` names a file with findings, read it: the plan was NO-GO, so repair exa
    - touches about 1 to 3 files. If it needs more, split it,
    - has one acceptance test,
    - lists the scope items it builds and the evals that pass when it is done. If only a unit test fits, write `None` for the evals,
-   - writes and runs its evals before it builds,
+   - first writes its evals and the tests of its scripts and runs them, before it builds. If it has no script, it says so,
+   - last cleans up its own files after they pass, and runs them again,
    - needs only phases above it, also for its evals.
 4. Start with scripts, then the instructions that use them. The last phase is `Verify`. It covers `All`.
 5. If something in the spec is unclear, or cannot be split like this, stop and ask. Do not decide it in the plan.

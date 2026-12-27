@@ -8,7 +8,7 @@
 
 ## INSTALL-1: One skill, one plugin
 
-**Rule:** Users install only what they choose. Each skill has its own install script and declares its dependencies. Exception: `sb` is one plugin with several skills. Five of them are always used together to build a skill or an agent. `create-ticket` is in it too, because the project owner wants one prefix for all skills. A new exception needs the approval of the project owner.
+**Rule:** Users install only what they choose. Each skill has its own install script and declares its dependencies. Exception: `sb` is one plugin with several skills. Five of them are always used together to build a skill or an agent. `create-ticket` and `estimate-story-point` are in it too, because the project owner wants one prefix for all skills. These two need only the GitHub CLI, and `github_cli.py` in their folder checks and installs it. A new exception needs the approval of the project owner.
 
 **Why:** Users get only what they need.
 

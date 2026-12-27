@@ -28,7 +28,7 @@ flowchart LR
 
 There are two modes. In `manual`, the default, you approve the spec, the plan and the result. In `auto`, the model does it after each check has passed, and you review the pull request: [Let it run alone](plugins/sb/README.md#let-it-run-alone).
 
-`sb` is one plugin with six skills. Five of them build a skill or an agent together. `create-ticket` turns a request or a problem into a ticket on your GitHub board. What each one does: [The skills](plugins/sb/README.md#the-skills).
+`sb` is one plugin with seven skills. Five of them build a skill or an agent together. `create-ticket` turns a request or a problem into a ticket on your GitHub board, and `estimate-story-point` gives a ticket its story points. What each one does: [The skills](plugins/sb/README.md#the-skills).
 
 ## Install
 
@@ -46,11 +46,11 @@ What you need, how to use it and how to turn on updates: [README of sb](plugins/
 
 In Cursor, you do both in the app, under **Customize**. See the [guide](docs/guidelines/install-from-cursor.guideline.md).
 
-Marketplaces do not run install scripts. So each skill runs its health check first. It lists what is missing and asks you before it installs anything.
+Marketplaces do not run install scripts. So each of the five skills that build runs its health check first. It lists what is missing and asks you before it installs anything. `create-ticket` and `estimate-story-point` need only the GitHub CLI. They say so if it is not ready, and ask before they install it.
 
 ## Health check
 
-The health check reports one state for the skill that runs it, with the reason.
+The health check of the five skills that build reports one state for the skill that runs it, with the reason.
 
 | State | Meaning | What happens next |
 | --- | --- | --- |

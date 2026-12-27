@@ -10,6 +10,7 @@ HINTS = {
     "skill-plan": "[#ticket]",
     "skill-verify": "[#ticket]",
     "create-ticket": "[auto] <request or problem>",
+    "estimate-story-point": "[auto] <#ticket>",
 }
 
 

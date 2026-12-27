@@ -284,6 +284,121 @@ class RunLogTest(RepoTest):
         with self.assertRaises(run_log.RunError):
             run_log.Run(self.repo, "../other")
 
+    def log(self):
+        return run_log.find_open_run(self.repo, 5).log
+
+    def use_mode(self, mode):
+        return run_log.run_mode(self.arguments(set=mode))
+
+    def approve_as(self, by, subject="spec"):
+        return run_log.run_approve(self.arguments(subject=subject, by=by))
+
+    def test_mode_is_manual_until_it_is_set(self):
+        self.assertEqual(run_log.run_mode(self.arguments(set=None))["mode"], "manual")
+        self.assertEqual(run_log.run_next(self.arguments())["mode"], "manual")
+        self.use_mode("auto")
+        self.assertEqual(run_log.run_next(self.arguments())["mode"], "auto")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "keep")
+        self.session = run_log.run_start(self.arguments(ticket=6, name="note-counter", mode="auto"))["session"]
+        self.assertEqual(run_log.run_next(self.arguments(ticket=6))["mode"], "auto")
+
+    def test_model_cannot_approve_in_manual(self):
+        self.write(FOLDER + "spec.md", SPEC)
+        self.report("spec")
+        before = documents.read_text(self.repo / FOLDER / "run.json")
+        with self.assertRaises(run_log.RunError):
+            self.approve_as("model")
+        self.assertEqual(documents.read_text(self.repo / FOLDER / "run.json"), before)
+        self.approve("spec")
+        self.assertEqual(self.log()["approvals"]["spec"]["by"], "user")
+
+    def test_model_approves_in_auto_only_after_the_check(self):
+        self.use_mode("auto")
+        self.write(FOLDER + "spec.md", SPEC)
+        self.report("spec", severity="High")
+        with self.assertRaises(run_log.RunError):
+            self.approve_as("model")
+        self.assertEqual(self.log()["approvals"], {})
+        self.write(FOLDER + "spec.md", SPEC.replace("Count notes.", "Count all notes."))
+        self.report("spec")
+        with self.assertRaises(run_log.RunError):
+            self.approve("spec")
+        self.approve_as("model")
+        self.assertEqual(self.log()["approvals"]["spec"]["by"], "model")
+
+    def to_accepted_by_the_model(self):
+        self.to_built()
+        self.step("skill-verify", "result", "passed")
+        self.use_mode("auto")
+        self.approve_as("model", "result")
+
+    def test_naming_auto_is_the_yes_of_the_user_to_the_pull_request(self):
+        self.to_accepted_by_the_model()
+        self.assertEqual(self.log()["approvals"]["result"]["by"], "model")
+        self.assertEqual(self.log()["approvals"]["pull-request"]["by"], "user")
+        self.assertEqual(run_log.next_step(run_log.find_open_run(self.repo, 5), self.session)["next"], "open-pull-request")
+
+    def test_change_to_manual_shows_the_approvals_of_the_model(self):
+        self.to_accepted_by_the_model()
+        self.assertEqual(self.use_mode("manual")["next"], "confirm-session")
+        self.assertNotIn("pull-request", self.log()["approvals"])
+        self.assertEqual(self.next(), "confirm-session")
+        self.session = run_log.run_continue(self.arguments())["session"]
+        self.assertEqual(self.next(), "approve-result")
+
+    def test_change_to_manual_without_an_approval_of_the_model_goes_on(self):
+        self.to_approved_plan()
+        self.use_mode("auto")
+        self.use_mode("manual")
+        self.assertEqual(self.next(), "build")
+
+    def test_new_session_is_manual_until_auto_is_named_again(self):
+        self.to_built()
+        self.use_mode("auto")
+        self.assertEqual(run_log.run_next(self.arguments(session=""))["mode"], "manual")
+        self.session = run_log.run_continue(self.arguments())["session"]
+        self.assertEqual((self.log()["mode"], self.next()), ("manual", "verify"))
+
+    def test_auto_in_a_new_session_checks_again_and_keeps_what_is_built(self):
+        self.to_built()
+        self.step("skill-verify", "result", "passed")
+        self.approve("result")
+        self.session = run_log.run_continue(self.arguments(mode="auto"))["session"]
+        self.assertEqual((self.log()["approvals"], self.next()), ({}, "validate-spec"))
+        self.report("spec")
+        self.approve_as("model", "spec")
+        self.assertEqual(self.next(), "validate-plan")
+        self.report("plan")
+        self.approve_as("model", "plan")
+        self.assertEqual(self.next(), "verify")
+        self.step("skill-verify", "result", "passed")
+        self.assertEqual(self.next(), "approve-result")
+
+    def test_auto_does_not_take_over_changes_that_no_step_recorded(self):
+        self.to_approved_spec()
+        run = run_log.find_open_run(self.repo, 5)
+        run.log["files_written"].append("notes.txt")
+        run.save()
+        self.write("notes.txt", "mine")
+        with self.assertRaisesRegex(run_log.RunError, "notes.txt"):
+            run_log.run_continue(self.arguments(mode="auto"))
+        (self.repo / "notes.txt").unlink()
+        self.write(FOLDER + "spec.md", SPEC.replace("Draft", "Approved").replace("Count notes.", "Count more."))
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "my change")
+        before = self.log()
+        with self.assertRaisesRegex(run_log.RunError, "spec.md"):
+            run_log.run_continue(self.arguments(mode="auto"))
+        self.assertEqual(self.log(), before)
+
+    def test_strange_mode_in_the_log_is_refused(self):
+        run = run_log.find_open_run(self.repo, 5)
+        run.log["mode"] = "yolo"
+        run.save()
+        with self.assertRaises(run_log.RunError):
+            self.next()
+
 
 if __name__ == "__main__":
     unittest.main()

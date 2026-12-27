@@ -18,12 +18,14 @@ import documents
 MAX_RETRIES = 2
 SPEC_ROOT = Path("docs") / "specs"
 SUBJECTS = ["spec", "plan", "result"]
+MODES = ["manual", "auto"]
 OWNERS = {"spec": "skill-brainstorm", "plan": "skill-plan", "result": "skill-cook"}
 CHECKERS = {"spec": "skill-validate", "plan": "skill-validate", "result": "skill-verify"}
 REPORTS = {"spec": ("validation.md", "validation", "Spec fingerprint"),
            "plan": ("plan-validation.md", "plan-validation", "Plan fingerprint")}
 SESSION = re.compile(r"[0-9a-f]{12}")
 OLD_SKILL_NAMES = {"skill-code": "skill-cook"}
+NEW_FIELDS = {"mode", "check_again"}  # absent in the log of an older version
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
@@ -49,14 +51,15 @@ class Run:
         try:
             log = json.loads(self.log_path.read_text(encoding="utf-8"))
             sessions = [log["session"]] + [item["session"] for item in log["approvals"].values()]
-            valid = set(new_log(0, "", "")) <= set(log) and all(SESSION.fullmatch(item) for item in sessions)
+            valid = (set(new_log(0, "", "")) - NEW_FIELDS <= set(log) and all(SESSION.fullmatch(item) for item in sessions)
+                     and log.get("mode", "manual") in MODES)
         except (ValueError, KeyError, TypeError, AttributeError):
             valid = False
         if not valid:
             raise RunError(f"{self.log_path} is damaged. Restore it with Git, or ask the user.")
         for step in log["steps"]:
             step["skill"] = OLD_SKILL_NAMES.get(step["skill"], step["skill"])
-        return log
+        return dict({"mode": "manual", "check_again": []}, **log)
 
     def save(self) -> None:
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -74,9 +77,9 @@ class Run:
         return documents.file_fingerprint(self.path(subject))
 
     def verdict(self, subject: str) -> Optional[str]:
-        """Return the verdict for this version of the file, or None if there is none."""
+        """Return the verdict for this version of the file, or None if there is none that counts."""
         name, kind, field = REPORTS[subject]
-        if not (self.folder / name).is_file():
+        if subject in self.log["check_again"] or not (self.folder / name).is_file():
             return None
         report = documents.read_text(self.folder / name)
         if documents.read_fingerprint_field(report, field) != self.fingerprint(subject):
@@ -127,14 +130,23 @@ class Run:
                 digest.update(name.encode("utf-8") + b"\0" + (path.read_bytes() if path.is_file() else b"absent") + b"\0")
         return digest.hexdigest()
 
+    def unrecorded_changes(self) -> List[str]:
+        """Files of the run with changes that are not committed and that no step recorded. The user may have made them."""
+        known = self.known_files()
+        return [path for path in self.log["files_written"]
+                if path not in known and repository_script().is_changed(self.repo, path)]
+
+    def approved_by_model(self) -> bool:
+        return any(item.get("by") == "model" for item in self.log["approvals"].values())
+
     def pull_request_agreed(self, session: str) -> bool:
         agreement = self.log["approvals"].get("pull-request")
         return bool(session and agreement and self.approved("result") and agreement["session"] == session
                     and agreement["fingerprint"] == self.fingerprint("result"))
 
 
-def new_log(ticket: int, name: str, session: str) -> Dict[str, Any]:
-    return {"ticket": ticket, "name": name, "session": session, "steps": [], "phases": {}, "approvals": {},
+def new_log(ticket: int, name: str, session: str, mode: str = "manual") -> Dict[str, Any]:
+    return {"ticket": ticket, "name": name, "session": session, "mode": mode, "check_again": [], "steps": [], "phases": {}, "approvals": {},
             "open_change": None, "files_written": [], "retries": {}, "user_corrections": [], "tokens": []}
 
 
@@ -160,6 +172,10 @@ def answer(step: str, skill: Optional[str], reason: str, **more: Any) -> Dict[st
     return dict({"next": step, "skill": skill, "reason": reason}, **more)
 
 
+def who_approves(run: Run) -> str:
+    return "Ask the user." if run.log["mode"] == "manual" else "The mode is auto: the model approves it, or asks for a change."
+
+
 def next_for_document(run: Run, subject: str) -> Optional[Dict[str, Any]]:
     """Return the next step for the spec or the plan, or None if it is approved."""
     if run.changed_outside(subject):
@@ -176,7 +192,7 @@ def next_for_document(run: Run, subject: str) -> Optional[Dict[str, Any]]:
     if not run.approved(subject):
         status = documents.read_status(run.text(subject))
         note = ' The file says "Approved", but run.json does not agree, so it does not count.' if status == "Approved" else ""
-        return answer(f"approve-{subject}", None, f"The {subject} is GO, not approved yet. Ask the user.{note}")
+        return answer(f"approve-{subject}", None, f"The {subject} is GO, not approved yet. {who_approves(run)}{note}")
     return None
 
 
@@ -185,14 +201,15 @@ def next_for_result(run: Run, session: str) -> Dict[str, Any]:
     if phases:
         return answer("build", "skill-cook", f"Phase {phases[0]} is not built.", phase=phases[0])
     step = run.last_step("result", CHECKERS["result"])
-    if step is None or step["fingerprint"] != run.fingerprint("result") or run.repaired_since_check("result"):
+    if (step is None or "result" in run.log["check_again"] or step["fingerprint"] != run.fingerprint("result")
+            or run.repaired_since_check("result")):
         return answer("verify", "skill-verify", "This version of the result is not verified.")
     if step["result"] == "failed":
         return answer("repair", "skill-cook", "The verification of this version failed. Use its findings.")
     if not run.pull_request_agreed(session):
-        return answer("approve-result", None, "The verification passed. Ask the user to accept the result and to agree "
-                                              "to the pull request.")
-    return answer("open-pull-request", "skill-verify", "The user agreed in this session.")
+        return answer("approve-result", None, "The verification passed. This also needs the yes to the pull request. "
+                                              + who_approves(run))
+    return answer("open-pull-request", "skill-verify", "The yes to the pull request was given in this session.")
 
 
 def next_step(run: Run, session: str, pull_request: Optional[str] = None,
@@ -266,6 +283,10 @@ def run_list(arguments: argparse.Namespace) -> Dict[str, Any]:
     return {"open_runs": [run for ticket, run in sorted(found.items()) if ticket not in merged]}
 
 
+def read_mode(arguments: argparse.Namespace) -> str:
+    return getattr(arguments, "mode", None) or "manual"
+
+
 def run_start(arguments: argparse.Namespace) -> Dict[str, Any]:
     repo = Path(arguments.repo)
     names = find_runs(repo, arguments.ticket)
@@ -274,7 +295,7 @@ def run_start(arguments: argparse.Namespace) -> Dict[str, Any]:
     run = Run(repo, arguments.name)
     if run.log and repository_script().is_changed(repo, run.log_path.relative_to(repo).as_posix()):
         raise RunError(f"{run.log_path} holds the run of ticket {run.log['ticket']} and is not committed. Ask the user.")
-    run.log = new_log(arguments.ticket, arguments.name, new_session())
+    run.log = new_log(arguments.ticket, arguments.name, new_session(), read_mode(arguments))
     found = [run.path("spec"), run.path("plan")]
     run.log["files_written"] += [path.relative_to(repo).as_posix() for path in [run.log_path] + found
                                  if path == run.log_path or path.is_file()]
@@ -282,8 +303,38 @@ def run_start(arguments: argparse.Namespace) -> Dict[str, Any]:
     return {"session": run.log["session"], "folder": run.folder.relative_to(repo).as_posix()}
 
 
+def drop_approvals(run: Run) -> None:
+    """In auto nobody confirms what an earlier session approved, so it is checked again. Built phases stay."""
+    changed = run.unrecorded_changes()
+    changed += [f"{subject}.md" for subject in run.log["approvals"] if subject in REPORTS and run.changed_outside(subject)]
+    if changed:
+        raise RunError(f"Changed outside the run: {', '.join(changed)}. Auto stops here. Show the changes to the user, who can "
+                       "go on in manual.")
+    run.log["approvals"] = {}
+    run.log["check_again"] = list(SUBJECTS)
+
+
+def run_mode(arguments: argparse.Namespace) -> Dict[str, Any]:
+    """Show the mode, or set it after the user named it."""
+    run = load_run(arguments)
+    if arguments.set is None or arguments.set == run.log["mode"]:
+        return {"mode": run.log["mode"]}
+    run.log["mode"] = arguments.set
+    result = {"mode": arguments.set}
+    if arguments.set == "manual":
+        run.log["approvals"].pop("pull-request", None)
+        if run.approved_by_model():
+            run.log["session"] = new_session()
+            result["next"] = "confirm-session"
+    run.save()
+    return result
+
+
 def run_continue(arguments: argparse.Namespace) -> Dict[str, Any]:
     run = load_run(arguments, check_session=False)
+    run.log["mode"] = read_mode(arguments)
+    if run.log["mode"] == "auto":
+        drop_approvals(run)
     run.log["session"] = new_session()
     run.log["approvals"].pop("pull-request", None)
     run.save()
@@ -306,9 +357,8 @@ def run_next(arguments: argparse.Namespace) -> Dict[str, Any]:
         except documents.DocumentError as error:
             if repository_script().is_pushed(repo) or run.pull_request_agreed(arguments.session):
                 return answer("not-checked", None, f"Ready, pull request not checked. {error}")
-    known = run.known_files()
-    unknown = [path for path in run.log["files_written"] if path not in known and repository_script().is_changed(repo, path)]
-    return next_step(run, arguments.session, pull_request, unknown)
+    mode = run.log["mode"] if arguments.session == run.log["session"] else "manual"
+    return dict(next_step(run, arguments.session, pull_request, run.unrecorded_changes()), mode=mode)
 
 
 def derive_result(run: Run, skill: str, subject: str, stated: Optional[str]) -> str:
@@ -356,6 +406,8 @@ def clear_phase_counts(run: Run) -> None:
 def run_step(arguments: argparse.Namespace) -> Dict[str, Any]:
     run = load_run(arguments)
     skill, subject = arguments.skill, arguments.subject
+    if skill == CHECKERS[subject] and subject in run.log["check_again"]:
+        run.log["check_again"].remove(subject)
     result = derive_result(run, skill, subject, arguments.result)
     check_step(run, skill, subject, result)
     run.log["steps"].append({"skill": skill, "subject": subject, "result": result,
@@ -371,18 +423,28 @@ def run_step(arguments: argparse.Namespace) -> Dict[str, Any]:
     return {"recorded": result, "failures": run.log["retries"].get(subject, 0)}
 
 
+def read_approver(run: Run, arguments: argparse.Namespace) -> str:
+    approver = getattr(arguments, "by", None)
+    if run.log["mode"] == "auto" and approver is None:
+        raise RunError("The mode is auto. Say who approves: --by model or --by user.")
+    if run.log["mode"] == "manual" and approver == "model":
+        raise RunError("The mode is manual, so only the user approves. Ask the user.")
+    return approver or "user"
+
+
 def run_approve(arguments: argparse.Namespace) -> Dict[str, Any]:
     run = load_run(arguments)
     wanted = {"spec": "approve-spec", "plan": "approve-plan", "result": "approve-result"}[arguments.subject]
     step = next_step(run, arguments.session)
     if step["next"] != wanted:
         raise RunError(f"The {arguments.subject} cannot be approved now. Next step: {step['next']}. {step['reason']}")
-    details = {"fingerprint": run.fingerprint(arguments.subject), "date": date.today().isoformat(), "session": arguments.session}
+    details = {"fingerprint": run.fingerprint(arguments.subject), "date": date.today().isoformat(), "session": arguments.session,
+               "by": read_approver(run, arguments)}
     for later in SUBJECTS[SUBJECTS.index(arguments.subject):] + ["pull-request"]:
         run.log["approvals"].pop(later, None)
     run.log["approvals"][arguments.subject] = details
     if arguments.subject == "result":
-        run.log["approvals"]["pull-request"] = dict(details, files=run.files_fingerprint())
+        run.log["approvals"]["pull-request"] = dict(details, by="user", files=run.files_fingerprint())
     else:
         path = run.path(arguments.subject)
         text = re.sub(r"^- \*\*Status:\*\*.*$", "- **Status:** Approved", run.text(arguments.subject), count=1, flags=re.MULTILINE)
@@ -459,8 +521,13 @@ def add_command(commands: Any, name: str, function: Any, text: str, session: boo
 def create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Keep the log of a run and name the next step.")
     commands = parser.add_subparsers(dest="command", required=True)
-    add_command(commands, "start", run_start, "start a run for a ticket", False).add_argument("--name", required=True)
-    add_command(commands, "continue", run_continue, "go on in a new session. If there are approvals, only after the user said yes", False)
+    start = add_command(commands, "start", run_start, "start a run for a ticket", False)
+    start.add_argument("--name", required=True)
+    going_on = add_command(commands, "continue", run_continue,
+                           "go on in a new session. If there are approvals, only after the user said yes or named auto", False)
+    for command in (start, going_on):
+        command.add_argument("--mode", choices=MODES, help="auto only if the user named it in this chat")
+    add_command(commands, "mode", run_mode, "show the mode, or set it after the user named it").add_argument("--set", choices=MODES)
     listing = commands.add_parser("runs", help="list the runs that are not finished")
     listing.add_argument("--repo", default=".")
     listing.set_defaults(run=run_list)
@@ -470,9 +537,11 @@ def create_parser() -> argparse.ArgumentParser:
     step.add_argument("--skill", choices=sorted(set(OWNERS.values()) | set(CHECKERS.values())), required=True)
     step.add_argument("--subject", choices=SUBJECTS, required=True)
     step.add_argument("--result", choices=["passed", "failed"])
-    for name, function, text in (("approve", run_approve, "record a clear yes of the user"),
-                                 ("change", run_change, "record that the user wants a change")):
-        add_command(commands, name, function, text).add_argument("--subject", choices=SUBJECTS, required=True)
+    approve = add_command(commands, "approve", run_approve, "record a clear yes of the user, or in auto the decision of the model")
+    approve.add_argument("--by", choices=["user", "model"], help="needed in auto")
+    change = add_command(commands, "change", run_change, "record that the user wants a change")
+    for command in (approve, change):
+        command.add_argument("--subject", choices=SUBJECTS, required=True)
     phase = add_command(commands, "phase", run_phase, "record a phase as built")
     phase.add_argument("--id", required=True)
     phase.add_argument("--tool", choices=documents.TOOLS, required=True)

@@ -16,11 +16,30 @@
     "docs/specs/sb/plan.md",
     "docs/specs/sb/run.json",
     "docs/specs/sb/spec.md",
-    "docs/specs/sb/validation.md"
+    "docs/specs/sb/validation.md",
+    "plugins/sb/skills/skill-brainstorm/scripts/repository.py",
+    "plugins/sb/skills/skill-brainstorm/scripts/run_log.py",
+    "plugins/sb/skills/skill-cook/scripts/repository.py",
+    "plugins/sb/skills/skill-cook/scripts/run_log.py",
+    "plugins/sb/skills/skill-plan/scripts/repository.py",
+    "plugins/sb/skills/skill-plan/scripts/run_log.py",
+    "plugins/sb/skills/skill-validate/scripts/repository.py",
+    "plugins/sb/skills/skill-validate/scripts/run_log.py",
+    "plugins/sb/skills/skill-verify/scripts/repository.py",
+    "plugins/sb/skills/skill-verify/scripts/run_log.py",
+    "plugins/sb/tests/test_repository.py",
+    "plugins/sb/tests/test_run_log.py"
   ],
   "name": "sb",
   "open_change": null,
-  "phases": {},
+  "phases": {
+    "P1": {
+      "date": "2026-12-27",
+      "evals": [],
+      "plan": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
+      "tool": "Claude"
+    }
+  },
   "retries": {
     "plan": 0,
     "spec": 0

@@ -5,6 +5,17 @@
       "fingerprint": "525406b621ad294eed45edc3ddaae6f13410d03b46e2d485cb83ea15c10fb286",
       "session": "70c376e07501"
     },
+    "pull-request": {
+      "date": "2026-12-27",
+      "files": "06ec39a16014cbc32bf40f6ea701d0c0fbf0bcf4f4e3324387d83f81e4d73a50",
+      "fingerprint": "835ccb27157d45e26288c72b2fa4011dd3d59c7a41f7509f72061658265ee5f5",
+      "session": "70c376e07501"
+    },
+    "result": {
+      "date": "2026-12-27",
+      "fingerprint": "835ccb27157d45e26288c72b2fa4011dd3d59c7a41f7509f72061658265ee5f5",
+      "session": "70c376e07501"
+    },
     "spec": {
       "date": "2026-12-27",
       "fingerprint": "ba71fd3f2f742ad8b786c3e1d5885748f978ffdfb08222323a0c8cc81541575d",
@@ -18,6 +29,7 @@
     "docs/rules/process.rule.md",
     "docs/rules/skills.rule.md",
     "docs/rules/validation.rule.md",
+    "docs/specs/sb/benchmark.md",
     "docs/specs/sb/plan-validation.md",
     "docs/specs/sb/plan.md",
     "docs/specs/sb/run.json",
@@ -229,6 +241,7 @@
   },
   "retries": {
     "plan": 0,
+    "result": 0,
     "spec": 0
   },
   "session": "70c376e07501",
@@ -288,9 +301,21 @@
       "result": "passed",
       "skill": "skill-validate",
       "subject": "plan"
+    },
+    {
+      "date": "2026-12-27",
+      "fingerprint": "835ccb27157d45e26288c72b2fa4011dd3d59c7a41f7509f72061658265ee5f5",
+      "result": "passed",
+      "skill": "skill-verify",
+      "subject": "result"
     }
   ],
   "ticket": 70,
-  "tokens": [],
+  "tokens": [
+    {
+      "step": "verify",
+      "tokens": "not measured"
+    }
+  ],
   "user_corrections": []
 }

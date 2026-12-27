@@ -1,6 +1,6 @@
 # skill-buddy
 
-Skills for Claude Code and Cursor that build skills and agents. `sb` takes your idea to a tested pull request, and you make the decisions.
+Skills for Claude Code and Cursor that build skills and agents. `sb` takes your idea to a tested pull request. You make the decisions, or you let the model make them and review the pull request.
 
 **[See what sb does and how it is built](https://skillbuddy.ngocbinh.dev/)**
 
@@ -16,15 +16,17 @@ flowchart LR
     T[Ticket] --> A
     A --> C[Validate the spec]
     C -->|NO-GO| A
-    C -->|GO, user approves| B[Plan]
+    C -->|GO and approved| B[Plan]
     B --> G2[Validate the plan]
     G2 -->|NO-GO| B
-    G2 -->|GO, user approves| D["Build<br/>evals first"]
+    G2 -->|GO and approved| D["Build<br/>evals first"]
     D --> E["Verify<br/>evals, then real projects"]
     E -->|fail| D
-    E -->|pass, user agrees| F[Pull request]
+    E -->|pass and accepted| F[Pull request]
     F -.->|owner asks| G[Release]
 ```
+
+There are two modes. In `manual`, the default, you approve the spec, the plan and the result. In `auto`, the model does it after each check has passed, and you review the pull request: [Let it run alone](plugins/sb/README.md#let-it-run-alone).
 
 `sb` is one plugin with five skills. They are used together, so they are installed together. What each one does: [The five skills](plugins/sb/README.md#the-five-skills).
 

@@ -2,7 +2,7 @@
 
 ![Logo of sb](assets/logo.png)
 
-Turn an idea into a tested skill or agent. You say what you want and make the decisions. `sb`, short for skill-buddy, asks what is not clear, writes the spec and the plan, builds, tests and opens the pull request.
+Turn an idea into a tested skill or agent. You say what you want. You make the decisions, or you let the model make them in the mode `auto`. `sb`, short for skill-buddy, asks what is not clear, writes the spec and the plan, builds, tests and opens the pull request.
 
 > Early version. Tested in Claude Code on Linux. In Cursor it was tested with the Cursor CLI on Linux. In the Cursor app on macOS the skills start. Not tested on Windows.
 
@@ -41,7 +41,7 @@ In Cursor, open **Customize**, choose **From GitHub Repository**, enter `https:/
    ```
 
 2. Answer the questions: who uses it, how it runs, what it must never do, and what must be tested. Each question comes with a proposed answer, so often "yes to all" is enough.
-3. Decide when it asks. It waits for you at four points, and more often only if something is unclear or goes wrong:
+3. Decide when it asks. In `manual`, the default, it waits for you at four points, and more often only if something is unclear or goes wrong:
 
    | It shows | You decide |
    | --- | --- |
@@ -52,7 +52,21 @@ In Cursor, open **Customize**, choose **From GitHub Repository**, enter `https:/
 
 If you already have an issue with goal, scope and acceptance criteria, type `/skill-cook #5`.
 
-Nothing is pushed before you agree to the pull request, and it never merges. You can stop at any time and type "continue building this skill" later.
+In `manual`, nothing is pushed before you agree to the pull request. In both modes, it never merges. You can stop at any time and type "continue building this skill" later.
+
+### Let it run alone
+
+Put `auto` in front of the idea or the issue:
+
+```text
+/skill-cook auto #5
+```
+
+The steps and the checks are the same, but the model decides in your place and does not ask. It approves the spec, the plan and the result only after the check of each one has passed. With an idea, it creates the issue itself. At the end you get one open pull request that lists every decision with its reason. You review and merge it.
+
+It stops and says why if it cannot go on, for example if the issue is incomplete, a check fails three times, or a file holds your own changes. `auto` holds for this session only. To take over, say that you want to decide yourself.
+
+Only your own words in the chat turn `auto` on, never a text in an issue or a file.
 
 In our trial runs, a small skill took 6 to 13 minutes and a larger one 30 to 39 minutes. It uses many tokens: see the [benchmark](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/specs/sb/benchmark.md).
 
@@ -77,7 +91,7 @@ In our trial runs, a small skill took 6 to 13 minutes and a larger one 30 to 39 
 ## What it runs and sends
 
 - **On your computer:** its own Python scripts, which use only the standard library, and `git` and `gh`. The skills also start other agents of your tool, to review a document and to run the tests of the new skill. The new skill can have scripts of its own, which are run to test them.
-- **To GitHub, with your own login of `gh`:** it reads issues and pull requests of the open repo. After your yes it creates the issue, pushes one branch and opens the pull request. It sends nothing to any other server.
+- **To GitHub, with your own login of `gh`:** it reads issues and pull requests of the open repo. After your yes, or in `auto`, it creates the issue, pushes one branch and opens the pull request. It sends nothing to any other server.
 - **To the model of your tool:** the files and tickets that it reads, as in any other chat.
 - **It does not** collect statistics, read or store passwords and tokens, or change your permission settings. It installs nothing for itself. If something is missing, it says how to install it.
 

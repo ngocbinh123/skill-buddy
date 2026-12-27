@@ -270,6 +270,8 @@ The tools in this example are made up:
 
 `skill-cook` leads the flow. It starts the other four skills in order and does the build itself. Each skill writes a file in the target repo, and the next one reads it. The skills never read each other's folders, with one exception: to start a skill in a tool that has no way for it, such as Cursor, a script of `skill-cook` prints the `SKILL.md` of that skill. Each one can also be started alone.
 
+The diagram shows the mode `manual`. In `auto` the steps and the checks are the same, but the model answers where the diagram asks the user, and it stops and reports where the diagram stops and asks. A script keeps the mode and refuses an approval by the model in `manual`, or before the check has passed. The details are in the [spec](../specs/sb/spec.md#modes).
+
 ```mermaid
 flowchart TD
     I[Idea] --> Q[skill-brainstorm: ask, show summary and ticket text]
@@ -313,9 +315,9 @@ flowchart TD
 | `skill-validate` | `spec.md`, later `plan.md` | `validation.md`, later `plan-validation.md`. Each problem comes with a fix. The spec and the plan stay as they are. |
 | `skill-plan` | An approved `spec.md` with a GO verdict | `plan.md` |
 | `skill-cook` | All files of the run, to find the next step. For the build, an approved `plan.md` | The evals, then the skill or agent |
-| `skill-verify` | `spec.md`, the evals and the built result | `benchmark.md`, then the pull request after the user agrees. It never edits the skill. |
+| `skill-verify` | `spec.md`, the evals and the built result | `benchmark.md`, then the pull request after the user agrees, or in `auto`. It never edits the skill. |
 
-- With only an idea, `skill-brainstorm` asks until requirements and use cases are clear, and creates the ticket after a yes. With an incomplete ticket it stops and says what is missing.
+- With only an idea, `skill-brainstorm` asks until requirements and use cases are clear, and creates the ticket after a yes, or in `auto`. With an incomplete ticket it stops and says what is missing.
 - `skill-validate` checks three things: quality and harness, security, and whether the spec is clear enough to plan.
 - Finding no problems is a valid result. It must not invent issues to fill a report.
 - `skill-plan` checks its own plan with a script: every spec item has a phase that builds it, and every phase is small.
@@ -337,7 +339,7 @@ flowchart LR
     P --> M[Compare with the last benchmark.md]
 ```
 
-If the code and the spec disagree, stop and ask the user which one is right. Then fix the other one.
+If the code and the spec disagree, stop and ask the user which one is right. In `auto` the model chooses and gives the reason. Then fix the other one.
 
 ### Benchmark
 

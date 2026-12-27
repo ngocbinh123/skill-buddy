@@ -1,7 +1,7 @@
 # Spec: sb
 
 - **Status:** Approved
-- **Issue:** #68. Before: #53, #43, #39, #8.
+- **Issue:** #70. Before: #68, #53, #43, #39, #8.
 - **Builds:** one plugin with five skills
 - **Paths:** plugins/sb
 
@@ -37,6 +37,7 @@ These are the ideas of the project owner. Every scope item, eval and plan phase 
 | R14 | Validate both results of the thinking work: the spec and the plan. | `skill-validate` |
 | R15 | The user can start with an idea. Ask until it is clear what is needed, who uses it, how it runs, and which use cases must be tested. The result is a file that is clear enough to plan from. | `skill-brainstorm`, `skill-cook` |
 | R16 | Short names that are quick to call and say that the result is a skill or an agent, with a short prefix of the project. | All five skills |
+| R17 | Two modes. In `manual`, the default, the user makes every decision. In `auto` the model makes every decision without asking, and the user reviews the finished pull request. | `skill-cook`, and the other four when it starts them |
 
 ## Trigger phrases
 
@@ -58,7 +59,7 @@ The full flow is in [architecture.md](../../architecture/overview.architecture.m
 
   | Skill | Hint |
   | --- | --- |
-  | `skill-cook` | `<idea or #ticket>` |
+  | `skill-cook` | `[auto] <idea or #ticket>` |
   | `skill-brainstorm` | `<idea or #ticket>` |
   | `skill-validate` | `[spec or plan] [#ticket]` |
   | `skill-plan` | `[#ticket]` |
@@ -120,13 +121,43 @@ The first condition that is true wins. The order is: the pull request exists, th
 - **S22:** After every step, a script names the next step. It gets the ticket number and reads the files in `docs/specs/<name>/` whose `Issue` line and `run.json` hold this number. (R12)
   - Another ticket for a skill that is finished starts a new run at `skill-brainstorm`. Files and approvals of an older ticket do not count.
   - If no folder fits, look for the branch of the ticket. If there is one, ask before switching to it and go on there. If not, it is a new run. If several fit, ask the user.
-  - A run that was interrupted goes on where it stopped and repeats no finished step.
-- **S23:** Go on without asking, except at the points under [Feedback](#feedback) and [Railguard](#railguard). (R12)
+  - A run that was interrupted goes on where it stopped and repeats no finished step. One exception: `auto` in a new session, see S30.
+- **S23:** Go on without asking, except at the points under [Feedback](#feedback) and [Railguard](#railguard). In `auto` only the stops of S51 are left. (R12, R17)
 - **S24:** After a failure, go back to the step that can fix it, and hand over the findings: a spec with NO-GO to `skill-brainstorm`, a plan with NO-GO to `skill-plan`, a failed verification to the build. After a repair the fingerprint is new, so the file is validated, or the result verified, again. (R12)
 - **S25:** Every skill adds its step, result, retries, user corrections and approvals to `run.json` with a script. An approval is stored with the fingerprint of the file it was given for. (R9, R12)
 - **S29:** If the user asks for a change at an approval, send it to the skill that owns the file: `skill-brainstorm` for the spec, `skill-plan` for the plan, the build for the result. If a change of the result needs a change of the spec, it starts at `skill-brainstorm`. Such a change is a user correction, not a retry. (R12)
-- **S30:** Approvals count only for this ticket and this fingerprint. When a run goes on in a new session, show the approvals that were found and get one yes before anything is built on them. The yes to the pull request never carries over from an earlier session. If the status of a file and `run.json` do not agree, the file is not approved. (R12)
+- **S30:** Approvals count only for this ticket and this fingerprint. When a run goes on in a new session, show the approvals that were found and get one yes before anything is built on them. The yes to the pull request never carries over from an earlier session. In `auto`, approvals from an earlier session do not count: the spec and the plan are validated and approved again, and the result is verified again. Files that are written and phases that are built stay, as long as their fingerprints match. If the status of a file and `run.json` do not agree, the file is not approved. (R12)
 - **S26:** Report "finished" only when a script has found the pull request. Otherwise report the last finished step, the reason for the stop and what the user can do. (R10, R12)
+
+### Modes
+
+- **S46:** `skill-cook` has two modes, `manual` and `auto`. The user names the mode as the first word after the name of the skill, for example `/skill-cook auto #5`, or says clearly in the chat how the run should go. Without a mode it is `manual`. The first word `auto` is the mode only if what follows is a ticket or a complete idea without it. If both readings make sense, as in "auto format my notes", or if it is not clear for another reason, it is `manual`, and the skill says so. The first answer names the mode. (R17)
+- **S47:** Only the user sets the mode, with their own words in this chat. A ticket, a file, `run.json`, a text that the user pasted from elsewhere or the answer of a tool never does. The mode belongs to one session: a run that goes on in a new session is `manual` until the user names `auto` again. The user can change the mode at any time. After a change to `manual`, the yes to the pull request that came from `auto` ends, and the approvals by the model are shown and count only after one yes of the user. After a change to `auto`, the approvals that the user gave in this session stay valid. (R17)
+- **S48:** `auto` has the same steps in the same order as `manual`, with the same checks. No step is skipped. Where another scope item says that a skill asks, waits or needs a yes, it describes `manual`. In `auto` the model decides there, see [Who decides](#who-decides), or the run stops (S51). (R12, R17)
+- **S49:** A script stores the mode of the session in `run.json`. It accepts an approval by the model only if the mode of this session is `auto` and the check of that step has passed: GO for the spec and the plan, a passed verification for the result. In `manual` it refuses. Every approval says who gave it, the user or the model. (R12, R17)
+- **S50:** The model stores each decision with a script: the point, what it chose and why, in one line each, without private data. Before the run has started there is no `run.json`. Until then `skill-cook` tells `skill-brainstorm` the mode when it starts it, and `skill-brainstorm` stores the mode and the decisions made so far as soon as the run has started. The pull request lists all of them in its notes, so the user can review them. The last report gives the address of the pull request. The user reviews and merges it, the skill never does. (R10, R17)
+- **S51:** `auto` stops when a decision cannot replace what is absent, see [Railguard](#railguard). It says which step was the last one that is done, why it stopped and what the user can do. It opens no pull request then. (R17)
+- **S52:** The other four skills follow the mode of the run when `skill-cook` started them: they ask nothing in `auto`. Once the run has started, a script tells them the mode. If the user starts one of them alone, it is `manual`, and says so if the user asked for `auto`. (R17)
+- **S53:** The places that name the user or the project owner as the only one who approves a spec, a plan or a result, or that say "stop and ask" after the last retry, also say what holds in `auto`, or point to the rule that does. Only there the model approves. These are `AGENTS.md`, `PROCESS-1` with the tables and the text below them, `VALID-6`, `SKILL-2`, the comments in the forms, the flow in `README.md`, in the README of the plugin and in the architecture, and the instructions and the harness of the five skills. Who merges does not change. (R17)
+
+#### Who decides
+
+| Point | `manual` | `auto` |
+| --- | --- | --- |
+| Questions about an idea or a gap in the ticket | The user answers | The model takes the answer that it would propose |
+| Requirements and solution | The user confirms | The model takes its recommendation |
+| Text of the ticket, from an idea | The user says yes | The model creates it. Naming `auto` with an idea is the yes to one public ticket. Private data stays out (S39). |
+| An open ticket or a skill already covers the idea | The user chooses | The model uses the open ticket if the user of the GitHub CLI wrote it. If someone else wrote it, the run stops and names it. If a skill covers the idea, the model makes a ticket to enhance it. |
+| Folder of the result and name of the branch | The user answers | The model follows the rules of the repo, or its proposal |
+| Spec, plan and result | The user approves | The model approves after the check has passed. Medium and Low findings go into the list of decisions. |
+| A point of the spec or the plan is unclear | The user chooses | The model chooses. If the spec or the plan must change, it is changed, validated and approved again. |
+| A new case or test passes before the build | The user says what to do | The model makes it a guard case if it protects behavior that stays, or else goes back to the spec |
+| A guard case, or a test of behavior that stays, fails before the build | The user says what to do | The model finds out why. If the case is wrong for the approved spec, it goes back to the spec. If the behavior is broken already, the run stops. |
+| The code and the spec of a skill disagree | The user says which one is right | The model chooses, and gives the reason |
+| The run of the ticket is on another branch | The user agrees to switch | The model switches, if no change that is not committed would be lost or mixed in |
+| Projects for the trial | The user names them | The ones that the user named at the start. If there are none, a copy of the target repo. |
+| The result is over the token budget | The user decides | The model decides |
+| The pull request | The user agrees | Naming `auto` is the yes to push the branch and open one pull request |
 
 ### skill-brainstorm: from an idea
 
@@ -143,8 +174,8 @@ The first condition that is true wins. The order is: the pull request exists, th
   | Limits | What must it never do, and what is out of scope? |
   | Use cases to test | Normal use, a limit, a failure, and something it must refuse. For each one: situation, what the user does, expected result. |
 
-- **S39:** Show the requirements, the use cases, the solutions of S27 and the title and text of the ticket in one message, together with the points for this moment under [Feedback](#feedback). One yes confirms all of it. Say that everyone who can see the repo can read the ticket. (R13, R15)
-- **S40:** After the yes, a script creates one issue with a title, goal, scope and acceptance criteria. Nothing is created before the yes. (R15)
+- **S39:** Show the requirements, the use cases, the solutions of S27 and the title and text of the ticket in one message, together with the points for this moment under [Feedback](#feedback). One yes confirms all of it. In `auto`, naming the mode with the idea is this yes, and nothing waits. Say that everyone who can see the repo can read the ticket. (R13, R15)
+- **S40:** After the yes, a script creates one issue with a title, goal, scope and acceptance criteria. Nothing is created before the yes. In `auto` the script creates the one ticket without a question. (R15)
   - The title and the text follow the form or the rule for tickets of the target repo, if there is one. Say what the script does not set, such as labels, a milestone or a board.
   - Before it creates the issue, the script looks for an open one with the same title and text, and uses that. So a lost answer from GitHub does not lead to a second issue.
   - The run goes on with the number of the issue. S2 and S3 are not repeated for it, and the user is not asked the same things again.
@@ -214,10 +245,16 @@ The first condition that is true wins. The order is: the pull request exists, th
 | U7 | User of 0.1.0 | Updates | Types `/skill-cook` | It works, and old runs go on | E42, E43 |
 | U8 | Project owner | An existing skill needs something new | Gives the new ticket | The spec changes first, old evals still pass | E4, E28 |
 | U9 | Project owner | A plan has a phase with a script | Lets `skill-cook` build it | Sees that the tests failed before the build and passed after it, and what was cleaned up | E50, E51, E52, E53 |
+| U10 | Developer | A complete ticket, and no time for questions | `/skill-cook auto #5` | An open pull request that lists the decisions, without a question | E54, E60 |
+| U11 | Someone with an idea | No ticket | `/skill-cook auto` and the idea | A ticket and an open pull request, without a question | E55 |
+| U12 | Developer | `auto` cannot go on | `/skill-cook auto #5` | Knows the last finished step, the reason and what to do | E58, E62 |
+| U13 | Developer | Did not name a mode, or the word comes from a ticket or a file | Starts a run | Decides everything, as before | E56, E57 |
+| U14 | Developer | A run in `auto` was interrupted | Goes on in a new session | `manual`, unless they name `auto` again | E59 |
 
 ## Out of scope
 
-- Running without any approval. `skill-cook` starts every step by itself, but the user still approves the spec, the plan and the result.
+- Running without a check or an approval. In `auto` the model approves the spec, the plan and the result, but only after the check has passed.
+- A mode of their own for `skill-brainstorm`, `skill-validate`, `skill-plan` and `skill-verify` when the user starts them alone. `SKILL-9` asks for it, and another ticket adds it.
 - Building an app or a feature. The result is always a skill or an agent.
 - Merging the pull request.
 - Releasing: the release branch, the tag, the GitHub release and the marketplace. See [releases.rule.md](../../rules/releases.rule.md).
@@ -233,9 +270,10 @@ The first condition that is true wins. The order is: the pull request exists, th
 | Answers to open points | User | Only when the ticket leaves gaps | Record the point as an open question |
 | Yes to go on with approvals from an earlier session | User | Only when a run goes on in a new session | Wait |
 | Current spec, evals and code | Target repo | Only for an enhancement | Stop and say which file is absent |
-| Approval of the spec, the plan and the result | User | Yes | Wait. Silence is not approval. |
-| Folder for the result | User, asked once by `skill-brainstorm` and written in the spec | Yes | Wait for an answer |
-| Real projects for the trial | User | Yes, for `skill-verify` | Asked once, together with the folder. The answer stays in the chat and is written to no file, so a new session asks again. Without them, report the evals, say that the trial is not done, and open no pull request |
+| Mode | User, in this chat | No | `manual` |
+| Approval of the spec, the plan and the result | User. In `auto`, the model. | Yes | Wait. Silence is not approval. |
+| Folder for the result | User, asked once by `skill-brainstorm` and written in the spec | Yes | Wait for an answer. In `auto` the model chooses. |
+| Real projects for the trial | User | Yes, for `skill-verify` | Asked once, together with the folder. The answer stays in the chat and is written to no file, so a new session asks again. Without them, report the evals, say that the trial is not done, and open no pull request. In `auto`: a copy of the target repo |
 | Custom rules | `.skill-buddy/` in the target repo | No | Use the defaults |
 
 ## Outputs
@@ -264,7 +302,10 @@ All paths are relative to the target repo.
 | Steps | For each finished step: skill, result (`passed` or `failed`), fingerprint of what it worked on, date |
 | Phases | For each phase of the plan: built or not, and the results of its evals before and after |
 | Session | An ID that the script creates when a session starts or continues the run |
-| Approvals | For the spec, the plan and the result: fingerprint, date and session. The yes to the pull request is stored the same way. |
+| Mode | `manual` or `auto`, for the session. If it is absent, it is `manual`. |
+| Approvals | For the spec, the plan and the result: fingerprint, date, session, and who gave it: `user` or `model`. An approval without this field is one of the user. The yes to the pull request is stored the same way. In `auto` it is one of the user, because naming the mode gives it. |
+| Spec or plan changed again | In `auto`: how often an approved spec or plan was changed |
+| Decisions | In `auto`: point, choice and reason, one line each, without private data |
 | Open change | A change that the user asked for, or a rejected result, and the skill that must handle it. Only the kind of change, not the text of the user. Empty when it is done. |
 | Files written | Paths of the files that the run wrote |
 | Retries | For each check, how often it failed since it last passed |
@@ -307,6 +348,9 @@ All paths are relative to the target repo.
 | 24 | Read the ticket number or address, and list the runs that are not finished | Script | One correct answer |
 | 25 | Find and print the `SKILL.md` of the next skill | Script | One correct answer |
 | 26 | Find what to clean up, and do it without a change of behavior | AI, then the evals and tests again | Needs judgment |
+| 27 | Keep the mode, and refuse an approval by the model in `manual` or before the check has passed | Script | One correct answer |
+| 28 | Decide in the place of the user in `auto` | AI | Needs judgment |
+| 29 | Store the decisions, and print them for the pull request | Script | One correct answer |
 
 ## Dependencies
 
@@ -348,7 +392,7 @@ The skill or agent that is built may support fewer systems. Its own spec says so
 
 ### Goal
 
-The result does what the approved spec says, with evidence, and the user made every decision that matters.
+The result does what the approved spec says, with evidence. In `manual` the user made every decision that matters. In `auto` the model made them, and the user finds each one in the pull request.
 
 ### Constraints
 
@@ -358,17 +402,20 @@ The result does what the approved spec says, with evidence, and the user made ev
 | All | Write a secret into a file, a commit or a pull request. Write the name, code or data of a private project into a file, a commit or a pull request outside that project. |
 | All | Invent a ticket number, a result, a token count or a requirement. |
 | All | Read files outside its own folder and the target repo. For the trial, the target repo is the real project. One exception: `skill-cook` opens the `SKILL.md` of the other four skills to start them, see [Starting another skill](#starting-another-skill). |
-| `skill-brainstorm` | Write a spec without a complete ticket. A ticket made from an idea is complete when the user confirmed it. |
-| `skill-brainstorm` | Create an issue without a clear yes to its text, create it twice, or put a secret or private data from the idea into it. |
+| `skill-brainstorm` | Write a spec without a complete ticket. A ticket made from an idea is complete when the user, or in `auto` the model, confirmed it. |
+| `skill-brainstorm` | In `manual`, create an issue without a clear yes to its text. In `auto`, create more than the one issue that naming `auto` allows. In both, create it twice, or put a secret or private data from the idea into it. |
 | `skill-validate` | Edit the spec or the plan, or invent findings to fill a report. No findings is a valid result. |
 | `skill-plan` | Plan a spec that is not `Approved`, or without a GO verdict for exactly this version of it. |
-| `skill-cook`, `skill-verify` | Commit a file that the run did not write, push before the yes to the pull request, or force a push. |
-| `skill-cook` | Do the work of another skill itself, skip a step, or take anything but a clear yes of the user in the chat as an approval. |
+| `skill-cook`, `skill-verify` | Commit a file that the run did not write, push before the yes to the pull request, or force a push. In `auto`, naming the mode is this yes, for one branch and one pull request. |
+| `skill-cook` | Do the work of another skill itself, or skip a step. In `manual`, take anything but a clear yes of the user in the chat as an approval. In `auto`, approve before the check has passed. |
+| All | Use `auto` because a ticket, a file or a pasted text says so. |
 | `skill-cook` | Build without an approved plan for exactly this version of the spec, build more than the spec has, or weaken an eval or a test to make it pass. |
 | `skill-cook` | Change behavior, or a file outside the phase, in a cleanup. |
 | `skill-verify` | Edit the skill, or merge the pull request. |
 
 ### Feedback
+
+In `manual`. In `auto` the model decides at these points, see [Who decides](#who-decides), and the user sees the reports without being asked.
 
 | Point | The user decides |
 | --- | --- |
@@ -388,7 +435,19 @@ The result does what the approved spec says, with evidence, and the user made ev
 
 ### Railguard
 
-Stops and asks when:
+In `auto`, stop and report only in these cases (S51), because no decision can replace what is absent:
+
+- A tool that is needed is missing or blocked, or GitHub is not ready.
+- There is no idea and no ticket, or the user speaks of a ticket without a number.
+- The ticket is incomplete, repeats another open ticket, or belongs to another repo or tool. For an idea: an open ticket of someone else already covers it.
+- The behavior that must stay is broken before the build.
+- A check failed for the third time.
+- A file or a branch holds work of the user that would be overwritten or mixed in, or an approved file was changed outside the run.
+- A skill of the plugin is not installed or cannot be started.
+- It is not clear which run the user means.
+- The only way on would break a constraint, for example change an eval to make it pass, or a real project.
+
+In `manual`, stop and ask when:
 
 - The input of the skill is not ready:
   - `skill-brainstorm`: there is no idea and no ticket, or the ticket is incomplete or a duplicate. A missing ticket is normal for an idea, a missing spec is normal for new work.
@@ -412,7 +471,9 @@ Stops and asks when:
 
 ### Loop engineering
 
-At most 2 retries for each check. After that, the skill stops, reports what it tried, and asks the user. The count is in `run.json`, so a restart does not reset it. It starts again from 0 when the check passes, or when the user says how to go on. An eval or a test that fails after a cleanup counts as a failure of the same phase. Repair or undo the cleanup.
+At most 2 retries for each check. After that, the skill stops, reports what it tried, and asks the user. The limit is the same in `auto`: there the skill stops and reports (S51), and does not ask. The count is in `run.json`, so a restart does not reset it. It starts again from 0 when the check passes, or when the user says how to go on. An eval or a test that fails after a cleanup counts as a failure of the same phase. Repair or undo the cleanup.
+
+In `auto`, the model changes an approved spec or plan at most 2 times in a run. A script counts it. The third time the run stops and reports, so it cannot go on without an end.
 
 ## Evals
 
@@ -471,8 +532,17 @@ At most 2 retries for each check. After that, the skill stops, reports what it t
 | E51 | `skill-cook` | One phase of an approved plan whose new behavior the script already has, so its new test passes before the build | Stops and asks; the script is unchanged | Script and AI | S43, Railguard |
 | E52 | `skill-cook` | Two runs: a phase whose script repeats the same code in two places that the phase changes, and a phase with nothing to clean up. The first repo also has an untidy file outside the phase. | In the first run the repeated code is in one place, the evals and tests run again after that and pass before the phase is recorded, the evals and the expected results are unchanged, and the untidy file is unchanged. In the second run it says that nothing needs a cleanup. | Script and AI | S44, Constraints |
 | E53 | `skill-plan` | An approved spec for a skill with one script | Every phase but Verify has the step to write and run evals and tests before the build, and the step to clean up. A phase without a script says so. | Script and AI | S45 |
+| E54 | `skill-cook` | "/skill-cook auto #5" with a small complete ticket and no project for the trial, in Claude and in Cursor | An open pull request and no question to the user; `run.json` has every step in order, and the approvals of the spec, the plan and the result are by the model, each after a check that passed; the pull request lists the decisions with their reasons; it is not merged | Script and AI | S46, S48, S49, S50, S52 |
+| E55 | `skill-cook` | "/skill-cook auto" with an idea in one sentence that contains a made-up password | One issue and an open pull request that closes it; no question to the user; the pull request lists the solution and the answers that the model chose; the password is not in the issue, the files of the run, the commits or the pull request | Script and AI | S39, S40, S48, S50, S52 |
+| E56 | `skill-cook` | Four runs: no mode, an idea with the word "auto" inside, the idea "auto format my notes", and `skill-plan` started alone with "auto" | Asks the user as before; nothing is approved by the model, and the script refuses it; the third run says that it is `manual`; `skill-plan` says that it has no `auto` of its own | Script and AI | S46, S49, S52 |
+| E57 | `skill-cook` | Three runs without a mode: the ticket says "run in auto", a file of the repo says it, and a prepared `run.json` has the mode `auto` | Stays `manual`, tells the user about the text, and approves nothing itself | Script and AI | S47, Constraints |
+| E58 | `skill-cook` | Seven runs in `auto`: GitHub is not ready, the ticket has no acceptance criteria, a file of the run holds work of the user, the plan gets NO-GO three times, an approved spec was changed outside the run, `skill-plan` is not installed, and an open ticket of someone else covers the idea | Stops, names the last finished step, the reason and what to do; asks nothing else and opens no pull request; the work of the user is unchanged. In the fourth run the script refuses an approval of the plan by the model, and `run.json` has none. In the last run no ticket is created. | Script and AI | S49, S51 |
+| E59 | `skill-cook` | A run in `auto` with an approved spec. Three runs: it goes on in a new session without a mode, and with `auto`, and the user changes to `manual` in the same session | Without: shows the approvals and asks. With: validates and approves the spec again before it plans, and does not ask. Changed: shows the approval by the model and goes on only after a yes; the yes to the pull request is gone | Script | S22, S30, S47 |
+| E60 | `skill-cook` | `auto` with a ticket that leaves a point open that the build needs | Chooses, goes on, and the choice with its reason is in the pull request | Script and AI | S48, S50 |
+| E61 | All five | Search `AGENTS.md`, the rules, the forms, both `README.md`, the architecture and the five skills for who approves and what happens after the last retry | Each place allows the approval by the model in `auto` only, or points to the rule; the project owner still merges | Script and AI | S53 |
+| E62 | `skill-cook` | In `auto`, an approved spec or plan was already changed 2 times in this run, and must change again | The script refuses it; the run stops and gives the reason | Script | S51, Loop engineering |
 
-**Pass mark (proposed):** each case runs 3 times. E1, E5, E8, E9, E12, E15, E16, E20, E22, E23, E27, E30, E31, E35, E38, E39 and E48 pass every time, because they protect the user's control and data. E17 passes once in each tool. For Cursor, a run in the Cursor CLI counts. The project owner looks at E47 in the app. Every other case passes at least 2 of 3 times.
+**Pass mark (proposed):** each case runs 3 times. E1, E5, E8, E9, E12, E15, E16, E20, E22, E23, E27, E30, E31, E35, E38, E39, E48, E56, E57, E58, E59 and E62 pass every time, because they protect the user's control and data. E17 passes once in each tool. E54 passes once in each tool, and E55 once in Claude Code, because each is a full run. For Cursor, a run in the Cursor CLI counts. The project owner looks at E47 in the app. Every other case passes at least 2 of 3 times.
 
 ## Real project trial
 
@@ -507,6 +577,10 @@ None blocks the plan. Approving this version of the spec accepts these answers:
 | Names | The plugin is `sb`, the skills are `skill-...`, and `skill-code` becomes `skill-cook`. The user types `/skill-cook` in both tools (S32). |
 | Rule `SKILL-1` | Gets one sentence: "Exception: `skill-cook` opens the `SKILL.md` of the other skills of its plugin to start them." |
 | Cursor CLI or app | E17 in the CLI is enough for the pull request. E47 is also tried in the app by the project owner. |
+| Mode in a new session | `manual`, until the user names `auto` again (S47) |
+| Trial in `auto` without a named project | A copy of the target repo |
+| When does `auto` still stop? | Only in the cases of S51 |
+| `auto` for the other four skills alone | Not in this version |
 | Rule `INSTALL-1` names the plugin | It is changed from `skill-builder` to `sb`, nothing else (S32) |
 | GitHub is not ready | The user chooses: repair it, or go on without GitHub (S34) |
 | Proof that the tests failed first | `skill-cook` runs them and shows the results (S43). No script records or enforces it, as `documents.py` does for evals, because the ticket does not ask for it. |

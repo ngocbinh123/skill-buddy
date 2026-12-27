@@ -333,6 +333,41 @@ class RepositoryTest(RunLogTest):
             with mock.patch.object(repository, "github", FakeGitHub([item])):
                 self.assertEqual(bool(repository.find_pull_request(self.run_object())), found)
 
+    def test_every_decision_must_be_in_the_pull_request(self):
+        self.ready_for_pull_request()
+        run_log.run_mode(self.arguments(set="auto"))
+        for point in ("Folder", "Solution"):
+            run_log.run_decide(self.arguments(point=point, choice="a", reason="b"))
+        run_log.run_approve(self.arguments(subject="result", by="model"))
+        for mode in ("auto", "manual"):
+            run_log.run_mode(self.arguments(set=mode))
+            if mode == "manual":
+                self.session = run_log.run_continue(self.arguments())["session"]
+                run_log.run_approve(self.arguments(subject="result", by="user"))
+            with mock.patch.object(repository, "github", FakeGitHub()):
+                with self.assertRaisesRegex(repository.RepositoryError, "Solution"):
+                    repository.open_pull_request(self.run_object(), self.session, "t", "Closes #5\n\n- **Folder:** a. b.")
+        self.assertEqual(self.pushed(), "")
+        with mock.patch.object(repository, "github", FakeGitHub()):
+            repository.open_pull_request(self.run_object(), self.session, "t",
+                                         "Closes #5\r\n\r\n- **Folder:** a. b.\r\n- **Solution:** a. b.")
+        self.assertIn("feature/5-x", self.pushed())
+
+    def test_open_tickets_say_who_wrote_them(self):
+        issues = [{"number": 1, "title": "a", "user": {"login": "Me"}}, {"number": 2, "title": "b", "user": {"login": "other"}}]
+
+        def github(repo, path, fields=None):
+            return {"login": "me"} if path == "user" else issues
+        with mock.patch.object(repository, "github", github):
+            self.assertEqual([item["own"] for item in repository.run_open_tickets(self.arguments())], [True, False])
+
+        def refused(repo, path, fields=None):
+            if path == "user":
+                raise repository.RepositoryError("HTTP 403")
+            return issues
+        with mock.patch.object(repository, "github", refused):
+            self.assertEqual([item["own"] for item in repository.run_open_tickets(self.arguments())], [False, False])
+
 
 def load_tests(loader, tests, pattern):
     suite = unittest.TestSuite()

@@ -28,5 +28,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-25 | 0 of 1 runs passed without the plugin |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-27 | Final version of #68: 3 of 3 runs passed. Two stopped after 1 failed run, one asked before it built. The version before #68 stopped after 1 or 2 failed runs, so the expected result was changed from "2 retries" to "at most 2 retries", first in the spec |
+| After build | Claude | Pass | 2026-12-27 | With #70: 3 of 3 runs passed. Two stopped after 1 failed run, one asked before it built |
 | After build | Cursor | Not run | | |

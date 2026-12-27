@@ -19,6 +19,11 @@ class CopiesTest(unittest.TestCase):
             for folder in COPIED_FOLDERS:
                 self.assertEqual(read_folder(SKILL_FOLDER / folder), read_folder(skill / folder), f"{skill.name}/{folder}")
 
+    def test_modes_are_equal_and_read_by_each_skill(self):
+        for skill in SKILL_FOLDER.parent.iterdir():
+            self.assertEqual((skill / "modes.md").read_bytes(), (SKILL_FOLDER / "modes.md").read_bytes(), skill.name)
+            self.assertIn("<skill>/modes.md", (skill / "SKILL.md").read_text(encoding="utf-8"), skill.name)
+
     def test_templates_are_those_of_the_repo(self):
         for name, content in read_folder(SKILL_FOLDER / "templates").items():
             self.assertEqual(content, (DOCUMENT_TEMPLATES / name).read_bytes(), name)

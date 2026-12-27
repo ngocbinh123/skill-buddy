@@ -5,7 +5,7 @@ TEMPLATE: benchmark
 Purpose:   Record how a skill does on real projects, so that versions can be compared.
 Use when:  The evals pass and the skill is tried on a real project.
 Save as:   docs/specs/<skill-name>/benchmark.md. One file for each skill. Add new runs, never delete old ones.
-After:     Show the comparison to the project owner, who accepts the result or not.
+After:     Show the comparison to the project owner, who accepts the result or not. In auto the model does it.
 This repo is public. Never write the name, code, data or links of a private project. Write "Project A" and its type.
 Delete all comments and replace every <placeholder>.
 -->

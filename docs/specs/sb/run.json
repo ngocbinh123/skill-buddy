@@ -16,11 +16,34 @@
     "docs/specs/sb/plan.md",
     "docs/specs/sb/run.json",
     "docs/specs/sb/spec.md",
-    "docs/specs/sb/validation.md"
+    "docs/specs/sb/validation.md",
+    "docs/templates/plan-validation.template.md",
+    "docs/templates/plan.template.md",
+    "plugins/sb/evals/E53-plan-has-the-whole-cycle.md",
+    "plugins/sb/skills/skill-brainstorm/templates/plan-validation.template.md",
+    "plugins/sb/skills/skill-brainstorm/templates/plan.template.md",
+    "plugins/sb/skills/skill-cook/templates/plan-validation.template.md",
+    "plugins/sb/skills/skill-cook/templates/plan.template.md",
+    "plugins/sb/skills/skill-plan/SKILL.md",
+    "plugins/sb/skills/skill-plan/templates/plan-validation.template.md",
+    "plugins/sb/skills/skill-plan/templates/plan.template.md",
+    "plugins/sb/skills/skill-validate/templates/plan-validation.template.md",
+    "plugins/sb/skills/skill-validate/templates/plan.template.md",
+    "plugins/sb/skills/skill-verify/templates/plan-validation.template.md",
+    "plugins/sb/skills/skill-verify/templates/plan.template.md"
   ],
   "name": "sb",
   "open_change": null,
-  "phases": {},
+  "phases": {
+    "P1": {
+      "date": "2026-12-27",
+      "evals": [
+        "E53"
+      ],
+      "plan": "ff1691368e93ce22442fb673baf2fc96f873eb2e3d4aa3db81a93bda85e0a85a",
+      "tool": "Claude"
+    }
+  },
   "retries": {
     "plan": 0,
     "spec": 0

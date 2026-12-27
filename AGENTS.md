@@ -4,6 +4,7 @@ Read [docs/rules/README.md](docs/rules/README.md) before you change anything. It
 
 - Only `sb` is built. Do not describe a planned skill as if it exists.
 - Start from a GitHub issue. Check that it has a goal, a scope and acceptance criteria. If there is no issue, or it is incomplete, stop and ask the user.
+- Start every ticket in a new session, named `[#<ticket ID>] <ticket title>`. Once its pull request is open, give the user the link and archive the session.
 - The spec is the single source of truth. To enhance a skill, read its spec and trace the logic first. Then update the spec before the code.
 - Do not write code for a skill until its spec in `docs/specs/<skill>/spec.md` has the status `Approved`. Only the user approves a spec. One exception: in a run of `sb` in the mode `auto`, see [VALID-6](docs/rules/validation.rule.md#valid-6-go-is-not-an-approval).
 - Use the templates in `docs/templates/` for every ticket, spec, validation report, plan, eval, benchmark and pull request.

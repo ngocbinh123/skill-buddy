@@ -50,6 +50,8 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [PROCESS-4](process.rule.md#process-4-docs-first) | Docs first | Review |
 | [PROCESS-5](process.rule.md#process-5-everything-can-be-traced) | Everything can be traced | Script |
 | [PROCESS-6](process.rule.md#process-6-no-old-approvals) | No old approvals | Script |
+| [PROCESS-7](process.rule.md#process-7-one-ticket-one-session) | One ticket, one session | Review |
+| [PROCESS-8](process.rule.md#process-8-session-name) | Session name | Script |
 | [ISSUE-1](issues.rule.md#issue-1-ticket-first) | Ticket first | Script |
 | [ISSUE-2](issues.rule.md#issue-2-one-issue-one-deliverable) | One issue, one deliverable | Review |
 | [ISSUE-3](issues.rule.md#issue-3-title) | Title | Script |

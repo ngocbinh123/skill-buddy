@@ -70,7 +70,7 @@
 
 ## PR-6: Review
 
-**Rule:** Answer every comment: fix it, or say why not. Only the project owner approves and merges.
+**Rule:** Answer every comment, as [PR-10](#pr-10-handle-every-comment-by-its-priority) says. Only the project owner approves and merges.
 
 **Why:** An open comment is an open problem.
 
@@ -111,3 +111,26 @@
 
 - **Good:** The pull request is open, and the user gets its link with "Not ticked: works on Windows. Reason: there was no Windows machine to test on."
 - **Bad:** The user gets only the link, or the pull request is held back because one criterion is not ticked.
+
+## PR-10: Handle every comment by its priority
+
+**Rule:** Before the merge, every comment on the pull request has an answer, and its conversation is resolved. It does not matter who wrote it: a user, Claude Code, Copilot or another tool. The priority decides what to do.
+
+| Priority | What to do | The answer |
+| --- | --- | --- |
+| Blocker, Important, or the same in other words, such as Critical or High | Fix it before the merge | What was fixed |
+| Medium, Nit, or the same in other words, such as Low | Judge the effect, and how likely it is to happen. If it is likely and the fix is small, fix it now. Otherwise decide: ignore it, or propose a ticket. | What was fixed, or the decision with the reason |
+| Pre-existing: it was there before the change | Do not fix it here. Propose a ticket. | "A ticket is proposed", with one line about the problem |
+
+- If a comment has no priority, the developer gives it one first.
+- Check that a finding is true before you fix it. If it is wrong, say why. This is also an answer.
+- The reviewer only comments. The developer fixes and answers.
+- Only write that a ticket is proposed. The project owner decides about the ticket.
+- A comment that cannot be resolved, because it is not on a line, only needs the answer. A notice of a tool that asks for nothing needs none.
+
+**Why:** An important problem never reaches the default branch, and no comment is forgotten.
+
+**Check:** Review
+
+- **Good:** "Not fixed: it needs two pushes in the same second, and then only the text of a log is wrong. Ignored." Then the conversation is resolved.
+- **Bad:** An Important comment is answered with "rare, left open", or a Nit is resolved without a word.

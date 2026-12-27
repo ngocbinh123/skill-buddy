@@ -75,7 +75,7 @@ The check `tests` runs on every pull request, each time code is pushed to it. Wh
 | Part | What it finds |
 | --- | --- |
 | Unit tests in `plugins/sb/tests/` | A mistake in the scripts of the skills, or in the lists of the marketplaces |
-| Unit tests in `tests/` | A mistake in `scripts/publish.py` or `scripts/security.py`. They publish into a throwaway repo. |
+| Unit tests in `tests/` | A mistake in the scripts in `scripts/`. The tests of `publish.py` publish into a throwaway repo. |
 | `claude plugin validate --strict` | A manifest that Claude Code does not accept |
 
 It does not check:

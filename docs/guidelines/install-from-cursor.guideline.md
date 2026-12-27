@@ -90,4 +90,4 @@ Open **Customize** and find the plugin. The docs do not describe the exact step.
 | The skill is not in the list | Run **Developer: Reload Window** |
 | "Error loading plugin" | You imported the repo before 2026-12-26. Update as shown above. If it stays, remove the marketplace and import the repo again. |
 | The skill is there twice | Look for a second copy in `~/.cursor/plugins/local/`, `~/.cursor/skills/` or `~/.claude/skills/`. Cursor reads all three. |
-| You cannot find the plugin | Check the [skill catalog](../../README.md#skill-catalog). A planned skill cannot be installed. |
+| You cannot find the plugin | The only plugin is `sb`. Import the repo first, see [Install from GitHub](#install-from-github). |

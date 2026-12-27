@@ -5,11 +5,11 @@ TEMPLATE: plan
 Purpose:   Split an approved spec into small phases that can be built and checked one by one.
 Use when:  The spec has the status Approved and the validation verdict is GO.
 Save as:   docs/specs/<skill-name>/plan.md
-After:     Ask the project owner to approve the plan. Then build phase P1.
+After:     Ask the project owner to approve the plan. In auto the model approves it. Then build phase P1.
 Delete all comments and replace every <placeholder>.
 -->
 
-- **Status:** Draft <!-- Draft or Approved. Only the project owner sets Approved. -->
+- **Status:** Draft <!-- Draft or Approved. Approved needs a GO verdict, and a yes of the project owner or the mode auto. -->
 - **Issue:** #<number>
 - **Spec:** [spec.md](spec.md)
 - **Spec fingerprint:** `<the same value as in validation.md>`
@@ -63,7 +63,7 @@ A script can read this table and compare it with the spec.
 - [ ] Check the token budget
 - [ ] Run the real project trial and record it in `benchmark.md`
 
-**Acceptance test:** The pass mark in the spec is met, and the project owner accepts the trial.
+**Acceptance test:** The pass mark in the spec is met, and the project owner, or in `auto` the model, accepts the trial.
 
 ## Assumptions
 

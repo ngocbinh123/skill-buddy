@@ -28,5 +28,5 @@ Type a space after the name and do not press Enter. Do the same with the other f
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-26 | No hint after any name |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-26 | The hint is there after all five names |
+| After build | Claude | Pass | 2026-12-26 | The hint is there after all five names. The new hint of `skill-cook` with `[auto]` was checked by a unit test on 2026-12-27, not on the screen |
 | After build | Cursor | Not run | | There was no login. The project owner checks it before users of Cursor get this version |

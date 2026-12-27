@@ -28,7 +28,7 @@
 | Feedback | Where does the user steer before the work goes on? |
 | Verify | How do we prove the result is correct? |
 | Railguard | In which situations does it wait for the user? |
-| Loop engineering | How often may it retry? The limit is 2. Then it stops and asks the user. |
+| Loop engineering | How often may it retry? The limit is 2. Then it stops and asks the user, or in `auto` stops and reports. |
 
 Keep each layer in its own file in `harness/`. A small skill may keep all six in `SKILL.md`. The spec says which one applies.
 

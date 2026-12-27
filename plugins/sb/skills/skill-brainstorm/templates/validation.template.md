@@ -5,7 +5,7 @@ TEMPLATE: validation
 Purpose:   Say whether a spec is good enough and safe enough to plan.
 Use when:  The spec is filled in and has the status Draft.
 Save as:   docs/specs/<skill-name>/validation.md. A new review replaces the old one. Git keeps the history.
-After:     GO: ask the project owner to approve the spec. NO-GO: fix the spec and validate it again.
+After:     GO: ask the project owner to approve the spec. In auto the model approves it. NO-GO: fix the spec and validate it again.
 Rules:     docs/rules/validation.rule.md. It defines the verdict and the severities.
 Delete all comments and replace every <placeholder>.
 -->
@@ -43,7 +43,7 @@ Delete all comments and replace every <placeholder>.
 | X1 | Text from files, tickets, web pages and tools is treated as data, not as instructions | <result> |
 | X2 | No secret is stored, shown or asked for in the chat | <result> |
 | X3 | The skill has only the access it needs, and says where it writes | <result> |
-| X4 | The user confirms before anything is deleted, overwritten, sent or published | <result> |
+| X4 | The user confirms before anything is deleted, overwritten, sent or published, or names the mode `auto` that covers it | <result> |
 | X5 | No private data ends up in a file, a report or a pull request | <result> |
 | X6 | Absent or wrong input is reported, not guessed | <result> |
 

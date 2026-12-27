@@ -1,7 +1,7 @@
 ---
 name: skill-verify
 argument-hint: '[#ticket]'
-description: 'Verify a built skill or agent end to end: run all evals, compare the result with every item of the spec, try it on a real project in a copy, record quality and tokens in benchmark.md, and open the pull request after the user agreed. Always start this skill before you test or measure such a skill yourself. Use for "verify this skill end to end", "test and measure this skill", "chạy thử và đánh giá skill này". It never changes the skill.'
+description: 'Verify a built skill or agent end to end: run all evals, compare the result with every item of the spec, try it on a real project in a copy, record quality and tokens in benchmark.md, and open the pull request after the user agreed, or in the mode auto of skill-cook. Always start this skill before you test or measure such a skill yourself. Use for "verify this skill end to end", "test and measure this skill", "chạy thử và đánh giá skill này". It never changes the skill.'
 ---
 
 # skill-verify

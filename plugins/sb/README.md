@@ -54,7 +54,7 @@ If you already have an issue with goal, scope and acceptance criteria, type `/sk
 
 Nothing is pushed before you agree to the pull request, and it never merges. You can stop at any time and type "continue building this skill" later.
 
-In our trial runs, a small skill took 6 to 9 minutes and a larger one 30 to 39 minutes. It uses many tokens: see the [benchmark](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/specs/sb/benchmark.md).
+In our trial runs, a small skill took 6 to 13 minutes and a larger one 30 to 39 minutes. It uses many tokens: see the [benchmark](https://github.com/ngocbinh123/skill-buddy/blob/master/docs/specs/sb/benchmark.md).
 
 ## The five skills
 

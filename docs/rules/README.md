@@ -11,7 +11,7 @@ A rule says what must or must not happen, so that someone else can tell if it wa
 | ID and name | Use the ID to refer to the rule, for example `BRANCH-1`. An ID never changes its meaning. |
 | Rule | What must or must not happen |
 | Why | The problem it prevents |
-| Check | `Script` if there is one correct answer, `Review` if a person must judge. Not every script exists yet. Some do, for example `documents.py` of `sb` and the checks `tests` and `security`. |
+| Check | `Script` if there is one correct answer, `Review` if a person must judge. Not every script exists yet. Some do, for example `documents.py` of `sb` and the checks `tests`, `security` and `content`. |
 | Good, Bad | One example each. Examples explain the rule. They do not describe features that exist. |
 
 A rule is not a template. A template is a form to fill in.
@@ -39,6 +39,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [installation.rule.md](installation.rule.md) | Plugins, health check, installers | package or install a plugin |
 | [releases.rule.md](releases.rule.md) | Betas, releases, tags, marketplaces | merge or release |
 | [writing.rule.md](writing.rule.md) | Language and style | write any text |
+| [content.rule.md](content.rule.md) | Sensitive information, licenses, copied parts | push or open a pull request |
 
 ## All rules
 
@@ -117,3 +118,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [WRITE-4](writing.rule.md#write-4-rules-and-templates-are-separate-files) | Rules and templates are separate files | Script |
 | [WRITE-5](writing.rule.md#write-5-every-document-has-one-home) | Every document has one home | Script |
 | [WRITE-6](writing.rule.md#write-6-general-and-original) | General and original | Review |
+| [CONTENT-1](content.rule.md#content-1-check-before-the-push-and-in-the-pull-request) | Check before the push and in the pull request | Script |
+| [CONTENT-2](content.rule.md#content-2-a-second-look-for-copied-parts) | A second look for copied parts | Review |
+| [CONTENT-3](content.rule.md#content-3-allowed-licenses) | Allowed licenses | Script |
+| [CONTENT-4](content.rule.md#content-4-a-false-alarm-needs-a-reason) | A false alarm needs a reason | Script |

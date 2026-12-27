@@ -37,7 +37,7 @@
 | Summary | What changed and why, in one to three sentences, with `Closes #<issue-number>` |
 | Acceptance criteria | The criteria from the ticket. Tick only what was really checked. |
 | Video / Screenshots | Before and after. Write "None" and why if there is nothing to see. |
-| Notes | Assumptions, open questions and skipped steps. One line each, with a link instead of a copy. |
+| Notes | Assumptions, open questions and skipped steps. One line each, with a link instead of a copy. Also the line about the origin, see [CONTENT-2](content.rule.md#content-2-a-second-look-for-copied-parts). |
 
 **Why:** The reviewer knows what to look at and what was already checked.
 
@@ -59,7 +59,7 @@
 
 ## PR-5: Before review
 
-**Rule:** The evals pass, the token budget is kept, the checks `tests` and `security` are green, and the documents match the code. Read your own diff first. What the checks find: see [releases.rule.md](releases.rule.md#what-the-tests-check).
+**Rule:** The evals pass, the token budget is kept, the checks `tests`, `security` and `content` are green, and the documents match the code. Read your own diff first. What the checks find: see [releases.rule.md](releases.rule.md#what-the-tests-check) and [content.rule.md](content.rule.md#what-the-check-finds).
 
 **Why:** The time of the reviewer goes to judgment, not to finding failures.
 

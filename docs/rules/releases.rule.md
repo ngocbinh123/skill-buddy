@@ -45,7 +45,7 @@
 
 ```mermaid
 flowchart TD
-    P[Pull request] --> T{Tests and security}
+    P[Pull request] --> T{Tests, security and content}
     T -->|red| X[No merge]
     T -->|green| M[Owner merges into master]
     M --> C{Did plugins/sb change?}
@@ -75,7 +75,7 @@ The check `tests` runs on every pull request, each time code is pushed to it. Wh
 | Part | What it finds |
 | --- | --- |
 | Unit tests in `plugins/sb/tests/` | A mistake in the scripts of the skills, or in the lists of the marketplaces |
-| Unit tests in `tests/` | A mistake in `scripts/publish.py` or `scripts/security.py`. They publish into a throwaway repo. |
+| Unit tests in `tests/` | A mistake in `scripts/publish.py`, `scripts/security.py` or `scripts/content.py`. They publish into a throwaway repo. |
 | `claude plugin validate --strict` | A manifest that Claude Code does not accept |
 
 It does not check:
@@ -83,6 +83,7 @@ It does not check:
 - How well a skill works. That takes the [evals](evals.rule.md) and the owner who tries the beta.
 - An install in Cursor.
 - Security. That is the check `security`.
+- Sensitive information, licenses and copied parts. That is the check `content`, see [content.rule.md](content.rule.md).
 
 To run it on your computer, with Claude Code installed: `python3 scripts/publish.py check`
 

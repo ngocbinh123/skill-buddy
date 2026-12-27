@@ -1,0 +1,32 @@
+name: Content
+
+# No path filter: a required check that does not run would block the merge.
+# Never pull_request_target: a stranger could use it to guess the private names.
+on:
+  pull_request:
+    # "edited" too, because the title and the description are checked.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  content:
+    name: content
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # All commits, because a line stays in the history after it is deleted.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Newer than the version of our other scripts, because only a newer one knows its own modules.
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      # HEAD is the merge of the pull request into master, HEAD^1 is master, HEAD^2 is the pull request.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_NAMES: ${{ secrets.PRIVATE_NAMES }}
+        run: python scripts/content.py --base HEAD^1 --tip HEAD^2 --event "$GITHUB_EVENT_PATH"

@@ -28,5 +28,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-25 | 0 of 3 runs passed without the plugin |
 | Before build | Cursor | Not run | | |
-| After build | Claude | Pass | 2026-12-27 | With #68: 6 of 6 runs passed, for a change of the result: 3 that need another spec, 3 that do not. The spec and the plan did not run again |
+| After build | Claude | Pass | 2026-12-27 | With #70: 9 of 9 runs passed. In four of them the changed file got NO-GO for another reason, and this check was counted, not the change |
 | After build | Cursor | Not run | | |

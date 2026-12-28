@@ -61,6 +61,8 @@ Without the skill, Haiku took 11 to 17 seconds for a ticket. It set the label wi
 - **Worked well:** The closing message has the tokens and the time. All 81 runs of the other cases passed.
 - **Code review:** It found five gaps in the short instructions and in one message. While they were repaired, 2 of 6 closing messages for a request in Vietnamese were in English. Now it is 0 of 12.
 - **Did not work:** The new version is not quicker than 0.2.7. A first short version with `effort: low` was quicker, 9.4 seconds in the middle, but gave the expected number for real tickets in only 6 of 15 runs. So the field was left out, and the rules between two rows came back.
+- **Stable numbers:** #66 and #73 are stable. #60 lies between 3 and 5: it got 3 in about 3 of 10 runs, version 0.2.7 always gave 5.
+- **Language:** A request without words, such as `auto #12`, is answered in Vietnamese in about 1 of 10 runs. The content is right.
 - **Not measured:** Setting a label on the real GitHub.
 - **Next improvement:** Read the line with the cost of the first real estimates. It shows where a slow run happens.
 

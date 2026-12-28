@@ -88,7 +88,8 @@ class Repo:
             if "graphql is not available" not in str(error).lower():
                 raise GitHubError(f"{error}. This run created nothing. Run the same command again.")
             self.notes.append("The boards and types of the repo cannot be read here, so board, status and type are not set. "
-                              f"The user can set them on GitHub. ({str(error).split(';')[0]})")
+                              "The user can set them on GitHub. For the next tickets, the skill can set them if it runs on the "
+                              f"user's own computer. ({str(error).split(';')[0]})")
             return {"nameWithOwner": f"{owner}/{name}"}
         try:  # GitHub answers, so a short failure is over now
             return graphql(REPO_QUERY, owner=owner, repo=name)["repository"]

@@ -199,8 +199,10 @@ class CreateTicketsTest(unittest.TestCase):
             self.assertEqual(code, 0, answer)
             self.assertEqual(len(self.made()), 2)
             self.assertEqual(self.github.links, [(13, 14)])
-            self.assertIn("board, status and type are not set. The user can set them on GitHub. (GraphQL is not available)",
-                          " ".join(answer["notes"]))
+            notes = " ".join(answer["notes"])
+            self.assertIn("board, status and type are not set. The user can set them on GitHub. For the next tickets, the skill can set "
+                          "them if it runs on the user's own computer. (GraphQL is not available)", notes)
+            self.assertNotIn("gh auth refresh", notes)
         ticket = answer["tickets"][0]
         self.assertEqual((answer["repo"], ticket["labels"], ticket["assignees"], ticket["type"], ticket["board"], ticket["status"]),
                          ("example/notes", ["enhancement", "priority:medium"], ["me"], None, None, None))

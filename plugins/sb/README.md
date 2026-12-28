@@ -72,15 +72,15 @@ In our trial runs, a small skill took 6 to 13 minutes and a larger one 30 to 39 
 
 ## The skills
 
-Five skills build a skill or an agent. `skill-cook` starts the others for you. You can also start each one alone.
+Five skills build a skill or an agent. `skill-cook` starts the others for you. You can also start each one alone. What each skill does: [skill catalog](https://github.com/ngocbinh123/skill-buddy/blob/master/README.md#skill-catalog).
 
-| Skill | What it does | Say |
-| --- | --- | --- |
-| `skill-cook` | Leads the whole way and builds | "build a skill that ...", "làm cho tôi một skill ..." |
-| `skill-brainstorm` | Turns the idea or the issue into a spec | "I have an idea for a skill", "tôi có ý tưởng làm một skill" |
-| `skill-validate` | Checks the spec or the plan | "validate this skill spec", "kiểm tra spec của skill này" |
-| `skill-plan` | Splits the spec into small phases | "plan the build of this skill", "lên plan build skill này" |
-| `skill-verify` | Tests the result, measures it and opens the pull request | "verify this skill end to end", "chạy thử và đánh giá skill này" |
+| Skill | Say |
+| --- | --- |
+| `skill-cook` | "build a skill that ...", "làm cho tôi một skill ..." |
+| `skill-brainstorm` | "I have an idea for a skill", "tôi có ý tưởng làm một skill" |
+| `skill-validate` | "validate this skill spec", "kiểm tra spec của skill này" |
+| `skill-plan` | "plan the build of this skill", "lên plan build skill này" |
+| `skill-verify` | "verify this skill end to end", "chạy thử và đánh giá skill này" |
 
 ### Create a ticket
 

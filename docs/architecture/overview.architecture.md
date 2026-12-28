@@ -18,10 +18,14 @@ skill-buddy/
 │   ├── guidelines/
 │   ├── templates/
 │   └── specs/<plugin>/
-├── .github/workflows/                   # tests, security, beta and release
+├── .github/workflows/                   # tests, security, privacy-copyright, code review, beta and release
 ├── scripts/publish.py                   # checks the plugin and publishes it
+├── scripts/skill_catalog.py             # makes the rows of the skill catalog
 ├── scripts/security.py                  # looks for security problems and unsafe dependencies
+├── scripts/privacy_copyright.py         # looks for sensitive information, libraries and copied parts
 ├── scripts/security-requirements.txt    # the tools of security.py, with pinned versions
+├── scripts/review_comments.py           # writes the findings of the code review as comments
+├── scripts/review_request.py            # answers the comment /review of the owner
 ├── tests/                               # unit tests of scripts/
 ├── manual_install.py                    # planned: list, install and update skills by hand
 ├── .claude-plugin/marketplace.json      # list of plugins for Claude

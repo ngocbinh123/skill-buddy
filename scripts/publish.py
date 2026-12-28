@@ -1,4 +1,4 @@
-"""Check the plugin, and publish it as a beta or as a release.
+"""Check the plugin, and publish it as a beta or as a release. A beta also updates the skill catalog.
 
 Usage: publish.py check | beta | release <patch|minor|major> --started <time>
 
@@ -15,6 +15,8 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
+
+import skill_catalog
 
 PLUGIN = "sb"
 PLUGIN_FOLDER = f"plugins/{PLUGIN}"
@@ -105,6 +107,32 @@ def write_version(folder: Path, version: Version) -> None:
         write_json(list_path, marketplace)
 
 
+def write_catalog(repo: Path, folder: Path, version: Version) -> None:
+    """Take the catalog of the last published version and change only the rows of skills that changed."""
+    versions = read_versions(repo)
+    try:
+        skills = skill_catalog.read_skills(folder)
+        last = versions[-1].tag if versions else ""
+        if last and git(repo, "ls-tree", last, "--", skill_catalog.CATALOG):
+            text = skill_catalog.update(git(repo, "show", f"{last}:{skill_catalog.CATALOG}"), skills, str(version))
+        else:
+            text = skill_catalog.create(skills, find_first_versions(repo, versions, list(skills), version))
+    except skill_catalog.CatalogError as error:
+        raise PublishError(str(error)) from error
+    path = folder / skill_catalog.CATALOG
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(text.encode("utf-8"))
+
+
+def find_first_versions(repo: Path, versions: List[Version], names: List[str], version: Version) -> Dict[str, str]:
+    """Return the first published version of each skill. A skill that was never published gets the given one."""
+    first = {name: str(version) for name in names}
+    for other in reversed(versions):
+        files = git(repo, "ls-tree", "-r", "--name-only", other.tag, "--", skill_catalog.SKILLS_FOLDER).splitlines()
+        first.update({name: str(other) for name in names if f"{skill_catalog.SKILLS_FOLDER}/{name}/SKILL.md" in files})
+    return first
+
+
 def write_json(path: Path, content: Dict[str, object]) -> None:
     path.write_bytes((json.dumps(content, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 
@@ -124,6 +152,9 @@ def write_tree(repo: Path, start: str, version: Version, check: Check) -> str:
         # The token of a workflow may not push workflow files, and users do not need them.
         shutil.rmtree(folder / ".github", ignore_errors=True)
         write_version(folder, version)
+        # A release has the files of the last beta, so it has the catalog already.
+        if version.beta is not None:
+            write_catalog(repo, folder, version)
         git_copy("add", "--all", str(folder))
         tree = git_copy("write-tree")
         check(folder)
@@ -200,7 +231,10 @@ def publish_release(repo: Path, part: str, check: Check, add_page: AddPage, star
 
 
 def check_files(folder: Path) -> None:
-    """Run all tests and check the manifests."""
+    """Run all tests, and check the manifests and what the skill catalog needs."""
+    problems = skill_catalog.find_problems(folder)
+    if problems:
+        raise PublishError("The skill catalog needs more:\n" + "\n".join(problems))
     claude = shutil.which("claude")
     if claude is None:
         raise PublishError("Claude Code not found. Install it: npm install -g @anthropic-ai/claude-code")
@@ -225,7 +259,7 @@ def add_github_page(repo: Path) -> AddPage:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check the plugin, and publish it as a beta or as a release.")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("check", help="run all tests and check the manifests")
+    commands.add_parser("check", help="run all tests, and check the manifests and what the skill catalog needs")
     commands.add_parser("beta", help="publish the current commit as the next beta, if the plugin changed")
     release = commands.add_parser("release", help="publish the last beta as a release")
     release.add_argument("part", choices=PARTS)

@@ -30,7 +30,7 @@
 
 ## COMMIT-3: No secrets and no private data
 
-**Rule:** This repo is public. Never commit keys, passwords, personal data, or names and code of private projects. If it happens, tell the project owner at once.
+**Rule:** This repo is public. Never commit keys, passwords, personal data, or names and code of private projects. If it happens, tell the project owner at once. What is checked: see [privacy-copyright.rule.md](privacy-copyright.rule.md).
 
 **Why:** A public commit can be copied by anyone, even after it is deleted.
 

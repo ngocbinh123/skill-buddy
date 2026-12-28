@@ -253,6 +253,28 @@ class ReadTest(unittest.TestCase):
             text = "- run: |\n" + "".join(f"    {line}\n" for line in lines)
             self.assertEqual(list(security.find_unread(path, text)), [f"{path}:{number}" for number in expected], text)
 
+    def test_an_operator_at_the_start_of_a_line_does_not_hide_the_line_before_it(self):
+        path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
+        for operator in ("&&", "||", ";"):
+            for lines, expected in ((("npx a \\", f"{operator} npx b {reason}"), [2]), (("npx a \\", f"  {operator}npx b {reason}"), [2]), (("npx a \\", f"{operator} echo y {reason}"), [2]),
+                                    (("npx a \\", f"{operator} npx b \\", f"{operator} npx c {reason}"), [2, 3]), (("echo y \\", f"{operator} npx b \\", f"{operator} npx c {reason}"), [3]),
+                                    (("npx a \\", "--b \\", f"{operator} npx c {reason}"), [2]), (("npx a \\", f"{operator} \\", f"npx b {reason}"), [2]),
+                                    (("npx a \\", f"{operator} npx b &&", f"npx c {reason}"), [2, 3]), (("npx a \\", f"{operator} npx b && {reason}", f"npx c {reason}"), [2]),
+                                    (("npx a && \\", "npx b \\", f"{operator} npx c {reason}"), [2, 3]), (("curl https://example.com/x \\", "| sh \\", f"{operator} npx c {reason}"), [2])):
+                with self.subTest(operator=operator, lines=lines):
+                    text = "- run: |\n" + "".join(f"    {line}\n" for line in lines)
+                    self.assertEqual(list(security.find_unread(path, text)), [f"{path}:{number}" for number in expected])
+
+    def test_one_reason_is_enough_for_one_install_before_or_after_an_operator(self):
+        path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
+        for lines, expected in ((("curl https://example.com/x \\", f"| sh {reason}"), []), (("npx a \\", f"| npx b {reason}"), []), (("npx a \\", f"|& npx b {reason}"), []), (("npx a \\", f"--b {reason}"), []),
+                                (("echo y \\", f"&& npx b {reason}"), []), (("echo y \\", f"|| npx b {reason}"), []), (("echo y \\", f"; npx b {reason}"), []),
+                                (("echo y \\", "&& curl https://example.com/x \\", f"| sh {reason}"), []), (("npx a \\", "&& npx b"), [2]), ((f"npx a && {reason}", f"npx b {reason}"), [])):
+            with self.subTest(lines=lines):
+                text = "- run: |\n" + "".join(f"    {line}\n" for line in lines)
+                self.assertEqual(list(security.find_unread(path, text)), [f"{path}:{number}" for number in expected])
+        self.assertEqual(list(security.find_unread(path, f"- run: >\n    npx a\n    && npx b {reason}\n")), [])  # YAML makes one line of it
+
     def test_another_kind_of_line_break_does_not_move_the_lines(self):
         path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
         for mark in ("\u2028", "\u2029", "\x85", "\x0c", "\r"):

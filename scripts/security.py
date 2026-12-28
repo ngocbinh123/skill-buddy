@@ -142,6 +142,7 @@ BLOCK = re.compile(KEY % r"[\w-]+" + r"\s*[|>][+\-\d]*\s*(?:#.*)?$")  # the line
 FOLDED = re.compile(r"""(\s*(?:-\s+)?)["']?run["']?:(?:\s*(>)[+\-\d]*\s*(?:\#.*)?$|(\s*)(?:\#.*)?$|\s+[^\s|>])""")  # YAML makes one line of the lines below
 QUOTED_RUN = re.compile(r"""(\s*(?:-\s+)?["']?run["']?:\s*)(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)')\s*(?:\#.*)?$""")
 OPERATOR_AT_END = re.compile(r"(.*(?:\||&&))\s*(#.*)?$")
+OPERATOR_AT_START = re.compile(r"\s*(?:&&|\|\||;)")  # not the "|" of a pipe
 IGNORE = re.compile(r"privacy-copyright: ignore\[([A-Z]+-\d+)\][ \t]+(?!-->|\*/)\S")
 READ_REQUIREMENT = re.compile(r"\s*(?:#|$)|[A-Za-z0-9]|\s*--hash=")
 REDIRECT = re.compile(r"\d*(?:>>?|<)(.*)")
@@ -339,7 +340,7 @@ class Command(NamedTuple):
     first: int  # the number of its first line
     last: str  # its last line, which can hold the reason
     text: str
-    links: Tuple[Tuple[int, str, str], ...]  # the same for each part that ends in && or || at the end of a line
+    links: Tuple[Tuple[int, str, str], ...]  # the same for each part before a && or || at the end of a line, or before a &&, || or ; at the start of one
 
 
 def join_parts(text: str) -> Iterator[Command]:
@@ -381,6 +382,9 @@ def join_parts(text: str) -> Iterator[Command]:
         inner, before = indent if inner < 0 else inner, indent
         if not held:
             script_of_held, repeated = script, 0
+            link = ""
+        if link and script and outer < 0 and OPERATOR_AT_START.match(line):
+            links.append((link_start, end, link))
             link = ""
         link_start, link = link_start if link else number, link + " " + line.rstrip("\\")
         start, end, held = start or number, line, held + " " + line.rstrip("\\")

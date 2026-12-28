@@ -45,7 +45,7 @@
 
 ```mermaid
 flowchart TD
-    P[Pull request] --> T{Tests and security}
+    P[Pull request] --> T{Tests, security and privacy-copyright}
     T -->|red| X[No merge]
     T -->|green| M[Owner merges into master]
     M --> C{Did plugins/sb change?}
@@ -83,6 +83,7 @@ It does not check:
 - How well a skill works. That takes the [evals](evals.rule.md) and the owner who tries the beta.
 - An install in Cursor.
 - Security. That is the check `security`.
+- Sensitive information, licenses and copied parts. That is the check `privacy-copyright`, see [privacy-copyright.rule.md](privacy-copyright.rule.md).
 
 To run it on your computer, with Claude Code installed: `python3 scripts/publish.py check`
 

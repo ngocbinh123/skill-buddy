@@ -18,9 +18,10 @@ skill-buddy/
 │   ├── guidelines/
 │   ├── templates/
 │   └── specs/<plugin>/
-├── .github/workflows/                   # tests, security, code review, beta and release
+├── .github/workflows/                   # tests, security, privacy-copyright, code review, beta and release
 ├── scripts/publish.py                   # checks the plugin and publishes it
 ├── scripts/security.py                  # looks for security problems and unsafe dependencies
+├── scripts/privacy_copyright.py         # looks for sensitive information, libraries and copied parts
 ├── scripts/security-requirements.txt    # the tools of security.py, with pinned versions
 ├── scripts/review_comments.py           # writes the findings of the code review as comments
 ├── tests/                               # unit tests of scripts/

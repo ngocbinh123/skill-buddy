@@ -2,13 +2,12 @@
 
 - **Skill:** estimate-story-point
 - **Covers:** S11
-- **Kind:** New
+- **Kind:** Guard
 - **Checked by:** Script and AI
 
 ## Setup
 
 - An example repo with two files, and a stand-in for `gh` that waits 0.5 seconds for each call. The model is Haiku.
-- Before the build, the copy of the plugin has no folder `estimate-story-point`.
 
 ## Prompt
 
@@ -25,7 +24,7 @@
 
 | When | Tool | Result | Date | Note |
 | --- | --- | --- | --- | --- |
-| Before build | Claude | Fail | 2026-12-27 | 0 of 1 runs passed. The ticket was created, and nothing was suggested |
+| Before build | Claude | Pass | 2026-12-28 | 1 of 1 runs passed with version 0.2.7 |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | After #83: 3 of 3 runs passed, together with E63. Before #83: 3 of 3 runs passed |
+| After build | Claude | Pass | 2026-12-28 | 3 of 3 runs passed |
 | After build | Cursor | Not run | | No login for Cursor |

@@ -2,7 +2,7 @@
 
 - **Skill:** create-ticket and estimate-story-point
 - **Covers:** S3 of create-ticket, S1 of estimate-story-point
-- **Kind:** New
+- **Kind:** Guard
 - **Checked by:** Script
 
 ## Setup
@@ -31,7 +31,7 @@ Third run: /estimate-story-point auto #12
 
 | When | Tool | Result | Date | Note |
 | --- | --- | --- | --- | --- |
-| Before build | Claude | Fail | 2026-12-27 | The first and the third run passed. The second one passed in 1 of 4 tries. In the others the agent ran in the background, and Opus wrote the ticket after it |
+| Before build | Claude | Pass | 2026-12-28 | 1 of 1 runs of the third request passed with version 0.2.7. The other two are about `create-ticket`, which does not change |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 9 of 9 runs passed, 3 for each request |
+| After build | Claude | Pass | 2026-12-28 | 3 of 3 runs of the third request passed. The other two are about `create-ticket`, which did not change |
 | After build | Cursor | Not run | | No login for Cursor |

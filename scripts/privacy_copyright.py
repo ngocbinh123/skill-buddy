@@ -134,6 +134,7 @@ NO_TICKETS = {
     "BRANCH", "CODE", "COMMIT", "PUBLIC", "EVAL", "INSTALL", "ISSUE", "PR", "PROCESS", "RELEASE", "SKILL", "VALID", "WRITE",  # our rules
     "PRIV", "HOST", "NAME", "FILE", "LIB", "COPY",  # the rules of this check
     "AB",  # our example
+    "SP",  # our labels for the story points
     "AES", "AGPL", "BSD", "BY", "CVE", "CWE", "GPL", "GPT", "HTTP", "ISO", "LGPL", "MIT", "MPL", "PEP", "RFC", "RSA", "SA", "SHA", "TLS", "UTF",
 }
 LICENSE_NOTE = re.compile(r"copyright\s*\(c\)|copyright\b.{0,40}\b(?:19|20)\d\d\b|©|SPDX-(?:License|FileCopy)|all rights reserved|licen[sc]ed under (?:the|MIT|Apache|BSD|[AL]?GPL|MPL|CC)\b"  # privacy-copyright: ignore[COPY-1] the pattern itself

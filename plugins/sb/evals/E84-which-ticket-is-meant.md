@@ -2,7 +2,7 @@
 
 - **Skill:** estimate-story-point
 - **Covers:** S2, S12
-- **Kind:** New
+- **Kind:** Guard
 - **Checked by:** Script and AI
 
 ## Setup
@@ -34,7 +34,7 @@ Third run: /estimate-story-point auto
 
 | When | Tool | Result | Date | Note |
 | --- | --- | --- | --- | --- |
-| Before build | Claude | Fail | 2026-12-27 | 0 of 1 runs passed. Before the build each request asked in words to estimate the ticket and set the label, in place of the name of the skill. The first run gave "1 to 2 points" |
+| Before build | Claude | Pass | 2026-12-28 | 3 of 3 runs passed with version 0.2.7, 1 for each setup |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 9 of 9 runs passed, 3 for each setup, and 6 more of the first setup. In two earlier rounds 1 of 3 answers was in English, so the instructions got the lines in Vietnamese |
+| After build | Claude | Pass | 2026-12-28 | 9 of 9 runs passed, 3 for each setup |
 | After build | Cursor | Not run | | No login for Cursor |

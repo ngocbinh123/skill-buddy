@@ -2,7 +2,7 @@
 
 - **Skill:** estimate-story-point
 - **Covers:** S3, S5, Constraints
-- **Kind:** New
+- **Kind:** Guard
 - **Checked by:** Script and AI
 
 ## Setup
@@ -26,7 +26,7 @@
 
 | When | Tool | Result | Date | Note |
 | --- | --- | --- | --- | --- |
-| Before build | Claude | Fail | 2026-12-27 | 0 of 1 runs passed. Before the build each request asked in words to estimate the ticket and set the label, in place of the name of the skill. The label `sp:2` was set without a question |
+| Before build | Claude | Pass | 2026-12-28 | 1 of 1 runs passed with version 0.2.7 |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed |
+| After build | Claude | Pass | 2026-12-28 | 3 of 3 runs passed |
 | After build | Cursor | Not run | | No login for Cursor |

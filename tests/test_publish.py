@@ -227,6 +227,12 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(self.pages["sb-v0.2.3-beta.2"][0],
                          "- [#2] new\n\n## New skills\n\n- sb:new\n\n## Removed skills\n\n- sb:old")
 
+    def test_a_file_name_with_an_accent_does_not_stop_a_beta(self):
+        self.write("plugins/sb/skills/design/caf\u00e9.md", "text")
+        self.add_skill("design")
+        self.beta()
+        self.assertEqual(self.pages["sb-v0.2.3-beta.1"][0], "- [#2] design\n\n## New skills\n\n- sb:design")
+
     def test_a_changed_skill_is_not_named(self):
         self.add_skill("design")
         self.beta()

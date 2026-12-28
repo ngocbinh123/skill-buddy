@@ -79,8 +79,9 @@ function showRelease(release){
   const article=document.createElement('article'),head=add(article,'div','');
   const link=add(add(head,'h2',''),'a',release.tag_name.slice('sb-v'.length));
   link.href=`${RELEASES}/tag/${release.tag_name}`;
-  const time=add(head,'time',new Date(release.published_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}));
-  time.dateTime=release.published_at;
+  // The date of the commit of the version. The page on GitHub can be made days later.
+  const time=add(head,'time',new Date(release.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}));
+  time.dateTime=release.created_at;
   const kind=release.prerelease?'beta':'stable';
   add(head,'span',kind,`kind ${kind}`);
   showNotes(add(article,'div','','notes'),release.body||'');

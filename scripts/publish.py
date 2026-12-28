@@ -135,8 +135,9 @@ def find_first_versions(repo: Path, versions: List[Version], names: List[str], v
 
 def read_skill_names(repo: Path, version: Version) -> Set[str]:
     """Return the names of the skills in a published version."""
-    files = git(repo, "ls-tree", "-r", "--name-only", version.tag, "--", skill_catalog.SKILLS_FOLDER).splitlines()
-    paths = [Path(file).relative_to(skill_catalog.SKILLS_FOLDER) for file in files]
+    # With -z, Git gives each path as it is. Without it, a path with an accent comes in quotes.
+    files = git(repo, "ls-tree", "-r", "-z", "--name-only", version.tag, "--", skill_catalog.SKILLS_FOLDER).split("\0")
+    paths = [Path(file).relative_to(skill_catalog.SKILLS_FOLDER) for file in files if file]
     return {path.parts[0] for path in paths if path.parts[1:] == ("SKILL.md",)}
 
 

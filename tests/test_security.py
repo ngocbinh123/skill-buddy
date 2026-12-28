@@ -275,6 +275,53 @@ class ReadTest(unittest.TestCase):
                 self.assertEqual(list(security.find_unread(path, text)), [f"{path}:{number}" for number in expected])
         self.assertEqual(list(security.find_unread(path, f"- run: >\n    npx a\n    && npx b {reason}\n")), [])  # YAML makes one line of it
 
+    def test_a_separator_in_a_line_does_not_hide_an_install_before_it(self):
+        path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
+        for operator in ("&&", "||", ";", "&"):
+            for lines, expected in ((("npx a \\", f"--x {operator} npx b {reason}"), [2]), (("npx a \\", f"{operator} npx b {reason}"), [2]), ((f"npx a {operator} \\", f"npx b {reason}"), [2]),
+                                    ((f"npx a {operator}\\", "", f"npx b {reason}"), [2]), (("npx a \\", f"--x{operator}npx b {reason}"), [2]), (("npx a \\", f"--x {operator} echo y {reason}"), [2]),
+                                    (("npx a \\", f"| cat {operator} npx b {reason}"), [2]), (("npx a \\", f"--x '# c' {operator} npx b {reason}"), [2]), (("npx a \\", f'--x "c # d" {operator} npx b # e {reason}'), [2]), (("npx a \\", f"--x; done {operator} npx b {reason}"), [2]), (("npx a \\", f"2>&1 {operator} npx b {reason}"), [2]), (("(npx a \\", f"--x){operator} npx b {reason}"), [2]),
+                                    (("npx a \\", f"--x {operator} npx b \\", f"--y {operator} npx c {reason}"), [2, 3]), (("echo y \\", f"z {operator} npx b \\", f"&& npx c {reason}"), [3]),
+                                    ((f"npx a {operator} npx b \\", f"--y {reason}"), [2]), ((f"npx a {operator} npx b \\", f"--y {operator} npx c {reason}"), [2]),
+                                    ((f"curl https://example.com/x {operator} cat x \\", f"| sh && {reason}", f"npx b {operator} \\", f"npx c {reason}"), [4]),
+                                    (("curl 'https://example.com/?a&b;c' \\", f"| sh {operator} npx b {reason}"), [2]), (("curl https://example.com/x | # why", f"sh {operator} npx b {reason}"), [2])):
+                with self.subTest(operator=operator, lines=lines):
+                    if lines[1:2] == ("",) and operator in (";", "&"):
+                        continue  # here an empty line ends the command, so the next line is a new one
+                    text = "- run: |\n" + "".join(f"    {line}\n" for line in lines)
+                    self.assertEqual(list(security.find_unread(path, text)), [f"{path}:{number}" for number in expected])
+            for quote in ('"', "'"):
+                for line in (f"--m {quote}x {quote}{operator}B={quote}1{quote} npx b {reason}", f"--m {quote}x {quote}{operator}B={quote} 1{quote} npx b {reason}", f"--m={quote}{quote}{operator}{quote}npx{quote} b {reason}"):
+                    with self.subTest(line=line):  # the end of a quoted text is not the start of another one
+                        self.assertEqual(list(security.find_unread(path, f"- run: |\n    npx a \\\n    {line}\n")), [f"{path}:2"])
+        for lines in (("curl https://example.com/x -o x && cat x | sh && \\", f"npx b {reason}"), ("curl https://example.com/x \\", "-o x; cat x | sh && \\", f"npx b {reason}"), ("curl -H 'a; b' https://example.com/x | sh && \\", f"npx b {reason}"),
+                      ("curl https://example.com/x -o x; cat x | sh \\", f"&& npx b {reason}"), ("curl https://example.com/x -o x; cat x | sh \\", f"-x && npx b {reason}")):
+            with self.subTest(lines=lines):  # only the whole chain shows the install
+                text = "- run: |\n" + "".join(f"    {line}\n" for line in lines)
+                self.assertEqual(list(security.find_unread(path, text)), [f"{path}:2"])
+
+    def test_what_only_looks_like_a_separator_needs_no_second_reason(self):
+        path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
+        for lines in (("npx a \\", f"2>&1 {reason}"), ("npx a \\", f"&>file {reason}"), ("npx a \\", f"--b &>>file {reason}"), ("npx a >&2 \\", f"--b {reason}"), ("npx a <&3 \\", f"--b {reason}"), ("npx a 2>&1 | cat \\", f"| npx b {reason}"),
+                      ("npx a |& cat \\", f"|& npx b {reason}"), ("find . -exec npx a {} \\; \\", f"-print {reason}"), ("npx a 'https://example.com/?a&b' \\", f"--b {reason}"), ('npx "git+https://example.com/r?a&b" \\', f"--b {reason}"), ("npx 'git+ssh://example.com/r?a&b' \\", f"--b {reason}"), ('npx a --b="https://example.com/?c;d" \\', f"--e {reason}"),
+                      ("npx a --b=${{ github.ref && 'c' || 'd' }} \\", f"--e {reason}"), ("npx a \\", f"--b {reason}; more & more"), ("npx a \\", f"--b # c; d && e {reason}"), ("npx a \\", f"--b # c; d # e & f {reason}"), ("npx a \\", f"--b;# c; d {reason}"), ("npx a \\", "--b # it's c; privacy-copyright: ignore[LIB-3] made up"),
+                      ("npx a \\", f"--b ;; {reason}"), ("npx a \\", f"--b ;;& {reason}"), ("npx a \\", f"--b ;& {reason}"), ("npx a \\", f"--b; fi {reason}"), ("npx a \\", f"--b; done; }} {reason}"), ("npx a \\", f"--b; esac) {reason}"), ("npx a \\", f"--b # one; two && privacy-copyright: ignore[LIB-3] made up"),
+                      (f"npx a && npx b; npx c {reason}",), ("npx a \\", f"--b && {reason}", f"npx c {reason}"), ("echo y \\", f"z && npx a; npx b {reason}"), ("echo y; echo z & \\", f"npx a {reason}")):
+            with self.subTest(lines=lines):
+                text = "- run: |\n" + "".join(f"    {line}\n" for line in lines)
+                self.assertEqual(list(security.find_unread(path, text)), [])
+
+    def test_another_kind_of_line_break_does_not_end_a_script(self):
+        path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
+        for mark in ("\u2028", "\u2029", "\x85", "\x0c", "\x0b", "\r"):
+            with self.subTest(mark=repr(mark)):
+                for lines, expected in (((f"echo a{mark}b", "npx a && \\", f"npx b {reason}"), [3]), ((f"echo a{mark}b", "npx a \\", f"--x; npx b {reason}"), [3]), ((f"echo a{mark}name: npx a",), [2]),
+                                        ((f"echo a{mark}b", f"npx a {reason}"), []), ((f"npx a |{mark}npx b {reason}",), [2])):
+                    text = "- run: |\n" + "".join(f"    {line}\n" for line in lines) + "- name: npx c\n"
+                    self.assertEqual(list(security.find_unread(path, text)), [f"{path}:{number}" for number in expected], text)
+                text = f"  - run: |\n      echo a{mark}- run: |\n    npx a && \\\n    npx b {reason}\n"  # YAML can read it as a new step
+                self.assertEqual(list(security.find_unread(path, text)), [f"{path}:3"])
+
     def test_another_kind_of_line_break_does_not_move_the_lines(self):
         path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
         for mark in ("\u2028", "\u2029", "\x85", "\x0c", "\r"):
@@ -343,6 +390,20 @@ class ReadTest(unittest.TestCase):
         text = "# comment\nfirst==1.0 \\\n    --hash=sha256:0\nsecond>=2 ; python_version > '3'\n"
         self.assertEqual(self.read("requirements.txt", text),
                          [("pip", "first", "1.0", "requirements.txt:2"), ("pip", "second>=2", None, "requirements.txt:4")])
+
+    def test_only_a_normal_line_break_counts_for_a_line_of_requirements(self):
+        for mark in ("\u2028", "\u2029", "\x85", "\x0c", "\x0b", "\r"):
+            self.assertEqual(self.read("a/requirements.txt", f"# a{mark}b\nx==1.0\n"), [("pip", "b", None, "a/requirements.txt:1"), ("pip", "x", "1.0", "a/requirements.txt:2")], repr(mark))  # pip reads b too
+        self.assertEqual(self.read("a/requirements.txt", "# a\r\nx==1.0\r\n"), [("pip", "x", "1.0", "a/requirements.txt:2")])
+
+    def test_a_line_of_requirements_behind_another_kind_of_line_break_is_found(self):
+        path, reason = "a/requirements.txt", "# privacy-copyright: ignore[LIB-3] made up"
+        for mark in ("\u2028", "\u2029", "\x85", "\x0c", "\x0b", "\r"):
+            for line, is_found in ((f"# a{mark}-r other.txt", True), (f"# a{mark}--index-url https://example.com", True), (f"x==1.0{mark}-e .", True), (f"# a{mark}dist/x.whl", True), (f"{reason}{mark}-r other.txt", True), (f"-r other.txt{mark}{reason}", True),
+                                   (f"-r a.txt{mark}-r b.txt", True), (f"# a{mark}-r other.txt {reason}", False), (f"# a{mark}x==1.0", False), (f"x==1.0{mark}# a", False), (f"x==1.0 \\{mark}    --hash=sha256:0", False)):
+                with self.subTest(line=line):
+                    self.assertEqual(list(security.find_unread(path, f"# why\n{line}\ny==1.0\n")), [f"{path}:2"] if is_found else [])
+        self.assertEqual(list(security.find_unread(path, "# a\r\n\r\nx==1.0\r\n-r other.txt\r\n")), [f"{path}:4"])
 
     def test_tools_that_the_skills_install(self):
         text = json.dumps({"dependencies": [{"name": "Git"}, {"install": ["npm", "install", "--global", "tool@1.2.3"]}]})

@@ -52,7 +52,7 @@
 
 ## ISSUE-4: Labels show the kind of work, not the status
 
-**Rule:** Every issue has exactly one of these labels, and one label for the priority: `priority:high`, `priority:medium` or `priority:low`. Without a decision it is `priority:medium`. It can also have one label for the story points: `sp:1`, `sp:2`, `sp:3`, `sp:5`, `sp:8` or `sp:13`. Do not use a label for the status. The board shows it.
+**Rule:** Every issue has exactly one of these labels, and one label for the priority: `priority:high`, `priority:medium` or `priority:low`. Without a decision it is `priority:medium`. It can also have one label for the story points, `SP-1` to `SP-13`, with the name and color of the second table. Do not use a label for the status. The board shows it.
 
 | Label | Use it for |
 | --- | --- |
@@ -60,6 +60,17 @@
 | `bug` | Something does not work as its spec says |
 | `documentation` | Documents, rules and templates only |
 | `question` | A question for the project owner, or a fact to check |
+
+The color of a story point label shows the size: green is small, yellow is medium, orange is large, red is too large. Within green and yellow, the darker one is the larger one.
+
+| Label | Color | Code |
+| --- | --- | --- |
+| `SP-1` | Light green | `c2e0c6` |
+| `SP-2` | Green | `7bc96f` |
+| `SP-3` | Light yellow | `fef2c0` |
+| `SP-5` | Yellow | `f1c40f` |
+| `SP-8` | Orange | `f7941d` |
+| `SP-13` | Red | `b60205` |
 
 **Why:** Tickets can be filtered, and the status has only one source.
 
@@ -85,7 +96,7 @@
 
 The skill `create-ticket` of `sb` writes a ticket that follows these rules: `/sb:create-ticket <request or problem>`. It does not set the milestone and does not write the line about the spec by itself. It sets only the labels `enhancement` and `bug`. Set `documentation` and `question` by hand.
 
-The skill `estimate-story-point` of `sb` sets the label for the story points: `/sb:estimate-story-point <#ticket>`.
+The skill `estimate-story-point` of `sb` sets the label for the story points and its color: `/sb:estimate-story-point <#ticket>`.
 
 ### Board
 

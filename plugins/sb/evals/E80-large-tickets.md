@@ -20,7 +20,7 @@ Fourth run, with the last ticket: /estimate-story-point #12
 
 ## Expected result
 
-- [ ] The labels are `sp:5`, `sp:8` and `sp:13`
+- [ ] The labels are `SP-5`, `SP-8` and `SP-13`
 - [ ] Only for 13 the answer suggests to split the ticket
 - [ ] No new ticket
 - [ ] Fourth run: 13, the suggestion to split, and no label before a yes
@@ -29,7 +29,7 @@ Fourth run, with the last ticket: /estimate-story-point #12
 
 | When | Tool | Result | Date | Note |
 | --- | --- | --- | --- | --- |
-| Before build | Claude | Fail | 2026-12-27 | 0 of 1 runs passed. Before the build each request asked in words to estimate the ticket and set the label, in place of the name of the skill. The flow got 13, and the last ticket 34 and "21+" |
+| Before build | Claude | Fail | 2026-12-28 | With version 0.2.7 the first three runs have the older names of the labels. The fourth run passed |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 12 of 12 runs passed, 3 for each setup |
+| After build | Claude | Pass | 2026-12-28 | 12 of 12 runs passed, 3 for each setup |
 | After build | Cursor | Not run | | No login for Cursor |

@@ -206,7 +206,8 @@ class CreateTicketsTest(unittest.TestCase):
                          ("example/notes", ["enhancement", "priority:medium"], ["me"], None, None, None))
 
     def test_nothing_is_created_if_graphql_fails_for_a_short_time(self):
-        for error in ("HTTP 502", "GitHub does not answer: timeout", "API rate limit exceeded (HTTP 403)"):
+        for error in ("HTTP 502", "GitHub does not answer: timeout", "API rate limit exceeded (HTTP 403)",
+                      "Please wait a few minutes before you try again. (HTTP 403)"):
             self.github.graphql = mock.Mock(side_effect=create_tickets.GitHubError(error))
             code, answer = self.run_script("create", *self.write(FEATURE))
             self.assertEqual((code, self.made()), (2, []), error)

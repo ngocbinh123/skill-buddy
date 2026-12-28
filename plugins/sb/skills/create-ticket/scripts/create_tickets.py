@@ -67,7 +67,7 @@ def graphql(query: str, **values: str) -> Any:
 
 def is_blocked(error: GitHubError) -> bool:
     """GraphQL is not allowed here, as in a cloud session. Every other failure can pass, so it stops the run."""
-    return "HTTP 403" in str(error) and "rate limit" not in str(error).lower()
+    return "graphql is not available" in str(error).lower()
 
 
 class Repo:

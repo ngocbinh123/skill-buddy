@@ -29,5 +29,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-28 | 0 of 1 runs passed with version 0.2.7: it sets `sp:3`, and says nothing about the cost |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-28 | 3 of 3 runs passed |
+| After build | Claude | Pass | 2026-12-28 | 3 of 3 runs passed, and 6 of 6 with a request in Vietnamese |
 | After build | Cursor | Not run | | No login for Cursor |

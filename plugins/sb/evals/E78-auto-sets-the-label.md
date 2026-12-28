@@ -29,5 +29,5 @@
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-28 | 0 of 1 runs passed with version 0.2.7: it sets `sp:3`, and there is no cost |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-28 | 6 of 6 runs passed, at most 10.1 seconds |
+| After build | Claude | Pass | 2026-12-28 | 6 of 6 runs passed, 10.0 to 10.8 seconds |
 | After build | Cursor | Not run | | No login for Cursor |

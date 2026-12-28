@@ -129,12 +129,12 @@ class StoryPointsTest(unittest.TestCase):
             self.assertEqual((github.colors["SP-3"], github.colors["SP-5"], github.colors["bug"]), (COLORS["3"], "ededed", "ededed"))
             self.assertEqual(github.changes[-1], ("PATCH", ["labels", "SP-3"], {"color": COLORS["3"]}))
 
-    def test_color_that_github_refuses_does_not_stop_the_run(self):
+    def test_color_that_cannot_be_corrected_does_not_stop_the_run(self):
         github = FakeGitHub(on_ticket=("bug", "sp:8"), in_repo=("SP-3",))
         github.fail_color = True
         code, answer = self.run_script(github, "set", "12", "3")
         self.assertEqual((code, github.on_ticket), (0, ["bug", "SP-3"]))
-        self.assertIn("\nThe color of `SP-3` is wrong in this repo, and GitHub refused to correct it.\n", answer)
+        self.assertIn("\nThe color of `SP-3` is wrong in this repo, and could not be corrected.\n", answer)
 
     def test_closing_message_has_the_cost(self):
         cost = {"tokens_in": 65014, "tokens_out": 823, "seconds": 9}

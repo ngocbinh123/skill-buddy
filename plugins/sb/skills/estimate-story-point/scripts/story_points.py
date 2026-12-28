@@ -115,7 +115,7 @@ def write_closing_message(number: int, points: str, label: str, removed: List[st
     replaced = " and replaces " + ", ".join(f"`{name}`" for name in removed) if removed else ""
     lines = [f"#{number}: **{points} story point{'' if points == '1' else 's'}**. The label `{label}` is set{replaced}."]
     if not has_color:
-        lines.append(f"The color of `{label}` is wrong in this repo, and GitHub refused to correct it.")
+        lines.append(f"The color of `{label}` is wrong in this repo, and could not be corrected.")
     cost = request_cost.read_cost(number, datetime.now(timezone.utc))
     lines.append(f"Cost: about {cost['tokens_in']:,} tokens in, {cost['tokens_out']:,} tokens out, {cost['seconds']} seconds." if cost
                  else "Cost: not measured.")

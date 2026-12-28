@@ -111,7 +111,7 @@ Five skills build a skill or an agent. `skill-cook` starts the others for you. Y
 - The last message has the cost: the tokens in, the tokens out and the time, without the time in which it waits for your answer. If you have to allow a command, this wait is counted. The numbers come from the log of the chat that Claude Code keeps on your computer. Without such a log, for example in another tool, it says "not measured".
 - The number comes from the title and the text of the ticket. For 13 it suggests to split the ticket.
 - It needs the GitHub CLI, and offers to install it if you have none.
-- It is made for a small, fast model. In our tests with Haiku one estimate with `auto` took 9 to 10 seconds for a small ticket and about 11 seconds for longer ones, with a stand-in for GitHub that waits half a second for each call.
+- It is made for a small, fast model. In our tests with Haiku one estimate with `auto` took about 10 seconds for a small ticket and about 11 seconds for longer ones, with a stand-in for GitHub that waits half a second for each call.
 
 ### Which model runs
 

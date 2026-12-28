@@ -1,111 +1,44 @@
 {
   "approvals": {
     "plan": {
-      "by": "model",
-      "date": "2026-12-27",
-      "fingerprint": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
-      "session": "19854ea5a9ab"
+      "by": "user",
+      "date": "2026-12-28",
+      "fingerprint": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
+      "session": "5f58ca5efbfb"
     },
     "pull-request": {
       "by": "user",
-      "date": "2026-12-27",
-      "files": "14a6bfb32129216890b408896a9ba923046bd99aace186160a45069eb393a24a",
-      "fingerprint": "d4bbffca5faea89b180d35f1e46b66e078c6fcd05a2e66fd837f0d4b5bbe6b63",
-      "session": "19854ea5a9ab"
+      "date": "2026-12-28",
+      "files": "0e875c21ec2578db38787da68ae2d259438194d104c72c3f13e0285a0446844f",
+      "fingerprint": "33250db61596a46733a39b3078b22d2e8439f95a1dbffe707d1e7f535bfdc24d",
+      "session": "5f58ca5efbfb"
     },
     "result": {
       "by": "model",
-      "date": "2026-12-27",
-      "fingerprint": "d4bbffca5faea89b180d35f1e46b66e078c6fcd05a2e66fd837f0d4b5bbe6b63",
-      "session": "19854ea5a9ab"
+      "date": "2026-12-28",
+      "fingerprint": "33250db61596a46733a39b3078b22d2e8439f95a1dbffe707d1e7f535bfdc24d",
+      "session": "5f58ca5efbfb"
     },
     "spec": {
-      "by": "model",
-      "date": "2026-12-27",
-      "fingerprint": "5416aa9633d3c6739d82693bf45a874364723860468f41daaa2bec98a822005a",
-      "session": "19854ea5a9ab"
+      "by": "user",
+      "date": "2026-12-28",
+      "fingerprint": "0653efa48a62cd15a3fb2774178fd56db4d17b4f954e9a6cff33ebbaf763bbd1",
+      "session": "5f58ca5efbfb"
     }
   },
   "changes_by_model": 0,
   "check_again": [],
   "decisions": [
     {
-      "choice": "The model chooses the row of the table, a script reads the ticket and sets the label",
-      "point": "How the number is found",
-      "reason": "The number needs judgment, the label has one correct answer; a formula is not in the ticket"
-    },
-    {
-      "choice": "Haiku through the front matter",
-      "point": "Model",
-      "reason": "The limit is 15 seconds, and create-ticket does the same"
-    },
-    {
-      "choice": "Title and text of the ticket only, not the code or the comments",
-      "point": "What the estimate reads",
-      "reason": "The limit is 15 seconds"
-    },
-    {
-      "choice": "The ticket of this chat; otherwise manual asks and auto stops",
-      "point": "No ticket is named",
-      "reason": "The skill is suggested right after a ticket was created"
-    },
-    {
-      "choice": "It is set if it is on the scale",
-      "point": "The user wants another number",
-      "reason": "The user decides in manual"
-    },
-    {
-      "choice": "Ask before the install",
-      "point": "The GitHub CLI is absent in auto",
-      "reason": "INSTALL-2 allows no install without a yes"
-    },
-    {
-      "choice": "sp:13 is set, and splitting is suggested",
-      "point": "Label for a ticket of 13 points",
-      "reason": "The ticket asks for exactly one label afterwards"
-    },
-    {
-      "choice": "sp: and a number, in capital or small letters",
-      "point": "What counts as an older story point label",
-      "reason": "This is the form in the ticket; another label is never removed by a guess"
-    },
-    {
-      "choice": "feature/sleepy-dijkstra-cpa1ay",
-      "point": "Name of the branch",
-      "reason": "The session may push to this branch only; it differs from BRANCH-1"
-    },
-    {
-      "choice": "They name the new label and the new skill",
-      "point": "ISSUE-4 and INSTALL-1 change",
-      "reason": "The rules would contradict the skill otherwise; the owner approves them with the pull request"
-    },
-    {
-      "choice": "It uses a copy of the plugin without the new folder",
-      "point": "Finding F1 of the plan: the first run of E85",
-      "reason": "The folder alone already makes create-ticket suggest the skill"
-    },
-    {
-      "choice": "Accepted",
-      "point": "The answer sometimes has a short reason that nobody asked for",
-      "reason": "The number, the label and the question are right each time, and the instructions already forbid it"
-    },
-    {
-      "choice": "Corrected for create-ticket and estimate-story-point",
-      "point": "Texts that say each skill has a health check",
-      "reason": "They were already wrong for create-ticket, and the new skill made them wrong once more"
-    },
-    {
-      "choice": "A copy of this repo with the texts of #60, #66 and #73",
-      "point": "Projects for the trial",
-      "reason": "No other project was named, and no real label may be changed by a test"
+      "choice": "Build, verify and open the pull request without more questions",
+      "point": "How to go on after the approval of the updated plan",
+      "reason": "The project owner said in the chat to do all of it"
     }
   ],
   "files_written": [
-    "README.md",
     "docs/architecture/overview.architecture.md",
-    "docs/index.html",
-    "docs/rules/installation.rule.md",
     "docs/rules/issues.rule.md",
+    "docs/specs/create-ticket/benchmark.md",
     "docs/specs/estimate-story-point/benchmark.md",
     "docs/specs/estimate-story-point/plan-validation.md",
     "docs/specs/estimate-story-point/plan.md",
@@ -124,26 +57,40 @@
     "plugins/sb/evals/E85-suggested-after-a-new-ticket.md",
     "plugins/sb/evals/E86-unit-tests-of-estimate-story-point.md",
     "plugins/sb/evals/E87-documents-name-the-skill.md",
+    "plugins/sb/evals/E89-chat-on-a-large-model.md",
+    "plugins/sb/evals/E90-documents-name-the-model.md",
+    "plugins/sb/evals/E91-no-older-label.md",
+    "plugins/sb/evals/E92-chat-without-a-log.md",
+    "plugins/sb/evals/E93-wrong-color-in-the-repo.md",
+    "plugins/sb/evals/E94-same-ticket-same-number.md",
     "plugins/sb/skills/estimate-story-point/SKILL.md",
-    "plugins/sb/skills/estimate-story-point/scripts/github_cli.py",
+    "plugins/sb/skills/estimate-story-point/scripts/request_cost.py",
     "plugins/sb/skills/estimate-story-point/scripts/story_points.py",
-    "plugins/sb/tests/test_hints.py",
-    "plugins/sb/tests/test_story_points.py"
+    "plugins/sb/tests/test_request_cost.py",
+    "plugins/sb/tests/test_story_points.py",
+    "scripts/privacy_copyright.py",
+    "tests/test_privacy_copyright.py"
   ],
   "mode": "auto",
   "name": "estimate-story-point",
   "open_change": null,
   "phases": {
     "P1": {
-      "date": "2026-12-27",
-      "evals": [
-        "E86"
-      ],
-      "plan": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
+      "date": "2026-12-28",
+      "evals": [],
+      "plan": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
       "tool": "Claude"
     },
     "P2": {
-      "date": "2026-12-27",
+      "date": "2026-12-28",
+      "evals": [
+        "E86"
+      ],
+      "plan": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
+      "tool": "Claude"
+    },
+    "P3": {
+      "date": "2026-12-28",
       "evals": [
         "E77",
         "E78",
@@ -153,17 +100,23 @@
         "E82",
         "E83",
         "E84",
-        "E85"
+        "E85",
+        "E89",
+        "E90",
+        "E91",
+        "E92",
+        "E93",
+        "E94"
       ],
-      "plan": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
+      "plan": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
       "tool": "Claude"
     },
-    "P3": {
-      "date": "2026-12-27",
+    "P4": {
+      "date": "2026-12-28",
       "evals": [
         "E87"
       ],
-      "plan": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
+      "plan": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
       "tool": "Claude"
     }
   },
@@ -172,57 +125,160 @@
     "result": 0,
     "spec": 0
   },
-  "session": "19854ea5a9ab",
+  "session": "5f58ca5efbfb",
   "steps": [
     {
-      "date": "2026-12-27",
-      "fingerprint": "36c13959ba3ec964b08ab11292f2999f123b78192618be88976692881eca7fed",
+      "date": "2026-12-28",
+      "fingerprint": "f52956eab5b2398633deb8a1f0de897ddf400a88a66a5c4161af7d7149719c18",
       "result": "passed",
       "skill": "skill-brainstorm",
       "subject": "spec"
     },
     {
-      "date": "2026-12-27",
-      "fingerprint": "5416aa9633d3c6739d82693bf45a874364723860468f41daaa2bec98a822005a",
+      "date": "2026-12-28",
+      "fingerprint": "ae564b7ec99f517a35b523e4eaab7a01d0366cf2e119a020fbe2900b3fe1319d",
       "result": "passed",
       "skill": "skill-brainstorm",
       "subject": "spec"
     },
     {
-      "date": "2026-12-27",
-      "fingerprint": "5416aa9633d3c6739d82693bf45a874364723860468f41daaa2bec98a822005a",
+      "date": "2026-12-28",
+      "fingerprint": "1f19ff7ca51208bda47aad48506f1bf29a93b74861381407167ce10f93c5c1a4",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "bec9d73caecc537eb7aa92921e3c714f5f2bd07e546b419396225b53df06d53d",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "9a39e6a532c1ce79369d0ce473752b1fc4b59054b64b1b2029f5c4b0d869921a",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "9a39e6a532c1ce79369d0ce473752b1fc4b59054b64b1b2029f5c4b0d869921a",
       "result": "passed",
       "skill": "skill-validate",
       "subject": "spec"
     },
     {
-      "date": "2026-12-27",
-      "fingerprint": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
+      "date": "2026-12-28",
+      "fingerprint": "87609cdc973d41fd035e9df3e6d927cfb07737822ed0cab8874b540194c467d9",
       "result": "passed",
       "skill": "skill-plan",
       "subject": "plan"
     },
     {
-      "date": "2026-12-27",
-      "fingerprint": "327b0495afd9cea344c785796ce695b60bf6a5b4b560df7ea04be689cbf421ff",
+      "date": "2026-12-28",
+      "fingerprint": "87609cdc973d41fd035e9df3e6d927cfb07737822ed0cab8874b540194c467d9",
+      "result": "failed",
+      "skill": "skill-validate",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "b5591914acee65044ac08960768c845c65f98292d5fc15e832cb260d7f40e7f4",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "b5591914acee65044ac08960768c845c65f98292d5fc15e832cb260d7f40e7f4",
       "result": "passed",
       "skill": "skill-validate",
       "subject": "plan"
     },
     {
-      "date": "2026-12-27",
-      "fingerprint": "d4bbffca5faea89b180d35f1e46b66e078c6fcd05a2e66fd837f0d4b5bbe6b63",
+      "date": "2026-12-28",
+      "fingerprint": "f6f840c8e82c84a38020555b62d704f8de9bf9efe9b07aceab24afea7e96d576",
+      "result": "failed",
+      "skill": "skill-verify",
+      "subject": "result"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "9407c16d6f7082d77e9e404f1e41ae1937727880ee203405d0a82514d49793c1",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "1c57d900e5e3dabedcf3e51e24415446a7b769eb31ada193b5340684d16db212",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "0653efa48a62cd15a3fb2774178fd56db4d17b4f954e9a6cff33ebbaf763bbd1",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "0653efa48a62cd15a3fb2774178fd56db4d17b4f954e9a6cff33ebbaf763bbd1",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "800603da24f86f915e03c7f1bb43b1c0c7f7530cd6e26957ee3caa610455f097",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "800603da24f86f915e03c7f1bb43b1c0c7f7530cd6e26957ee3caa610455f097",
+      "result": "failed",
+      "skill": "skill-validate",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "33250db61596a46733a39b3078b22d2e8439f95a1dbffe707d1e7f535bfdc24d",
       "result": "passed",
       "skill": "skill-verify",
       "subject": "result"
     }
   ],
-  "ticket": 66,
+  "ticket": 116,
   "tokens": [
     {
       "step": "verify",
       "tokens": "not measured"
     }
   ],
-  "user_corrections": []
+  "user_corrections": [
+    {
+      "date": "2026-12-28",
+      "subject": "spec"
+    }
+  ]
 }

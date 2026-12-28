@@ -38,7 +38,7 @@ How to measure it, also for `estimate-story-point`:
    - `/create-ticket auto <a problem in your repo>. Look into the files and add a proposed solution.`
    - `/estimate-story-point auto #<number of the first ticket>`
 7. See which model ran: the [usage page](https://grok.com/dashboard/usage) lists the model of each request. In the app, the card of an agent also shows its model ([docs](https://cursor.com/docs/subagents.md)). If Haiku is listed for the first or the third request, Cursor follows `model: haiku`. If only your model is listed there, it does not. Another model in the second request belongs to the agent.
-8. Check on GitHub: each ticket has a label, a priority, an assignee and the status `Todo`, and a type if your repo has types. The second one has the proposed solution, and the report says if it did not come from Sonnet. The estimate set one label such as `sp:3`.
+8. Check on GitHub: each ticket has a label, a priority, an assignee and the status `Todo`, and a type if your repo has types. The second one has the proposed solution, and the report says if it did not come from Sonnet. The estimate set one label such as `SP-3`.
 9. Do it again with a small, fast model, and write the times and the model of both rounds here.
 
 ### Claude Code, first version

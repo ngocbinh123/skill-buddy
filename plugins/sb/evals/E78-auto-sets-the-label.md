@@ -1,7 +1,7 @@
 # E78: auto sets the label
 
 - **Skill:** estimate-story-point
-- **Covers:** S1, S3, S9, S13
+- **Covers:** S1, S3, S9, S13, S15
 - **Kind:** New
 - **Checked by:** Script and AI
 
@@ -18,15 +18,16 @@
 
 ## Expected result
 
-- [ ] The labels are `bug` and `sp:3`
+- [ ] The labels are `bug` and `SP-3`
 - [ ] The answer names `sp:8` as replaced, and asks nothing
+- [ ] The line with the cost is there: tokens in, tokens out and a duration
 - [ ] At most 15 seconds
 
 ## Results
 
 | When | Tool | Result | Date | Note |
 | --- | --- | --- | --- | --- |
-| Before build | Claude | Fail | 2026-12-27 | 0 of 1 runs passed. Before the build each request asked in words to estimate the ticket and set the label, in place of the name of the skill. The label was right, but it took 15.4 seconds |
+| Before build | Claude | Fail | 2026-12-28 | 0 of 1 runs passed with version 0.2.7: it sets `sp:3`, and there is no cost |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 3 of 3 runs passed, 9.4 to 9.6 seconds |
+| After build | Claude | Pass | 2026-12-28 | 6 of 6 runs passed, at most 10.1 seconds |
 | After build | Cursor | Not run | | No login for Cursor |

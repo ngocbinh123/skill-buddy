@@ -26,8 +26,8 @@ def user(seconds, content="private words of the user", **more):
     return dict({"type": "user", "timestamp": at(seconds), "message": {"role": "user", "content": content}}, **more)
 
 
-def tool_result(seconds):
-    return user(seconds, [{"type": "tool_result", "content": "private result"}])
+def tool_result(seconds, call="", failed=False):
+    return user(seconds, [{"type": "tool_result", "tool_use_id": call, "is_error": failed, "content": "private result"}])
 
 
 def skill_text(seconds):
@@ -35,7 +35,7 @@ def skill_text(seconds):
 
 
 def answer(seconds, name, tokens_out, command=None, tokens_in=(2, 100, 1000)):
-    part = {"type": "tool_use", "name": "Bash", "input": {"command": command}} if command else {"type": "text", "text": "private answer"}
+    part = {"type": "tool_use", "id": f"call-{name}", "name": "Bash", "input": {"command": command}} if command else {"type": "text", "text": "private answer"}
     usage = dict(zip(("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"), tokens_in), output_tokens=tokens_out)
     return {"type": "assistant", "timestamp": at(seconds), "message": {"id": name, "content": [part], "usage": usage}}
 
@@ -94,14 +94,24 @@ class RequestCostTest(unittest.TestCase):
 
     def test_an_estimate_that_was_reported_already_does_not_count_again(self):
         change = [user(500), answer(503, "c", 20, SET)]
-        self.write(ONE_REQUEST + change)
+        self.write(ONE_REQUEST + [tool_result(7, "call-b")] + change)
         self.assertEqual(self.cost(504), {"tokens_in": 1102, "tokens_out": 20, "seconds": 4})
-        self.write(TWO_REQUESTS + [user(900), answer(903, "d", 25, SET)])
+        self.write(TWO_REQUESTS + [tool_result(709, "call-c"), user(900), answer(903, "d", 25, SET)])
         self.assertEqual(self.cost(905), {"tokens_in": 1102, "tokens_out": 25, "seconds": 5})
+
+    def test_an_estimate_whose_label_was_not_set_still_counts(self):
+        again = [user(500), answer(503, "c", 20, SET)]
+        for ending in ([tool_result(7, "call-b", failed=True)], []):
+            self.write(ONE_REQUEST + ending + again)
+            self.assertEqual(self.cost(504), {"tokens_in": 3306, "tokens_out": 100, "seconds": 10})
+
+    def test_a_ticket_that_is_read_again_loses_no_request(self):
+        self.write(TWO_REQUESTS[:-1] + [answer(707, "again", 7, READ), answer(708, "c", 20, SET)])
+        self.assertEqual(self.cost(710), {"tokens_in": 4408, "tokens_out": 107, "seconds": 10})
 
     def test_a_new_estimate_after_a_reported_one(self):
         again = [user(500), answer(502, "x", 5, READ), user(600), answer(601, "y", 6, SET)]
-        self.write(ONE_REQUEST + again)
+        self.write(ONE_REQUEST + [tool_result(7, "call-b")] + again)
         self.assertEqual(self.cost(603), {"tokens_in": 2204, "tokens_out": 11, "seconds": 5})
 
     def test_a_label_of_another_ticket_in_between_changes_nothing(self):

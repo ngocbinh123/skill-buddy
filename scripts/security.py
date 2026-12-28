@@ -142,8 +142,11 @@ BLOCK = re.compile(KEY % r"[\w-]+" + r"\s*[|>][+\-\d]*\s*(?:#.*)?$")  # the line
 FOLDED = re.compile(r"""(\s*(?:-\s+)?)["']?run["']?:(?:\s*(>)[+\-\d]*\s*(?:\#.*)?$|(\s*)(?:\#.*)?$|\s+[^\s|>])""")  # YAML makes one line of the lines below
 QUOTED_RUN = re.compile(r"""(\s*(?:-\s+)?["']?run["']?:\s*)(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)')\s*(?:\#.*)?$""")
 OPERATOR_AT_END = re.compile(r"(.*(?:\||&&))\s*(#.*)?$")
-OPERATOR_AT_START = re.compile(r"\s*(?:&&|\|\||;)")  # not the "|" of a pipe
 IGNORE = re.compile(r"privacy-copyright: ignore\[([A-Z]+-\d+)\][ \t]+(?!-->|\*/)\S")
+REASON = re.compile(rf"\s#[^#]*{IGNORE.pattern}")
+# What stands between two commands, as group 1. Not the "|" of a pipe, not the "&" of a redirect, and not what GitHub fills in, a sign after a backslash or a word in quotes, such as a link.
+# In other quotes a separator counts, because they can hold commands, and to know for sure where they end the check would need a shell parser.
+SEPARATOR = re.compile(r"""\\.|\$\{\{(?:(?!\}\}).)*\}\}|(?<![^\s=])(?:"[^"\s]*"|'[^'\s]*')|(&&|\|\||;|(?<![<>|])&(?!>))""")
 READ_REQUIREMENT = re.compile(r"\s*(?:#|$)|[A-Za-z0-9]|\s*--hash=")
 REDIRECT = re.compile(r"\d*(?:>>?|<)(.*)")
 PACKAGES = {  # ecosystem, and how one exact version is written
@@ -314,15 +317,19 @@ def leave_out_names(text: str) -> Iterator[Tuple[int, str, int]]:
     """Give the number of each line of a workflow, the line, and a number that is the same for all lines of a script, or 0.
 
     YAML knows more line breaks than Git and GitHub do. Each one starts a new line here, but only a normal one counts for the number.
+    What follows another one never ends a script. It only starts a new number for the script.
     Leave out the names, the descriptions and the conditions. In a script, such a line is a command."""
     name, block, script = -1, -1, 0  # the indent of the key, and the number of its script
-    following = 1
+    following, is_normal = 1, True
     for position, whole in enumerate(text.splitlines(keepends=True), 1):
         number, following = following, following + whole.endswith("\n")
+        after_normal, is_normal = is_normal, whole.endswith("\n")
         line = "".join(whole.splitlines())
         if line.strip():
             name = name if count_indent(line) > name else -1
-            block = block if count_indent(line) > block else -1
+            if count_indent(line) <= block:
+                found = None if after_normal else BLOCK.match(line)
+                block, script = (-1, 0) if after_normal else (len(found.group(1)) if found else block, position)
         if name >= 0:
             continue
         if block < 0:
@@ -340,14 +347,15 @@ class Command(NamedTuple):
     first: int  # the number of its first line
     last: str  # its last line, which can hold the reason
     text: str
-    links: Tuple[Tuple[int, str, str], ...]  # the same for each part before a && or || at the end of a line, or before a &&, || or ; at the start of one
+    links: Tuple[Tuple[int, str, str], ...]  # the same for each part before a separator. A part can hold others, which come before it
 
 
 def join_parts(text: str) -> Iterator[Command]:
     """Leave out names and lines that are only a comment, and join a command that goes on in the next line."""
     start, end, held, goes_on = 0, "", "", False
     links: List[Tuple[int, str, str]] = []
-    link_start, link = 0, ""
+    link_start, link = 0, ""  # what follows the last operator at the end of a line
+    part_start, part = 0, ""  # what follows the last separator
     script_of_held, after_operator, is_bare = 0, False, False
     repeated = 0  # how much of the held text is already there in both ways
     outer, inner, before = -1, 0, 0  # the indent of a folded "run", of the lines in its block (0 without ">"), and of the line before
@@ -382,10 +390,21 @@ def join_parts(text: str) -> Iterator[Command]:
         inner, before = indent if inner < 0 else inner, indent
         if not held:
             script_of_held, repeated = script, 0
-            link = ""
-        if link and script and outer < 0 and OPERATOR_AT_START.match(line):
-            links.append((link_start, end, link))
-            link = ""
+            link = part = ""
+        rest = REASON.split(line.rstrip("\\"))[0]
+        separators = [found.span() for found in SEPARATOR.finditer(rest) if found.group(1)] if script and outer < 0 else []
+        if separators:
+            (first_start, first_end), last_end = separators[0], separators[-1][1]
+            if part.strip():  # it starts in a line before, so the reason of this line is only its own if nothing else follows
+                last = end if rest[first_end:].strip() else line
+                links.append((part_start, last, part + " " + rest[:first_start]))
+                links.append((link_start, last, link + " " + rest[:first_start]))
+                links.append((number, line, rest[first_end:last_end]))
+                link = link if rest[:first_start].strip() else ""
+            else:
+                links.append((number, line, rest[:last_end]))
+            part, rest = "", rest[last_end:]
+        part_start, part = part_start if part.strip() else number, part + " " + rest
         link_start, link = link_start if link else number, link + " " + line.rstrip("\\")
         start, end, held = start or number, line, held + " " + line.rstrip("\\")
         operator = None if outer >= 0 or not script or BLOCK.match(line) else OPERATOR_AT_END.match(line.rstrip("\\"))  # after an operator, a backslash changes nothing
@@ -393,9 +412,10 @@ def join_parts(text: str) -> Iterator[Command]:
         if operator and operator.group(2):
             held += " ; " + operator.group(1)  # it is not sure if this is a comment, so read the line in both ways
             link += " ; " + operator.group(1)
+            part += " ; " + operator.group(1)
         if operator and not re.search(r"(?<!\|)\|$", operator.group(1)):  # the parts of a pipe belong together
             links.append((link_start, line, link))
-            link = ""
+            link = part = ""
         goes_on = line.endswith("\\") or after_operator
         if not goes_on and outer < 0:
             yield Command(start, end, leave_out_yaml_quotes(held), tuple(links))
@@ -427,9 +447,10 @@ def read_file(path: str, text: str) -> Iterator[Dependency]:
         for command in read_skill_commands(text):
             yield from read_command(command, path)
     elif name.endswith("requirements.txt"):
-        for number, line in enumerate(text.splitlines(), 1):
-            if line[:1].isalnum():
-                yield from read_command(read_requirement(line), f"{path}:{number}")
+        for number, line in enumerate(text.split("\n"), 1):
+            for piece in line.splitlines():  # pip knows more line breaks than Git and GitHub do
+                if piece[:1].isalnum():
+                    yield from read_command(read_requirement(piece), f"{path}:{number}")
     elif name == "github_cli.py":
         version = GITHUB_CLI.search(text)
         yield Dependency("go", "github.com/cli/cli/v2", version.group(1) if version else None, path)
@@ -452,9 +473,11 @@ def find_unread(path: str, text: str, paths: Optional[Collection[str]] = None) -
             if not has_reason("LIB-3", command.last):  # in a line before it, a comment breaks most commands
                 yield f"{path}:{command.first}"
                 continue
-            for first, last, link in command.links:  # one reason is not enough for what was added before it
-                if is_unread(link, paths) and not has_reason("LIB-3", last):
+            reported = 0
+            for first, last, link in command.links:  # one reason is not enough for what was added before it. A part around a reported one says nothing new
+                if first > reported and is_unread(link, paths) and not has_reason("LIB-3", last):
                     yield f"{path}:{first}"
+                    reported = first
     elif path.endswith("requirements.txt"):
         for number, line in enumerate(text.split("\n"), 1):
             if (not READ_REQUIREMENT.match(line) or line[:1].isalnum() and is_unread(read_requirement(line))) and not is_ignored("LIB-3", text, number):

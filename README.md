@@ -28,7 +28,14 @@ flowchart LR
 
 There are two modes. In `manual`, the default, you approve the spec, the plan and the result. In `auto`, the model does it after each check has passed, and you review the pull request: [Let it run alone](plugins/sb/README.md#let-it-run-alone).
 
-`sb` is one plugin with seven skills. Five of them build a skill or an agent together. `create-ticket` turns a request or a problem into a ticket on your GitHub board, and `estimate-story-point` gives a ticket its story points. What each one does: [The skills](plugins/sb/README.md#the-skills).
+`sb` is one plugin with seven skills. Five of them build a skill or an agent together. `create-ticket` turns a request or a problem into a ticket on your GitHub board, and `estimate-story-point` gives a ticket its story points. How to use them: [The skills](plugins/sb/README.md#the-skills).
+
+## Skill catalog
+
+One table with every skill, the newest first: what it does, how to start it, and since which version it is there.
+
+- [Skills in the last beta](https://github.com/ngocbinh123/skill-buddy/blob/beta/docs/skill-catalog.md), see [Try a beta](docs/guidelines/try-a-beta.guideline.md)
+- [Skills in the last release](https://github.com/ngocbinh123/skill-buddy/blob/stable/docs/skill-catalog.md). The first release with a catalog is the one after `0.2.6`.
 
 ## Install
 

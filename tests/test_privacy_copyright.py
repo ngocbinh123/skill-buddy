@@ -750,6 +750,7 @@ class ThisRepoTest(unittest.TestCase):
         text = (REPO / "docs" / "rules" / "privacy-copyright.rule.md").read_text(encoding="utf-8")
         self.assertEqual(set(re.findall(r"^\| ((?:PRIV|HOST|NAME|FILE|LIB|COPY)-\d+) \|", text, re.MULTILINE)), set(privacy_copyright.RULES))
 
+    @unittest.skipUnless((REPO / ".git").exists(), "publish.py checks a copy without Git, and the pull request has checked these files")
     def test_the_repo_has_no_finding(self):
         paths = subprocess.run(["git", "ls-files", "-z"], cwd=str(REPO), stdout=subprocess.PIPE, check=True).stdout.decode("utf-8").split("\0")
         found = []

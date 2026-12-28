@@ -208,6 +208,63 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(self.on_origin(), before)
         self.assertEqual(self.release("patch", started=published), "sb-v0.2.3")
 
+    CATALOG = "docs/skill-catalog.md"
+
+    def add_skill(self, name, introduction="Do one thing"):
+        self.write(f"docs/specs/{name}/spec.md", "## Use cases\n")
+        self.merge(f"[#2] {name}", f"plugins/sb/skills/{name}/SKILL.md",
+                   f"---\nname: {name}\nargument-hint: '<idea>'\ndescription: '{introduction}. More.'\n---\n")
+
+    def row(self, name, since, introduction="Do one thing"):
+        return f"| [`sb:{name}`](specs/{name}/spec.md#use-cases) | {introduction} | `/sb:{name} <idea>` | {since} |"
+
+    def rows(self, reference):
+        return [line for line in self.show(reference, self.CATALOG).splitlines() if line.startswith("| [")]
+
+    def test_the_first_catalog_reads_since_from_the_tags(self):
+        self.add_skill("old")
+        self.git("tag", "sb-v0.2.3-beta.1")
+        self.git("tag", "sb-v0.2.3")
+        self.add_skill("new")
+        self.assertEqual(self.beta(), "sb-v0.2.4-beta.1")
+        self.assertEqual(self.rows("origin/beta"), [self.row("new", "0.2.4-beta.1"), self.row("old", "0.2.3-beta.1")])
+
+    def test_the_catalog_follows_the_skills_and_reaches_stable_with_the_release(self):
+        self.add_skill("one")
+        self.beta()
+        self.add_skill("two")
+        self.beta()
+        expected = [self.row("two", "0.2.3-beta.2"), self.row("one", "0.2.3-beta.1")]
+        self.assertEqual(self.rows("origin/beta"), expected)
+        self.release("patch")
+        self.assertEqual(self.show("origin/stable", self.CATALOG), self.show("origin/beta", self.CATALOG))
+        self.add_skill("one", "Do it better")
+        self.beta()
+        self.assertEqual(self.rows("origin/beta"), [expected[0], self.row("one", "0.2.3-beta.1", "Do it better")])
+        self.git("rm", "-q", "-r", "plugins/sb/skills/two")
+        self.merge("[#3] remove two")
+        self.beta()
+        self.assertEqual(self.rows("origin/beta"), [self.row("one", "0.2.3-beta.1", "Do it better")])
+        self.assertEqual(self.rows("origin/stable"), expected)
+
+    def test_the_catalog_is_not_on_master(self):
+        self.add_skill("one")
+        self.beta()
+        self.assertNotIn(self.CATALOG, self.git("ls-tree", "-r", "--name-only", "origin/master").splitlines())
+        self.assertFalse((self.repo / self.CATALOG).exists())
+
+    def test_an_incomplete_skill_is_not_published(self):
+        self.merge("[#2] one", "plugins/sb/skills/one/SKILL.md", "# one\n")
+        before = self.on_origin()
+        with self.assertRaisesRegex(publish.PublishError, "one"):
+            self.beta()
+        self.assertEqual(self.on_origin(), before)
+
+    def test_the_check_names_an_incomplete_skill(self):
+        self.write("plugins/sb/skills/one/SKILL.md", "# one\n")
+        with self.assertRaisesRegex(publish.PublishError, "one: .*description"):
+            publish.check_files(self.repo)
+
     def test_the_time_of_github_is_read(self):
         self.assertEqual(publish.read_time("1970-01-02T00:00:01Z"), 86401)
 

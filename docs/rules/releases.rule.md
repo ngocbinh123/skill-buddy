@@ -68,6 +68,25 @@ flowchart TD
 - Published versions do not hold the folder `.github`.
 - The first commit of a published branch follows the last release, so nothing is ever pushed with force.
 
+### The skill catalog
+
+`docs/skill-catalog.md` has one row for each skill, the newest first. It is only on `beta` and `stable`. [scripts/skill_catalog.py](../../scripts/skill_catalog.py) makes the rows. What a skill needs for its row: see [SKILL-10](skills.rule.md#skill-10-every-skill-has-what-the-catalog-needs).
+
+For each beta, the script compares the table of the last published version with the skills, by name, and changes only what differs:
+
+| Skill | What happens to its row |
+| --- | --- |
+| New | It is added on top. Since is the version of this beta. |
+| Other introduction, example or link | Its text changes. Its place and Since stay. |
+| Deleted | It is removed. |
+| Anything else | It stays as it is. |
+
+- A new name is a deleted skill and a new one.
+- A merge that changes only a spec publishes no beta. A new link of the skill comes with the next one.
+- A release has the files of the last beta, so `stable` gets the same catalog.
+- The catalog on `beta` changes only with the next beta, also after a release.
+- If there is no catalog yet, the script reads Since from the tags.
+
 ### What the tests check
 
 The check `tests` runs on every pull request, each time code is pushed to it. While it is red, the pull request cannot be merged. The workflows Beta and Release run the same checks again on the files that they publish. The check itself publishes nothing.
@@ -76,6 +95,7 @@ The check `tests` runs on every pull request, each time code is pushed to it. Wh
 | --- | --- |
 | Unit tests in `plugins/sb/tests/` | A mistake in the scripts of the skills, or in the lists of the marketplaces |
 | Unit tests in `tests/` | A mistake in the scripts in `scripts/`. The tests of `publish.py` publish into a throwaway repo. |
+| What the catalog needs | A skill without a part that the skill catalog needs. The message names the skill and the part. |
 | `claude plugin validate --strict` | A manifest that Claude Code does not accept |
 
 It does not check:

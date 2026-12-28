@@ -212,14 +212,17 @@ class CreateTicketsTest(unittest.TestCase):
             code, answer = self.run_script("create", *self.write(FEATURE))
             self.assertEqual((code, self.made()), (2, []), error)
             self.assertIn(error, answer)
+            self.assertIn("This run created nothing. Run the same command again.", answer)
 
     def test_short_failure_of_the_boards_alone_creates_nothing(self):
         answer_types = self.github.graphql
-        for error in ("HTTP 502", "GitHub does not answer: timeout", "API rate limit exceeded (HTTP 403)"):
+        for error in ("HTTP 502", "error connecting to api.github.com", "dial tcp: i/o timeout", "API rate limit exceeded (HTTP 403)",
+                      "Something went wrong while executing your query."):
             self.github.graphql = mock.Mock(side_effect=lambda query, **values: self.fail_boards(error, answer_types, query, values))
             code, answer = self.run_script("create", *self.write(FEATURE))
             self.assertEqual((code, self.made()), (2, []), error)
             self.assertIn(error, answer)
+            self.assertIn("This run created nothing. Run the same command again.", answer)
 
     def test_ticket_is_created_without_the_right_to_see_boards(self):
         answer_types, error = self.github.graphql, "Your token has not been granted the required scopes: ['read:project']."

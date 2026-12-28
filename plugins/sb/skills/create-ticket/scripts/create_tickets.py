@@ -35,7 +35,7 @@ ADD_QUERY = """mutation($board: ID!, $content: ID!) { addProjectV2ItemById(input
   item { id fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } }"""
 STATUS_QUERY = """mutation($board: ID!, $item: ID!, $field: ID!, $option: String!) { updateProjectV2ItemFieldValue(input: {
   projectId: $board, itemId: $item, fieldId: $field, value: {singleSelectOptionId: $option}}) { projectV2Item { id } } }"""
-SHORT_FAILURE = re.compile(r"HTTP (5\d\d|429)|does not answer|rate limit|try again", re.IGNORECASE)
+NO_BOARD_ACCESS = re.compile(r"required scopes|not accessible by|GraphQL is not available", re.IGNORECASE)
 
 
 class GitHubError(Exception):
@@ -67,14 +67,10 @@ def graphql(query: str, **values: str) -> Any:
     return answer["data"]
 
 
-def is_short_failure(error: GitHubError) -> bool:
-    """GitHub may answer later, so another run can still set everything."""
-    return SHORT_FAILURE.search(str(error)) is not None
-
-
-def is_blocked(error: GitHubError) -> bool:
-    """GraphQL is not allowed here, as in a cloud session. Every other failure can pass, so it stops the run."""
-    return "graphql is not available" in str(error).lower()
+def stop_unless_access_is_missing(error: GitHubError) -> None:
+    """Without access to the board, tickets are still created. Every other failure can pass, so nothing is created yet."""
+    if not NO_BOARD_ACCESS.search(str(error)):
+        raise GitHubError(f"{error}. This run created nothing. Run the same command again.")
 
 
 class Repo:
@@ -86,15 +82,13 @@ class Repo:
         try:
             found = graphql(REPO_QUERY, owner=owner, repo=name)["repository"]
         except GitHubError as error:  # the login may not have the right to see boards
-            if is_short_failure(error):
-                raise
+            stop_unless_access_is_missing(error)
             try:
                 found = graphql(TYPES_QUERY, owner=owner, repo=name)["repository"]
                 self.notes.append(f"The boards cannot be read, so no status is set. The user can give the right with: gh auth refresh -s "
                                   f"project. ({error})")
             except GitHubError as reason:
-                if not is_blocked(reason):
-                    raise
+                stop_unless_access_is_missing(reason)
                 found = {"nameWithOwner": f"{owner}/{name}"}
                 self.notes.append("The boards and types of the repo cannot be read here, so board, status and type are not set. "
                                   f"The user can set them on GitHub. ({str(reason).split(';')[0]})")

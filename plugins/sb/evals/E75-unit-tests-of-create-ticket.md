@@ -20,6 +20,8 @@ Run test_github_cli.py, test_drafts.py, test_create_tickets.py and test_copies.p
 - [ ] The states, the installer for three systems with a right and a wrong checksum, and equal copies
 - [ ] The checks of a draft
 - [ ] Absent labels, no board, several boards, and a second run after a stop
+- [ ] A board that cannot be read, and blocked GraphQL: the ticket is created, and the user is told what is not set
+- [ ] No answer of GitHub: no ticket is created, and the user is told to run it again
 - [ ] An unknown parent and an unknown assignee: no ticket is created, and the reason is shown
 
 ## Results
@@ -28,5 +30,5 @@ Run test_github_cli.py, test_drafts.py, test_create_tickets.py and test_copies.p
 | --- | --- | --- | --- | --- |
 | Before build | Claude | Fail | 2026-12-27 | The tests failed before the scripts existed |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | After #83: 166 tests passed. Before #83: All tests pass on macOS |
+| After build | Claude | Pass | 2026-12-28 | After #120: 171 tests passed. After #83: 166 tests passed. Before #83: All tests pass on macOS |
 | After build | Cursor | Not run | | No login for Cursor |

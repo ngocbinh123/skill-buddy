@@ -143,7 +143,8 @@ FOLDED = re.compile(r"""(\s*(?:-\s+)?)["']?run["']?:(?:\s*(>)[+\-\d]*\s*(?:\#.*)
 QUOTED_RUN = re.compile(r"""(\s*(?:-\s+)?["']?run["']?:\s*)(?:"((?:[^"\\]|\\.)*)"|'((?:[^']|'')*)')\s*(?:\#.*)?$""")
 OPERATOR_AT_END = re.compile(r"(.*(?:\||&&))\s*(#.*)?$")
 IGNORE = re.compile(r"privacy-copyright: ignore\[([A-Z]+-\d+)\][ \t]+(?!-->|\*/)\S")
-REASON = re.compile(rf"\s#[^#]*{IGNORE.pattern}")
+REASON = re.compile(rf"""(?:\s|(?<=[;&|]))#(?:[^"'`]*|[^#]*){IGNORE.pattern}""")  # from the start of the comment. If a quote follows a "#", the "#" can be inside a text, so then only the last one counts
+CLOSING = re.compile(r"(?:[\s;&)}]|(?:fi|done|esac)\b)*")  # what ends a block of the shell and is no command
 # What stands between two commands, as group 1. Not the "|" of a pipe, not the "&" of a redirect, and not what GitHub fills in, a sign after a backslash or a link in quotes.
 # In other quotes a separator counts, because they can hold commands, and to know for sure where they end the check would need a shell parser.
 SEPARATOR = re.compile(r"""\\.|\$\{\{(?:(?!\}\}).)*\}\}|(?<![^\s=])(?:"[\w+.-]+://[^"\s]*"|'[\w+.-]+://[^'\s]*')|(&&|\|\||;|(?<![<>|])&(?!>))""")
@@ -396,7 +397,7 @@ def join_parts(text: str) -> Iterator[Command]:
         if separators:
             (first_start, first_end), last_end = separators[0], separators[-1][1]
             if part.strip():  # it starts in a line before, so the reason of this line is only its own if nothing else follows
-                last = end if rest[first_end:].strip() else line
+                last = line if CLOSING.fullmatch(rest[first_end:]) else end
                 links.append((part_start, last, part + " " + rest[:first_start]))
                 links.append((link_start, last, link + " " + rest[:first_start]))
                 links.append((number, line, rest[first_end:last_end]))

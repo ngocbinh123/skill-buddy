@@ -280,7 +280,7 @@ class ReadTest(unittest.TestCase):
         for operator in ("&&", "||", ";", "&"):
             for lines, expected in ((("npx a \\", f"--x {operator} npx b {reason}"), [2]), (("npx a \\", f"{operator} npx b {reason}"), [2]), ((f"npx a {operator} \\", f"npx b {reason}"), [2]),
                                     ((f"npx a {operator}\\", "", f"npx b {reason}"), [2]), (("npx a \\", f"--x{operator}npx b {reason}"), [2]), (("npx a \\", f"--x {operator} echo y {reason}"), [2]),
-                                    (("npx a \\", f"| cat {operator} npx b {reason}"), [2]), (("npx a \\", f"2>&1 {operator} npx b {reason}"), [2]), (("(npx a \\", f"--x){operator} npx b {reason}"), [2]),
+                                    (("npx a \\", f"| cat {operator} npx b {reason}"), [2]), (("npx a \\", f"--x '# c' {operator} npx b {reason}"), [2]), (("npx a \\", f'--x "c # d" {operator} npx b # e {reason}'), [2]), (("npx a \\", f"--x; done {operator} npx b {reason}"), [2]), (("npx a \\", f"2>&1 {operator} npx b {reason}"), [2]), (("(npx a \\", f"--x){operator} npx b {reason}"), [2]),
                                     (("npx a \\", f"--x {operator} npx b \\", f"--y {operator} npx c {reason}"), [2, 3]), (("echo y \\", f"z {operator} npx b \\", f"&& npx c {reason}"), [3]),
                                     ((f"npx a {operator} npx b \\", f"--y {reason}"), [2]), ((f"npx a {operator} npx b \\", f"--y {operator} npx c {reason}"), [2]),
                                     ((f"curl https://example.com/x {operator} cat x \\", f"| sh && {reason}", f"npx b {operator} \\", f"npx c {reason}"), [4]),
@@ -304,7 +304,8 @@ class ReadTest(unittest.TestCase):
         path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
         for lines in (("npx a \\", f"2>&1 {reason}"), ("npx a \\", f"&>file {reason}"), ("npx a \\", f"--b &>>file {reason}"), ("npx a >&2 \\", f"--b {reason}"), ("npx a <&3 \\", f"--b {reason}"), ("npx a 2>&1 | cat \\", f"| npx b {reason}"),
                       ("npx a |& cat \\", f"|& npx b {reason}"), ("find . -exec npx a {} \\; \\", f"-print {reason}"), ("npx a 'https://example.com/?a&b' \\", f"--b {reason}"), ('npx "git+https://example.com/r?a&b" \\', f"--b {reason}"), ("npx 'git+ssh://example.com/r?a&b' \\", f"--b {reason}"), ('npx a --b="https://example.com/?c;d" \\', f"--e {reason}"),
-                      ("npx a --b=${{ github.ref && 'c' || 'd' }} \\", f"--e {reason}"), ("npx a \\", f"--b {reason}; more & more"), ("npx a \\", f"--b # one; two && privacy-copyright: ignore[LIB-3] made up"),
+                      ("npx a --b=${{ github.ref && 'c' || 'd' }} \\", f"--e {reason}"), ("npx a \\", f"--b {reason}; more & more"), ("npx a \\", f"--b # c; d && e {reason}"), ("npx a \\", f"--b # c; d # e & f {reason}"), ("npx a \\", f"--b;# c; d {reason}"), ("npx a \\", "--b # it's c; privacy-copyright: ignore[LIB-3] made up"),
+                      ("npx a \\", f"--b ;; {reason}"), ("npx a \\", f"--b ;;& {reason}"), ("npx a \\", f"--b ;& {reason}"), ("npx a \\", f"--b; fi {reason}"), ("npx a \\", f"--b; done; }} {reason}"), ("npx a \\", f"--b; esac) {reason}"), ("npx a \\", f"--b # one; two && privacy-copyright: ignore[LIB-3] made up"),
                       (f"npx a && npx b; npx c {reason}",), ("npx a \\", f"--b && {reason}", f"npx c {reason}"), ("echo y \\", f"z && npx a; npx b {reason}"), ("echo y; echo z & \\", f"npx a {reason}")):
             with self.subTest(lines=lines):
                 text = "- run: |\n" + "".join(f"    {line}\n" for line in lines)

@@ -113,7 +113,12 @@ CAPITAL, SMALL = f"[{CAPITAL_LETTERS}]", f"[{CAPITAL_LETTERS.lower()}]"
 ADDRESS_WORD = re.compile(rf"\b(?i:số|số nhà|ngõ|hẻm|đường|phố|thôn|ấp|phường|xã|thị trấn|quận|huyện|thành phố) *(?:{CAPITAL}|\d)|\b(?:P|Q|TP)\. ?(?:{CAPITAL}|\d)|\b(?:Street|Ward|District|City)\b")
 FAMILY = "Nguyễn|Nguyen|Trần|Tran|Lê|Phạm|Pham|Hoàng|Hoang|Huỳnh|Huynh|Phan|Vũ|Võ|Đặng|Dang|Bùi|Bui|Đỗ|Hồ|Ngô|Dương|Lý"
 FAMILY_WITH_MIDDLE = "Le|Vo|Vu|Do|Ngo|Ho|Duong|Ly"  # also words of other languages, so only with a common middle name
-PERSON = re.compile(rf"\b(?:{FAMILY_WITH_MIDDLE}) (?:Van|Thi) {CAPITAL}{SMALL}*(?!\w)|\b(?:{FAMILY})(?: {CAPITAL}{SMALL}*){{1,3}}(?!\w)|\b(?:{FAMILY.upper()})(?: {CAPITAL}(?:{CAPITAL}|{SMALL})+){{1,3}}(?!\w)(?! {CAPITAL}\b)")
+# Common words with a family name in them, such as "file" and "reason". If the other word is also used as a given name, leave them out.
+WORDS_THAT_START_LIKE_A_NAME = "Hồ Sơ|Hồ Bơi|Hồ Nước|Hồ Tiêu|Dương Xỉ|Dương Cực|Lý Do|Vũ Khí|Hoàng Hôn"
+WORDS_THAT_END_LIKE_A_FAMILY = "Quản Lý|Xử Lý|Trợ Lý|Địa Lý|Vật Lý"
+NO_NAME = rf"(?!(?:{WORDS_THAT_START_LIKE_A_NAME}|{WORDS_THAT_START_LIKE_A_NAME.upper()})(?!\w))"
+NO_FAMILY = "".join(f"(?<!{word})(?<!{word.upper()})" for word in WORDS_THAT_END_LIKE_A_FAMILY.split("|"))
+PERSON = re.compile(rf"\b(?:{FAMILY_WITH_MIDDLE}) (?:Van|Thi) {CAPITAL}{SMALL}*(?!\w)|\b{NO_NAME}(?:{FAMILY}){NO_FAMILY}(?: {CAPITAL}{SMALL}*){{1,3}}(?!\w)|\b{NO_NAME}(?:{FAMILY.upper()}){NO_FAMILY}(?: {CAPITAL}(?:{CAPITAL}|{SMALL})+){{1,3}}(?!\w)(?! {CAPITAL}\b)")
 PLATE = re.compile(r"\b\d{2}[A-ZĐ]\d?-\d{3}\.?\d{2}\b")
 HOME = re.compile(r"(?:(?<![\w.-])(?:/mnt)?(?:/[a-z])?/(?:Users|home)/|(?i:[A-Z]:\\+Users\\+))([\w-]+(?:\.[\w-]+)*)")
 NO_USER = {"user", "you", "name", "username", "runner", "alex", "shared", "public"}
@@ -146,7 +151,7 @@ OTHER_INSTALL = re.compile(r"\b(?:npx|bunx|uvx|pipx|yarn|pnpm)\s|\buv (?:tool|ad
                            r"|\bpip3? install\b[^|;&]*\s(?:-r\s*|--requirement[ =])(?!\s*\S*requirements\.txt\b)"
                            r"|\b(?:curl|wget)\b.*\|\s*(?:sudo\s[^|]*)?(?:\S*/)?(?:(?:ba|da|z)?sh|python3?|perl|ruby|node)\b(?!\s+-[cm]\b)|\bdocker (?:run|pull)\b|\b(?:container|image):\s*\S|docker://", re.I)
 USES = re.compile(r"""\buses:\s*['"]?([\w.-]+/[\w.-]+)(?:/[^@\s]*)?@([^\s'"]+)""")
-LOADED = re.compile(r"""<(?:script|iframe|img|image|source|video|audio|track|embed|object)\b[^>]*\b(?:src|href|data|poster)\s*=\s*["']?(?:https?:)?//"""
+LOADED = re.compile(r"""<(?:script|iframe|img|image|feImage|use(?!-)|source|video|audio|track|embed|object)\b[^>]*\b(?:src|href|data|poster)\s*=\s*["']?(?:https?:)?//"""
                     r"""|\bsrcset\s*=\s*["'][^"']*//"""
                     r"""|<link\b(?=[^>]*\brel\s*=\s*["']?[^"'>]*\b(?:stylesheet|preload|modulepreload|icon)\b)[^>]*\bhref\s*=\s*["']?(?:https?:)?//"""
                     r"""|\bimport\b[^;"'<>]*["'](?:https?:)?//"""
@@ -643,9 +648,17 @@ def read_tree(repo: Path, commit: str) -> List[str]:
     return [path for path in git(repo, "ls-tree", "-r", "-z", "--name-only", commit).split("\0") if path]
 
 
+def find_last_line(text: str, number: int) -> int:
+    """Give the last line of the command that starts in this line. Only there a comment does not break it. It reads lines as join_lines does."""
+    lines = text.splitlines()
+    while number < len(lines) and (lines[number - 1].endswith("\\") or lines[number - 1].lstrip().startswith("#")):
+        number += 1
+    return number
+
+
 def check_workflow(path: str, text: str) -> Iterator[Finding]:
     for number, line in security.join_lines(text):
-        if OTHER_INSTALL.search(line) and not is_ignored("LIB-3", text, number):
+        if OTHER_INSTALL.search(line) and not is_ignored("LIB-3", text, find_last_line(text, number)):
             yield "LIB-3", f"{path}:{number}"
 
 

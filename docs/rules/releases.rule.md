@@ -96,17 +96,21 @@ The check `security` runs on every pull request, next to `tests`. It has read ac
 | Secrets | [Betterleaks](https://github.com/betterleaks/betterleaks) | A key, token or password in any commit of the pull request or in its message, also if a later commit deletes it | Every finding |
 | Python code | [Bandit](https://github.com/PyCQA/bandit) | An unsafe piece of code in any Python file, such as `eval` or a shell command made from text | Severity `medium` and higher |
 | Workflows | [zizmor](https://github.com/zizmorcore/zizmor) | An unsafe workflow: text of a stranger that runs as a command, too many rights, an action that is not pinned to a commit or has a known problem | Severity `medium` and higher |
+| Install commands | `security.py` | A command in a workflow or in `dependencies.json` that installs something, but that the check cannot read, such as `npx`, `brew install`, `curl` into a shell, a local path, or a package from another source, such as with `--index-url`. It reads the install commands of npm, pip and go. The check `privacy-copyright` reports the same commands as LIB-3. | Every finding |
 | Dependencies | [GitHub Advisory Database](https://github.com/advisories) | Malware, a version with a known problem, or one without an exact version. It reads the packages that the workflows and the `dependencies.json` files install, `scripts/security-requirements.txt`, and the GitHub CLI in `github_cli.py`. | Malware always, a known problem from severity `medium`, and every version that is not exact |
 
 An unsafe dependency blocks every pull request, also one about something else and one that did not add it. Repair the dependency first, in its own pull request. If it is malware, remove the package, do not only change the version.
 
-If a finding is a false alarm, write the reason next to the line and turn off only that finding: `# nosec <ID>` for Bandit, `# zizmor: ignore[<name>]` for zizmor. The project owner sees both in the review. If a tool or GitHub does not answer, the check is red and says "Not checked". Start it again.
+If a finding is a false alarm, write the reason next to the line and turn off only that finding: `# nosec <ID>` for Bandit, `# zizmor: ignore[<name>]` for zizmor, and `# privacy-copyright: ignore[LIB-3] <reason>` for an install command, at the end of its last line. The last one counts in both checks. The check reads the text of `echo` and a comment behind a command like a command, because it is no shell. If such a text looks like a package without an exact version, only other words help. Write `yarn run <script>` and `pnpm run <script>`, because the check cannot tell `yarn <script>` from an install. The word `run` comes directly after the program, before every option. Every `go run` needs a reason, because it can load modules. The project owner sees both in the review. If a tool or GitHub does not answer, the check is red and says "Not checked". Start it again.
 
 It does not find:
 
 - A secret without a known form, such as a short password in a sentence, or one in the text of the ticket or the pull request. A secret that is found is public already, so revoke it first.
 - A problem that nobody has reported yet, or one in the logic of the code.
-- A dependency that is installed in another way, such as `npx`, `curl` or a package that an installed package loads by itself.
+- A known problem in a dependency that is installed by a command it cannot read, or in a package that an installed package loads by itself.
+- What `go install` loads for a local path.
+- An install by a tool that the script does not know.
+- A script that one command downloads and another one runs, or a `requirements.txt` of the repo that a command changes before the install.
 - What the user has installed already, such as Git.
 - An unsafe instruction to the model in a skill.
 - A new problem in a dependency while there is no pull request.

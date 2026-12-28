@@ -29,7 +29,7 @@ from typing import Callable, Dict, Iterable, Iterator, List, NamedTuple, Optiona
 from urllib.parse import quote, unquote
 
 import security
-from security import Dependency, SecurityError
+from security import IGNORE, Dependency, SecurityError, is_ignored
 
 Finding = Tuple[str, str]  # the rule, and the place
 Line = Tuple[str, str]  # the place, and the text
@@ -87,7 +87,6 @@ UNREAD_PACKAGE_FILES = {"package.json", "package-lock.json", "npm-shrinkwrap.jso
 PARTS_THAT_DRAW = {b"IHDR", b"PLTE", b"IDAT", b"IEND", b"tRNS", b"gAMA", b"cHRM", b"sRGB", b"sBIT", b"bKGD", b"pHYs"}
 SUBMODULE = "160000"
 
-IGNORE = re.compile(r"privacy-copyright: ignore\[([A-Z]+-\d+)\][ \t]+(?!-->|\*/)\S")
 START, END = r"(?<![\w.+-])", r"(?![\w-])"
 EMAIL = re.compile(r"[\w.+-]+@(?:[\w-]+\.)+[a-z]{2,}", re.I)
 NO_PERSON = re.compile(r"@(?:.*\.)?example\.(?:com|org|net)$|@users\.noreply\.github\.com$|^noreply@(?:anthropic|github)\.com$|^support@github\.com$|^git@github\.com$|@\d+x\.(?:png|jpg|webp)$|\.(?:example|test|invalid)$", re.I)
@@ -146,10 +145,6 @@ YEARS = re.compile(r"\b(?:19|20)\d\d(?:-(?:19|20)\d\d)?\b")
 HIDDEN = re.compile("[\u00ad\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
 ORIGIN = re.compile(r"\*\*Origin:\*\*[ \t]*[^\s<].*\bCopy check:[ \t]*[^\s<]")
 
-OTHER_INSTALL = re.compile(r"\b(?:npx|bunx|uvx|pipx|yarn|pnpm)\s|\buv (?:tool|add|run)\b|\bgh extension install\b|\bpip3?\.\d+ (?:install|download)\b|\bpip3? download\b|\b(?:apk|bun|poetry) add\b|\b(?:brew|apt|apt-get|dnf|yum|snap|conda|bun|poetry|cargo|gem|winget|choco)\b[^|;&]*\binstall\b"
-                           r"|\bnpm (?:exec|x|ci|add)\b|\b(?:npm|pip3?) -[^|;&]*\s(?:install|i|add)\b|\bgo (?:run|get)\b|\b(?:ba|z)?sh <\("
-                           r"|\bpip3? install\b[^|;&]*\s(?:-r\s*|--requirement[ =])(?!\s*\S*requirements\.txt\b)"
-                           r"|\b(?:curl|wget)\b.*\|\s*(?:sudo\s[^|]*)?(?:\S*/)?(?:(?:ba|da|z)?sh|python3?|perl|ruby|node)\b(?!\s+-[cm]\b)|\bdocker (?:run|pull)\b|\b(?:container|image):\s*\S|docker://", re.I)
 USES = re.compile(r"""\buses:\s*['"]?([\w.-]+/[\w.-]+)(?:/[^@\s]*)?@([^\s'"]+)""")
 LOADED = re.compile(r"""<(?:script|iframe|img|image|feImage|use(?!-)|source|video|audio|track|embed|object)\b[^>]*\b(?:src|href|data|poster)\s*=\s*["']?(?:https?:)?//"""
                     r"""|\bsrcset\s*=\s*["'][^"']*//"""
@@ -159,7 +154,6 @@ LOADED = re.compile(r"""<(?:script|iframe|img|image|feImage|use(?!-)|source|vide
 
 LONGEST_LICENSE_NAME = 100
 PYTHON_MODULES = getattr(sys, "stdlib_module_names", None)  # Python 3.10 and newer
-READ_REQUIREMENT = re.compile(r"\s*(?:#|$)|[A-Za-z0-9]|\s*--hash=")
 LONGEST_LINE, OVERLAP = 1000, 200  # a longer line is read in pieces
 RUN_LENGTH = 40  # this many parts of code in a row must be the same
 LIBRARY = Path(os.__file__).parent
@@ -377,10 +371,6 @@ def check_text(lines: Iterable[Line], names: List[Name], can_ignore: bool) -> It
 
 
 # ---- Files ----
-
-def is_ignored(rule: str, text: str, number: int) -> bool:
-    return rule in IGNORE.findall(text.split("\n")[number - 1])
-
 
 def check_kind(path: str) -> List[str]:
     *folders, name = path.split("/")
@@ -648,27 +638,6 @@ def read_tree(repo: Path, commit: str) -> List[str]:
     return [path for path in git(repo, "ls-tree", "-r", "-z", "--name-only", commit).split("\0") if path]
 
 
-def find_last_line(text: str, number: int) -> int:
-    """Give the last line of the command that starts in this line. Only there a comment does not break it. It reads lines as join_lines does."""
-    lines = text.splitlines()
-    while number < len(lines) and (lines[number - 1].endswith("\\") or lines[number - 1].lstrip().startswith("#")):
-        number += 1
-    return number
-
-
-def check_workflow(path: str, text: str) -> Iterator[Finding]:
-    for number, line in security.join_lines(text):
-        if OTHER_INSTALL.search(line) and not is_ignored("LIB-3", text, find_last_line(text, number)):
-            yield "LIB-3", f"{path}:{number}"
-
-
-def check_install_commands(path: str, text: str) -> Iterator[Finding]:
-    """The commands that a skill starts to install a tool."""
-    for item in json.loads(text)["dependencies"]:
-        if OTHER_INSTALL.search(" ".join(item.get("install", []))):
-            yield "LIB-3", path
-
-
 def check_page(path: str, text: str) -> Iterator[Finding]:
     for found in LOADED.finditer(text):
         number = text.count("\n", 0, found.start()) + 1
@@ -694,12 +663,6 @@ def list_own_modules(code: Dict[str, str]) -> Dict[str, Set[str]]:
     return reachable
 
 
-def check_requirements(path: str, text: str) -> Iterator[Finding]:
-    for number, line in enumerate(text.split("\n"), 1):
-        if not READ_REQUIREMENT.match(line) and not is_ignored("LIB-3", text, number):
-            yield "LIB-3", f"{path}:{number}"
-
-
 def check_libraries(repo: Path, tip: str, names: List[Name]) -> Iterator[Finding]:
     """Check every library, also one that was there before the change."""
     paths = read_tree(repo, tip)
@@ -712,9 +675,9 @@ def check_libraries(repo: Path, tip: str, names: List[Name]) -> Iterator[Finding
         if not workflow and not path.endswith((".py", ".html", ".svg", ".css", "requirements.txt", "dependencies.json")):
             continue
         text = code[path] if path in code else git(repo, "show", f"{tip}:{path}")
+        yield from (("LIB-3", place) for place in security.find_unread(path, text, paths))
         if workflow:
             actions += read_actions(path, text)
-            yield from check_workflow(path, text)
         elif path.endswith(".py"):
             try:
                 imports = find_imports(text, own[str(Path(path).parent)])
@@ -722,11 +685,7 @@ def check_libraries(repo: Path, tip: str, names: List[Name]) -> Iterator[Finding
                 unread.append(hide(path, names))
                 continue
             yield from (("LIB-2", f"{path}:{number}") for number in imports if not is_ignored("LIB-2", text, number))
-        elif path.endswith(".json"):
-            yield from check_install_commands(path, text)
-        elif path.endswith(".txt"):
-            yield from check_requirements(path, text)
-        else:
+        elif not path.endswith((".json", ".txt")):
             yield from check_page(path, text)
     try:
         dependencies = security.read_dependencies(repo, tip) + actions

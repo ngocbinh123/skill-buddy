@@ -65,6 +65,11 @@ def graphql(query: str, **values: str) -> Any:
     return answer["data"]
 
 
+def is_blocked(error: GitHubError) -> bool:
+    """GraphQL is not allowed here, as in a cloud session. Every other failure can pass, so it stops the run."""
+    return "HTTP 403" in str(error) and "rate limit" not in str(error).lower()
+
+
 class Repo:
     """What the repo offers: its boards and types."""
 
@@ -78,10 +83,12 @@ class Repo:
                 found = graphql(TYPES_QUERY, owner=owner, repo=name)["repository"]
                 self.notes.append(f"The boards cannot be read, so no status is set. The user can give the right with: gh auth refresh -s "
                                   f"project. ({error})")
-            except GitHubError:  # GraphQL is blocked, for example in a cloud session. Tickets need only REST.
+            except GitHubError as reason:
+                if not is_blocked(reason):
+                    raise
                 found = {"nameWithOwner": f"{owner}/{name}"}
                 self.notes.append("The boards and types of the repo cannot be read here, so board, status and type are not set. "
-                                  "The user can set them on GitHub.")
+                                  f"The user can set them on GitHub. ({str(reason).split(';')[0]})")
         self.name = found["nameWithOwner"]
         self.types = [item["name"] for item in (found.get("issueTypes") or {}).get("nodes", [])]
         self.boards = [item for item in (found.get("projectsV2") or {}).get("nodes", []) if item and not item["closed"]]

@@ -6,6 +6,7 @@ This is the map of `docs/`. Every document has one home. Nothing else lies loose
 docs/
 ├── README.md                              # this map
 ├── index.html, assets/, .nojekyll, CNAME  # the web page that introduces sb, for GitHub Pages
+├── changelog.html                         # the page /changelog: it reads the release pages from GitHub
 ├── skill-catalog.md                       # only on beta and stable, written by the workflow Beta
 ├── architecture/<topic>.architecture.md   # how the library is designed
 ├── rules/<topic>.rule.md                  # what must or must not happen

@@ -8,6 +8,7 @@ Exit code: 0 if all is done, 2 if not. A second run with the same drafts goes on
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -34,6 +35,7 @@ ADD_QUERY = """mutation($board: ID!, $content: ID!) { addProjectV2ItemById(input
   item { id fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } } } }"""
 STATUS_QUERY = """mutation($board: ID!, $item: ID!, $field: ID!, $option: String!) { updateProjectV2ItemFieldValue(input: {
   projectId: $board, itemId: $item, fieldId: $field, value: {singleSelectOptionId: $option}}) { projectV2Item { id } } }"""
+SHORT_FAILURE = re.compile(r"HTTP (5\d\d|429)|does not answer|rate limit|try again", re.IGNORECASE)
 
 
 class GitHubError(Exception):
@@ -65,6 +67,11 @@ def graphql(query: str, **values: str) -> Any:
     return answer["data"]
 
 
+def is_short_failure(error: GitHubError) -> bool:
+    """GitHub may answer later, so another run can still set everything."""
+    return SHORT_FAILURE.search(str(error)) is not None
+
+
 def is_blocked(error: GitHubError) -> bool:
     """GraphQL is not allowed here, as in a cloud session. Every other failure can pass, so it stops the run."""
     return "graphql is not available" in str(error).lower()
@@ -79,6 +86,8 @@ class Repo:
         try:
             found = graphql(REPO_QUERY, owner=owner, repo=name)["repository"]
         except GitHubError as error:  # the login may not have the right to see boards
+            if is_short_failure(error):
+                raise
             try:
                 found = graphql(TYPES_QUERY, owner=owner, repo=name)["repository"]
                 self.notes.append(f"The boards cannot be read, so no status is set. The user can give the right with: gh auth refresh -s "

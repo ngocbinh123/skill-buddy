@@ -213,6 +213,28 @@ class CreateTicketsTest(unittest.TestCase):
             self.assertEqual((code, self.made()), (2, []), error)
             self.assertIn(error, answer)
 
+    def test_short_failure_of_the_boards_alone_creates_nothing(self):
+        answer_types = self.github.graphql
+        for error in ("HTTP 502", "GitHub does not answer: timeout", "API rate limit exceeded (HTTP 403)"):
+            self.github.graphql = mock.Mock(side_effect=lambda query, **values: self.fail_boards(error, answer_types, query, values))
+            code, answer = self.run_script("create", *self.write(FEATURE))
+            self.assertEqual((code, self.made()), (2, []), error)
+            self.assertIn(error, answer)
+
+    def test_ticket_is_created_without_the_right_to_see_boards(self):
+        answer_types, error = self.github.graphql, "Your token has not been granted the required scopes: ['read:project']."
+        self.github.graphql = lambda query, **values: self.fail_boards(error, answer_types, query, values)
+        code, answer = self.run_script("create", *self.write(FEATURE))
+        self.assertEqual((code, answer["tickets"][0]["type"], answer["tickets"][0]["status"]), (0, "Feature", None))
+        self.assertIn("gh auth refresh -s project", " ".join(answer["notes"]))
+
+    @staticmethod
+    def fail_boards(error, answer_types, query, values):
+        if query == create_tickets.REPO_QUERY:
+            raise create_tickets.GitHubError(error)
+        found = answer_types("projectsV2", **values)["repository"]
+        return {"repository": {name: value for name, value in found.items() if name != "projectsV2"}}
+
     def test_several_boards(self):
         self.github = FakeGitHub(boards=2)
         files = self.write(FEATURE)

@@ -64,14 +64,16 @@ KNOWN_MALWARE = Dependency("npm", "opsie", "1.0.0", "self-test")
 VALUE_OPTIONS = {
     "npm": ("--prefix", "-C", "--workspace", "-w", "--cache", "--tag", "--loglevel", "--omit", "--include", "--before",
             "--fetch-retries", "--min-release-age", "--fetch-timeout", "--fetch-retry-mintimeout", "--fetch-retry-maxtimeout", "--maxsockets", "--cpu", "--os", "--libc", "--cafile", "--proxy", "--https-proxy", "--noproxy",
-            "--node-options", "--install-strategy", "--location", "--depth", "--access", "--otp"),
+            "--node-options", "--install-strategy", "--location", "--depth", "--access", "--otp",
+            "--audit-level", "--script-shell", "--fetch-retry-factor", "--local-address", "--logs-dir", "--logs-max", "--lockfile-version", "--save-prefix",
+            "--scope", "--umask", "--user-agent", "--auth-type", "--ca", "--cert", "--key"),
     "pip": ("-d", "--dest", "-w", "--wheel-dir", "-t", "--target", "--root", "--prefix", "--src", "--report", "--log", "--cache-dir", "--cert", "--client-cert",
             "--platform", "--python-version", "--implementation", "--abi", "--only-binary", "--no-binary", "--python", "--proxy", "--trusted-host",
             "--timeout", "--default-timeout", "--retries", "--resume-retries", "--python-platform", "--torch-backend", "--color", "--prerelease", "--python-preference", "-P", "--upgrade-package", "--reinstall-package", "--refresh-package", "--no-build-package", "--no-binary-package", "--exclude-newer-package",
              "--index-strategy", "--resolution", "--exclude-newer", "--link-mode",
              "--progress-bar", "--upgrade-strategy", "--exists-action", "--root-user-action", "-C", "--config-settings",
             "--use-feature", "--use-deprecated", "--extra", "--keyring-provider", "--excludes", "--config-setting", "--config-settings-package", "--fork-strategy", "--upgrade-group",
-            "--no-build-isolation-package", "--no-sources-package", "--allow-insecure-host"),
+            "--no-build-isolation-package", "--no-sources-package", "--allow-insecure-host", "--directory", "--project", "--global-option", "--build-option", "--no-editable-package"),
     "go": ("-C", "-tags", "-ldflags", "-gcflags", "-asmflags", "-mod", "-modfile", "-overlay", "-pkgdir", "-toolexec", "-p"),
 }
 VALUE = r"\$\{\{(?:(?!\}\}).)*\}\}|\$\([^()]*\)|`[^`]*`"  # what the shell or GitHub fills in
@@ -248,7 +250,8 @@ def split_commands(text: str) -> List[str]:
     text = re.sub(r"""(\bnpm\s[^&|;<>"']*)(?:\s\d*(?:>>?|<)\s*[^\s&|;()<>"']+)+""", r"\1", text)  # the file of a redirect is no package
     text = re.sub(r"""["']?(?:\$\(|`)\s*(?:which|command\s+-[vV])\s+([\w.-]+)\s*[)`]["']?""", r"\1", text)  # the program itself
     text = re.sub(r"""(["'])([^"'\s]*\b(?:npm|npx|yarn|pnpm|go|uv|uvx|bun|bunx|pipx|pipenv|poetry|conda|cargo|gem|brew|snap|apt|apt-get|apk|dnf|yum|gh|docker|pip[\d.]*))\1(?=\s)""", r"\2", text)  # a program in quotes
-    text = re.sub(r"((?:^|[&|;(!`{]|\brun:)\s*(?:(?:if|elif|while|until|then|do|else|!)\s+)*)(?:command\s+-[vV]|which)\s+[\w-]+", r"\1 ", text)  # it only asks if a program is there
+    # It only asks if programs are there. In $(...) or `...`, the first name that is found can be the program that runs, so only one name is left out there.
+    text = re.sub(r"((?:^|[&|;(!`{]|\brun:)\s*(?:(?:if|elif|while|until|then|do|else|!)\s+)*)(?:command\s+-[vV]|which)\s+[\w-]+(?:[\w.-]*(?:\s+[\w.-]+)*(?![\w.-]|[^()`]*[)`]))?", r"\1 ", text)
     return [text, *(first or second for first, second in SUBSTITUTION.findall(text))]
 
 
@@ -297,11 +300,15 @@ def leave_out_yaml_quotes(line: str) -> str:
 
 
 def leave_out_names(text: str) -> Iterator[Tuple[int, str, int]]:
-    """Give the number of each line of a workflow, the line, and the number of the line where its script starts, or 0.
+    """Give the number of each line of a workflow, the line, and a number that is the same for all lines of a script, or 0.
 
+    YAML knows more line breaks than Git and GitHub do. Each one starts a new line here, but only a normal one counts for the number.
     Leave out the names, the descriptions and the conditions. In a script, such a line is a command."""
-    name, block, script = -1, -1, 0  # the indent of the key, and the line of its script
-    for number, line in enumerate(text.splitlines(), 1):
+    name, block, script = -1, -1, 0  # the indent of the key, and the number of its script
+    following = 1
+    for position, whole in enumerate(text.splitlines(keepends=True), 1):
+        number, following = following, following + whole.endswith("\n")
+        line = "".join(whole.splitlines())
         if line.strip():
             name = name if count_indent(line) > name else -1
             block = block if count_indent(line) > block else -1
@@ -314,21 +321,21 @@ def leave_out_names(text: str) -> Iterator[Tuple[int, str, int]]:
                 name = len(found.group(1))
                 continue
             found = BLOCK.match(line)
-            block, script = (len(found.group(1)), number) if found else (-1, 0)
+            block, script = (len(found.group(1)), position) if found else (-1, 0)
         yield number, line, script
 
 
 class Command(NamedTuple):
     first: int  # the number of its first line
-    last: int
+    last: str  # its last line, which can hold the reason
     text: str
-    links: Tuple[Tuple[int, int, str], ...]  # the same for each part that ends in && or || at the end of a line
+    links: Tuple[Tuple[int, str, str], ...]  # the same for each part that ends in && or || at the end of a line
 
 
 def join_parts(text: str) -> Iterator[Command]:
     """Leave out names and lines that are only a comment, and join a command that goes on in the next line."""
-    start, end, held, goes_on = 0, 0, "", False
-    links: List[Tuple[int, int, str]] = []
+    start, end, held, goes_on = 0, "", "", False
+    links: List[Tuple[int, str, str]] = []
     link_start, link = 0, ""
     script_of_held, after_operator, is_bare = 0, False, False
     repeated = 0  # how much of the held text is already there in both ways
@@ -366,14 +373,14 @@ def join_parts(text: str) -> Iterator[Command]:
             script_of_held, repeated = script, 0
             link = ""
         link_start, link = link_start if link else number, link + " " + line.rstrip("\\")
-        start, end, held = start or number, number, held + " " + line.rstrip("\\")
-        operator = None if outer >= 0 or not script or BLOCK.match(line) else OPERATOR_AT_END.match(line)
+        start, end, held = start or number, line, held + " " + line.rstrip("\\")
+        operator = None if outer >= 0 or not script or BLOCK.match(line) else OPERATOR_AT_END.match(line.rstrip("\\"))  # after an operator, a backslash changes nothing
         after_operator = operator is not None
         if operator and operator.group(2):
             held += " ; " + operator.group(1)  # it is not sure if this is a comment, so read the line in both ways
             link += " ; " + operator.group(1)
         if operator and not re.search(r"(?<!\|)\|$", operator.group(1)):  # the parts of a pipe belong together
-            links.append((link_start, number, link))
+            links.append((link_start, line, link))
             link = ""
         goes_on = line.endswith("\\") or after_operator
         if not goes_on and outer < 0:
@@ -414,8 +421,12 @@ def read_file(path: str, text: str) -> Iterator[Dependency]:
         yield Dependency("go", "github.com/cli/cli/v2", version.group(1) if version else None, path)
 
 
+def has_reason(rule: str, line: str) -> bool:
+    return rule in IGNORE.findall(line)
+
+
 def is_ignored(rule: str, text: str, number: int) -> bool:
-    return rule in IGNORE.findall(text.split("\n")[number - 1])
+    return has_reason(rule, text.split("\n")[number - 1])
 
 
 def find_unread(path: str, text: str, paths: Optional[Collection[str]] = None) -> Iterator[str]:
@@ -424,11 +435,11 @@ def find_unread(path: str, text: str, paths: Optional[Collection[str]] = None) -
         for command in join_parts(text):
             if not is_unread(command.text, paths):
                 continue
-            if not is_ignored("LIB-3", text, command.last):  # in a line before it, a comment breaks most commands
+            if not has_reason("LIB-3", command.last):  # in a line before it, a comment breaks most commands
                 yield f"{path}:{command.first}"
                 continue
             for first, last, link in command.links:  # one reason is not enough for what was added before it
-                if is_unread(link, paths) and not is_ignored("LIB-3", text, last):
+                if is_unread(link, paths) and not has_reason("LIB-3", last):
                     yield f"{path}:{first}"
     elif path.endswith("requirements.txt"):
         for number, line in enumerate(text.split("\n"), 1):

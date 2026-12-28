@@ -244,6 +244,43 @@ class ReadTest(unittest.TestCase):
             text = "- run: |\n" + "".join(f"    {line}\n" for line in lines)
             self.assertEqual(list(security.find_unread(path, text)), [f"{path}:{number}" for number in expected], text)
 
+    def test_a_backslash_after_an_operator_does_not_hide_the_line_before_it(self):
+        path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
+        for lines, expected in ((("npx a && \\", f"npx b {reason}"), [2]), (("npx a || \\", f"npx b {reason}"), [2]), (("npx a &&\\", f"npx b {reason}"), [2]),
+                                (("npx a && \\", "", f"npx b {reason}"), [2]), (("echo y && \\", "npx a && \\", f"npx b {reason}"), [3]), (("npx a \\", "--b && \\", f"npx c {reason}"), [2]),
+                                (("npx a && \\", "npx b"), [2]), ((f"npx a && {reason}", f"npx b {reason}"), []), (("echo y && \\", f"npx b {reason}"), []),
+                                (("curl https://example.com/x | \\", f"sh {reason}"), []), (("curl https://example.com/x | \\", "sh && \\", f"npx c {reason}"), [2])):
+            text = "- run: |\n" + "".join(f"    {line}\n" for line in lines)
+            self.assertEqual(list(security.find_unread(path, text)), [f"{path}:{number}" for number in expected], text)
+
+    def test_another_kind_of_line_break_does_not_move_the_lines(self):
+        path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
+        for mark in ("\u2028", "\u2029", "\x85", "\x0c", "\r"):
+            start = f"- name: a{mark}b\n"
+            self.assertEqual(list(security.find_unread(path, start + "- run: npx x")), [f"{path}:2"], repr(mark))
+            self.assertEqual(list(security.find_unread(path, start + f"- run: npx x {reason}\n- run: npx y\n")), [f"{path}:3"], repr(mark))
+            self.assertEqual(self.read(path, start + "- run: pip install x==1.0\n"), [("pip", "x", "1.0", f"{path}:2")], repr(mark))
+            self.assertEqual(list(security.find_unread(path, f"- name: a{mark}  run: npx x\n")), [f"{path}:1"], repr(mark))  # YAML can read it as a line of its own
+            self.assertEqual(list(security.find_unread(path, f"- run: npx x{mark}- run: npx y {reason}\n")), [f"{path}:1"], repr(mark))
+
+    def test_a_question_if_programs_are_there_installs_nothing(self):
+        path = ".github/workflows/example.yml"
+        for command in ("which npx pnpm", "command -v npm npx >/dev/null", "command -v npx yarn pnpm", "which -a npx pnpm", "which npx pnpm && echo y", "if which npm pnpm; then echo y; fi", "which a.b npx pnpm", "which npx pnpm > log 2>&1"):
+            self.assertEqual(list(security.find_unread(path, f"- run: {command}\n")), [], command)
+        for command in ("which npx pnpm && npx x", "which npx pnpm; npx x", "which npx pnpm || npx x", "which npx pnpm | npx x", "which npx pnpm & npx x", "command -v npx pnpm >/dev/null || npm ci", "which npx pnpm $(npx x)", "which npx pnpm `npx x`",
+                        "which npx pnpm # npx x", "which npx && npx x", "command -v npx || npx x", "$(which npx pnpm) x", "$(command -v pnpm yarn | head -1) add x", "`which npx pnpm` x"):
+            self.assertEqual(list(security.find_unread(path, f"- run: {command}\n")), [f"{path}:1"], command)
+        self.assertEqual(list(security.find_unread(path, "- run: |\n    which npx pnpm\n    npx x\n")), [f"{path}:3"])
+        self.assertEqual([item[:3] for item in security.read_command("which pip npm && pip install x", "file:1")], [("pip", "x", None)])
+
+    def test_the_value_of_every_option_is_no_package(self):
+        for option in ("--directory a", "--project a", "--global-option a", "--build-option a", "--no-editable-package a"):
+            self.assertEqual([item[:3] for item in security.read_command(f"uv pip install {option} x==1.0 y", "file:1")], [("pip", "x", "1.0"), ("pip", "y", None)], option)
+        for option in ("--audit-level high", "--script-shell bash", "--fetch-retry-factor 2", "--local-address 192.0.2.1", "--logs-dir a", "--logs-max 5", "--lockfile-version 3",
+                       "--save-prefix a", "--scope @a", "--umask 022", "--user-agent a", "--auth-type web", "--ca a", "--cert a", "--key a"):
+            for command in (f"npm install {option} x@1.0.0 y", f"npm {option} install x@1.0.0 y"):
+                self.assertEqual([item[:3] for item in security.read_command(command, "file:1")], [("npm", "x", "1.0.0"), ("npm", "y", None)], command)
+
     def test_a_line_of_requirements_that_is_no_package_is_found(self):
         text = "# why\nx==1.0 \\\n    --hash=sha256:0\n\n-r other.txt\n--index-url https://example.com\n./y\n-e z  # privacy-copyright: ignore[LIB-3] made up\ndist/x.whl\nx.tar.gz ; y\ndist/y.whl  # privacy-copyright: ignore[LIB-3] made up\nz>=1\n"
         self.assertEqual(list(security.find_unread("a/requirements.txt", text)), [f"a/requirements.txt:{line}" for line in (5, 6, 7, 9, 10)])

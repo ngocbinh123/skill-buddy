@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog of sb</title>
+<meta name="description" content="What changed in each beta and each release of sb, with the new and the removed skills.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+:root{--navy:#13233F;--line2:#33496F;--you:#FFB938;--sb:#2FB7A3;--sbtext:#0B6F62;--paper:#fff;--line:#D3DDE6;--soft:#4C5D77;
+--head:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",Nunito,"Segoe UI",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 var(--body);color:var(--navy);background:var(--paper)}
+.w{max-width:1080px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--head);font-weight:700;letter-spacing:-.015em;line-height:1.12;margin:0}
+h1{font-size:clamp(2.2rem,5vw,3.2rem)}h2{font-size:1.35rem}h3{font-size:1.05rem;margin:16px 0 4px}
+p{margin:0}a{color:var(--sbtext);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--you);outline-offset:3px;border-radius:6px}
+.top{background:var(--navy);color:#fff;padding-bottom:56px}
+nav{display:flex;align-items:center;gap:26px;padding:20px 0;flex-wrap:wrap}
+nav a{color:#D5DFEC;text-decoration:none;font-size:.97rem}nav a:hover{color:#fff;text-decoration:underline}
+nav .logo{margin-right:auto;display:flex}nav img{width:44px;height:44px;border-radius:10px;box-shadow:0 0 0 1px var(--line2)}
+.top p{color:#C9D5E5;font-size:1.14rem;margin-top:18px;max-width:36em}.top h1{margin-top:28px}
+main{padding:28px 0 84px;min-height:60vh}
+.state{color:var(--soft);font-size:1.08rem;padding:28px 0}
+article{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:28px 0;border-bottom:1px solid var(--line)}
+time{display:block;color:var(--soft);font-size:.97rem;margin-top:8px}
+.kind{display:inline-block;margin-top:10px;padding:2px 11px;border-radius:8px;font-size:.88rem;font-weight:600;background:#FFE9BF}.kind.stable{background:#DDF3EF}
+.notes{overflow-wrap:anywhere}.notes>:first-child{margin-top:0}
+.notes p{white-space:pre-wrap}.notes .item{padding-left:1.1em;text-indent:-1.1em}.notes .item::before{content:"•";display:inline-block;width:1.1em;text-indent:0;color:var(--sbtext)}
+footer{background:var(--navy);color:#C9D5E5;padding:36px 0;font-size:.97rem}footer .w{display:flex;gap:24px;flex-wrap:wrap}footer a{color:#fff}footer span{margin-right:auto}
+@media(max-width:820px){nav{gap:18px}nav .logo{width:100%}.top{padding-bottom:40px}article{grid-template-columns:minmax(0,1fr);gap:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+<nav aria-label="Main"><a class="logo" href="./"><img src="assets/logo.svg" alt="sb"></a><a href="./#skills">Skills</a><a href="./#install">Install</a><a href="changelog" aria-current="page">Changelog</a><a href="https://github.com/ngocbinh123/skill-buddy">GitHub</a></nav>
+<h1>Changelog</h1>
+<p>What changed in each version of sb, the newest first. A beta is for trying a change early. A stable version is what you get when you install sb.</p>
+</div></header>
+<main><div class="w">
+<p class="state" id="fallback">The versions cannot be shown here right now. Read them in the <a href="https://github.com/ngocbinh123/skill-buddy/releases">releases on GitHub</a>.</p>
+<p class="state" id="loading" role="status" hidden>Reading the releases from GitHub.</p>
+<div id="versions"></div>
+</div></main>
+<footer><div class="w"><span>sb is open source under the MIT license.</span><a href="https://github.com/ngocbinh123/skill-buddy">Code</a><a href="https://github.com/ngocbinh123/skill-buddy/releases">Releases</a><a href="https://github.com/ngocbinh123/skill-buddy/issues">Report a problem</a></div></footer>
+<script>
+const API='https://api.github.com/repos/ngocbinh123/skill-buddy/releases',PAGE_SIZE=100,TIMEOUT=10000;
+const RELEASES='https://github.com/ngocbinh123/skill-buddy/releases';
+const TAG=/^sb-v(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/;
+const fallback=document.getElementById('fallback'),loading=document.getElementById('loading');
+
+// The text of a release is only ever set as text, so HTML in it is shown and never runs.
+function add(parent,name,text,kind){const element=document.createElement(name);element.textContent=text;if(kind)element.className=kind;parent.append(element);return element}
+
+async function readReleases(){
+  const releases=[];
+  for(let page=1;;page++){
+    const answer=await fetch(`${API}?per_page=${PAGE_SIZE}&page=${page}`,{signal:AbortSignal.timeout(TIMEOUT)});
+    if(!answer.ok)throw new Error(`GitHub answered ${answer.status}`);
+    const found=await answer.json();
+    releases.push(...found);
+    if(found.length<PAGE_SIZE)return releases;
+  }
+}
+
+// The same order as in scripts/publish.py: a release comes after its betas.
+function order(tag){const [major,minor,patch,beta]=TAG.exec(tag).slice(1);return [major,minor,patch,beta??Infinity].map(Number)}
+function newestFirst(one,other){const a=order(one.tag_name),b=order(other.tag_name),i=a.findIndex((number,k)=>number!==b[k]);return i<0?0:b[i]-a[i]}
+
+function showNotes(parent,notes){
+  for(const line of notes.split(/\r?\n/).filter(line=>line.trim())){
+    const [,mark,text]=/^(#+|[-*]) +(.*)$/.exec(line)||[,'',line];
+    if(mark.startsWith('#'))add(parent,'h3',text);else add(parent,'p',text,mark?'item':'');
+  }
+}
+
+function showRelease(release){
+  const article=document.createElement('article'),head=add(article,'div','');
+  const link=add(add(head,'h2',''),'a',release.tag_name.slice('sb-v'.length));
+  link.href=`${RELEASES}/tag/${release.tag_name}`;
+  const time=add(head,'time',new Date(release.published_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}));
+  time.dateTime=release.published_at;
+  const kind=release.prerelease?'beta':'stable';
+  add(head,'span',kind,`kind ${kind}`);
+  showNotes(add(article,'div','','notes'),release.body||'');
+  return article;
+}
+
+async function showAll(){
+  fallback.hidden=true;loading.hidden=false;
+  try{
+    const releases=(await readReleases()).filter(release=>TAG.test(release.tag_name)).sort(newestFirst);
+    if(!releases.length)throw new Error('GitHub has no release of sb');
+    document.getElementById('versions').append(...releases.map(showRelease));
+  }catch(error){console.error(error);fallback.hidden=false}
+  loading.hidden=true;
+}
+showAll();
+</script>
+</body></html>

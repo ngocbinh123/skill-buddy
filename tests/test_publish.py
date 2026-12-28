@@ -178,6 +178,62 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(self.pages["sb-v0.2.3-beta.2"], ("- [#4] two", True))
         self.assertEqual(self.pages["sb-v0.2.3"], ("- [#4] two\n- [#2] one", False))
 
+    def remove_skill(self, name):
+        self.git("rm", "-q", "-r", f"plugins/sb/skills/{name}")
+        self.merge(f"[#3] remove {name}")
+
+    def test_a_new_skill_is_named_in_its_first_beta_and_in_the_next_release(self):
+        self.add_skill("design")
+        self.beta()
+        self.merge("[#4] two")
+        self.beta()
+        self.release("patch")
+        self.merge("[#5] three")
+        self.beta()
+        self.assertEqual(self.pages["sb-v0.2.3-beta.1"][0], "- [#2] design\n\n## New skills\n\n- sb:design")
+        self.assertEqual(self.pages["sb-v0.2.3-beta.2"][0], "- [#4] two")
+        self.assertEqual(self.pages["sb-v0.2.3"][0], "- [#4] two\n- [#2] design\n\n## New skills\n\n- sb:design")
+        self.assertEqual(self.pages["sb-v0.2.4-beta.1"][0], "- [#5] three")
+
+    def test_a_removed_skill_is_named_in_the_first_beta_without_it_and_in_the_next_release(self):
+        self.add_skill("design")
+        self.beta()
+        self.release("patch")
+        self.remove_skill("design")
+        self.beta()
+        self.merge("[#4] two")
+        self.beta()
+        self.release("patch")
+        self.assertEqual(self.pages["sb-v0.2.4-beta.1"][0], "- [#3] remove design\n\n## Removed skills\n\n- sb:design")
+        self.assertEqual(self.pages["sb-v0.2.4-beta.2"][0], "- [#4] two")
+        self.assertEqual(self.pages["sb-v0.2.4"][0], "- [#4] two\n- [#3] remove design\n\n## Removed skills\n\n- sb:design")
+
+    def test_a_skill_that_came_and_went_between_two_releases_is_only_in_the_betas(self):
+        self.add_skill("design")
+        self.beta()
+        self.remove_skill("design")
+        self.beta()
+        self.release("patch")
+        self.assertIn("## New skills\n\n- sb:design", self.pages["sb-v0.2.3-beta.1"][0])
+        self.assertIn("## Removed skills\n\n- sb:design", self.pages["sb-v0.2.3-beta.2"][0])
+        self.assertEqual(self.pages["sb-v0.2.3"][0], "- [#3] remove design\n- [#2] design")
+
+    def test_a_skill_with_a_new_name_is_one_new_and_one_removed_skill(self):
+        self.add_skill("old")
+        self.beta()
+        self.git("rm", "-q", "-r", "plugins/sb/skills/old")
+        self.add_skill("new")
+        self.beta()
+        self.assertEqual(self.pages["sb-v0.2.3-beta.2"][0],
+                         "- [#2] new\n\n## New skills\n\n- sb:new\n\n## Removed skills\n\n- sb:old")
+
+    def test_a_changed_skill_is_not_named(self):
+        self.add_skill("design")
+        self.beta()
+        self.add_skill("design", "Do it better")
+        self.beta()
+        self.assertEqual(self.pages["sb-v0.2.3-beta.2"][0], "- [#2] design")
+
     def test_a_missing_page_is_added_by_the_next_run(self):
         self.merge("[#2] one")
         self.beta()

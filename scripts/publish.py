@@ -14,7 +14,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Set, Tuple
 
 import skill_catalog
 
@@ -128,9 +128,16 @@ def find_first_versions(repo: Path, versions: List[Version], names: List[str], v
     """Return the first published version of each skill. A skill that was never published gets the given one."""
     first = {name: str(version) for name in names}
     for other in reversed(versions):
-        files = git(repo, "ls-tree", "-r", "--name-only", other.tag, "--", skill_catalog.SKILLS_FOLDER).splitlines()
-        first.update({name: str(other) for name in names if f"{skill_catalog.SKILLS_FOLDER}/{name}/SKILL.md" in files})
+        published = read_skill_names(repo, other)
+        first.update({name: str(other) for name in names if name in published})
     return first
+
+
+def read_skill_names(repo: Path, version: Version) -> Set[str]:
+    """Return the names of the skills in a published version."""
+    files = git(repo, "ls-tree", "-r", "--name-only", version.tag, "--", skill_catalog.SKILLS_FOLDER).splitlines()
+    paths = [Path(file).relative_to(skill_catalog.SKILLS_FOLDER) for file in files]
+    return {path.parts[0] for path in paths if path.parts[1:] == ("SKILL.md",)}
 
 
 def write_json(path: Path, content: Dict[str, object]) -> None:
@@ -178,13 +185,21 @@ def publish(repo: Path, start: str, source: str, version: Version, branch: str, 
 
 
 def write_notes(repo: Path, version: Version) -> str:
-    """List the commits that changed the plugin since the version before. A release looks back to the last release."""
+    """List the commits that changed the plugin, and name the new and the removed skills, since the version before.
+
+    A release looks back to the last release.
+    """
     before = [other for other in read_versions(repo)
               if other.order < version.order and (version.beta is not None or other.beta is None)]
     if not before:
         return ""
     changes = f"{find_source(repo, before[-1])}..{find_source(repo, version)}"
-    return git(repo, "log", "--format=- %s", changes, "--", PLUGIN_FOLDER)
+    old, new = read_skill_names(repo, before[-1]), read_skill_names(repo, version)
+    parts = [git(repo, "log", "--format=- %s", changes, "--", PLUGIN_FOLDER)]
+    for title, names in (("New skills", new - old), ("Removed skills", old - new)):
+        if names:
+            parts.append(f"## {title}\n\n" + "\n".join(f"- {PLUGIN}:{name}" for name in sorted(names)))
+    return "\n\n".join(parts)
 
 
 def add_missing_pages(repo: Path, add_page: AddPage) -> None:

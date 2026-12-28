@@ -144,9 +144,9 @@ QUOTED_RUN = re.compile(r"""(\s*(?:-\s+)?["']?run["']?:\s*)(?:"((?:[^"\\]|\\.)*)
 OPERATOR_AT_END = re.compile(r"(.*(?:\||&&))\s*(#.*)?$")
 IGNORE = re.compile(r"privacy-copyright: ignore\[([A-Z]+-\d+)\][ \t]+(?!-->|\*/)\S")
 REASON = re.compile(rf"\s#[^#]*{IGNORE.pattern}")
-# What stands between two commands, as group 1. Not the "|" of a pipe, not the "&" of a redirect, and not what GitHub fills in, a sign after a backslash or a word in quotes, such as a link.
+# What stands between two commands, as group 1. Not the "|" of a pipe, not the "&" of a redirect, and not what GitHub fills in, a sign after a backslash or a link in quotes.
 # In other quotes a separator counts, because they can hold commands, and to know for sure where they end the check would need a shell parser.
-SEPARATOR = re.compile(r"""\\.|\$\{\{(?:(?!\}\}).)*\}\}|(?<![^\s=])(?:"[^"\s]*"|'[^'\s]*')|(&&|\|\||;|(?<![<>|])&(?!>))""")
+SEPARATOR = re.compile(r"""\\.|\$\{\{(?:(?!\}\}).)*\}\}|(?<![^\s=])(?:"\w+://[^"\s]*"|'\w+://[^'\s]*')|(&&|\|\||;|(?<![<>|])&(?!>))""")
 READ_REQUIREMENT = re.compile(r"\s*(?:#|$)|[A-Za-z0-9]|\s*--hash=")
 REDIRECT = re.compile(r"\d*(?:>>?|<)(.*)")
 PACKAGES = {  # ecosystem, and how one exact version is written

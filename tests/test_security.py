@@ -290,6 +290,10 @@ class ReadTest(unittest.TestCase):
                         continue  # here an empty line ends the command, so the next line is a new one
                     text = "- run: |\n" + "".join(f"    {line}\n" for line in lines)
                     self.assertEqual(list(security.find_unread(path, text)), [f"{path}:{number}" for number in expected])
+            for quote in ('"', "'"):
+                for line in (f"--m {quote}x {quote}{operator}B={quote}1{quote} npx b {reason}", f"--m {quote}x {quote}{operator}B={quote} 1{quote} npx b {reason}", f"--m={quote}{quote}{operator}{quote}npx{quote} b {reason}"):
+                    with self.subTest(line=line):  # the end of a quoted text is not the start of another one
+                        self.assertEqual(list(security.find_unread(path, f"- run: |\n    npx a \\\n    {line}\n")), [f"{path}:2"])
         for lines in (("curl https://example.com/x -o x && cat x | sh && \\", f"npx b {reason}"), ("curl https://example.com/x \\", "-o x; cat x | sh && \\", f"npx b {reason}"), ("curl -H 'a; b' https://example.com/x | sh && \\", f"npx b {reason}"),
                       ("curl https://example.com/x -o x; cat x | sh \\", f"&& npx b {reason}"), ("curl https://example.com/x -o x; cat x | sh \\", f"-x && npx b {reason}")):
             with self.subTest(lines=lines):  # only the whole chain shows the install
@@ -299,7 +303,7 @@ class ReadTest(unittest.TestCase):
     def test_what_only_looks_like_a_separator_needs_no_second_reason(self):
         path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
         for lines in (("npx a \\", f"2>&1 {reason}"), ("npx a \\", f"&>file {reason}"), ("npx a \\", f"--b &>>file {reason}"), ("npx a >&2 \\", f"--b {reason}"), ("npx a <&3 \\", f"--b {reason}"), ("npx a 2>&1 | cat \\", f"| npx b {reason}"),
-                      ("npx a |& cat \\", f"|& npx b {reason}"), ("find . -exec npx a {} \\; \\", f"-print {reason}"), ("npx a 'https://example.com/?a&b' \\", f"--b {reason}"), ('npx a --b="c;d" \\', f"--e {reason}"),
+                      ("npx a |& cat \\", f"|& npx b {reason}"), ("find . -exec npx a {} \\; \\", f"-print {reason}"), ("npx a 'https://example.com/?a&b' \\", f"--b {reason}"), ('npx a --b="https://example.com/?c;d" \\', f"--e {reason}"),
                       ("npx a --b=${{ github.ref && 'c' || 'd' }} \\", f"--e {reason}"), ("npx a \\", f"--b {reason}; more & more"), ("npx a \\", f"--b # one; two && privacy-copyright: ignore[LIB-3] made up"),
                       (f"npx a && npx b; npx c {reason}",), ("npx a \\", f"--b && {reason}", f"npx c {reason}"), ("echo y \\", f"z && npx a; npx b {reason}"), ("echo y; echo z & \\", f"npx a {reason}")):
             with self.subTest(lines=lines):

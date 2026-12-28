@@ -191,6 +191,19 @@ class CreateTicketsTest(unittest.TestCase):
         self.assertEqual((code, answer["tickets"][0]["type"], answer["tickets"][0]["status"]), (0, None, None))
         self.assertIn("board", " ".join(answer["notes"]))
 
+    def test_tickets_are_created_if_graphql_is_blocked(self):
+        self.github.graphql = mock.Mock(side_effect=create_tickets.GitHubError("GraphQL is not available. (HTTP 403)"))
+        files = self.write(FEATURE, FEATURE.replace("type:", "parent: 1.md\ntype:").replace("subfolders\n", "archives\n", 1))
+        for _ in range(2):  # the second run creates nothing twice
+            code, answer = self.run_script("create", "--board", "first", *files)
+            self.assertEqual(code, 0, answer)
+            self.assertEqual(len(self.made()), 2)
+            self.assertEqual(self.github.links, [(13, 14)])
+            self.assertIn("board, status and type are not set", " ".join(answer["notes"]))
+        ticket = answer["tickets"][0]
+        self.assertEqual((answer["repo"], ticket["labels"], ticket["assignees"], ticket["type"], ticket["board"], ticket["status"]),
+                         ("example/notes", ["enhancement", "priority:medium"], ["me"], None, None, None))
+
     def test_several_boards(self):
         self.github = FakeGitHub(boards=2)
         files = self.write(FEATURE)

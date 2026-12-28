@@ -74,9 +74,14 @@ class Repo:
         try:
             found = graphql(REPO_QUERY, owner=owner, repo=name)["repository"]
         except GitHubError as error:  # the login may not have the right to see boards
-            found = graphql(TYPES_QUERY, owner=owner, repo=name)["repository"]
-            self.notes.append(f"The boards cannot be read, so no status is set. The user can give the right with: gh auth refresh -s "
-                              f"project. ({error})")
+            try:
+                found = graphql(TYPES_QUERY, owner=owner, repo=name)["repository"]
+                self.notes.append(f"The boards cannot be read, so no status is set. The user can give the right with: gh auth refresh -s "
+                                  f"project. ({error})")
+            except GitHubError:  # GraphQL is blocked, for example in a cloud session. Tickets need only REST.
+                found = {"nameWithOwner": f"{owner}/{name}"}
+                self.notes.append("The boards and types of the repo cannot be read here, so board, status and type are not set. "
+                                  "The user can set them on GitHub.")
         self.name = found["nameWithOwner"]
         self.types = [item["name"] for item in (found.get("issueTypes") or {}).get("nodes", [])]
         self.boards = [item for item in (found.get("projectsV2") or {}).get("nodes", []) if item and not item["closed"]]

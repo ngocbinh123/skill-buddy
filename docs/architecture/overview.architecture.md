@@ -24,6 +24,7 @@ skill-buddy/
 ├── scripts/privacy_copyright.py         # looks for sensitive information, libraries and copied parts
 ├── scripts/security-requirements.txt    # the tools of security.py, with pinned versions
 ├── scripts/review_comments.py           # writes the findings of the code review as comments
+├── scripts/review_request.py            # answers the comment /review of the owner
 ├── tests/                               # unit tests of scripts/
 ├── manual_install.py                    # planned: list, install and update skills by hand
 ├── .claude-plugin/marketplace.json      # list of plugins for Claude

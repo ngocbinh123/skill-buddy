@@ -18,13 +18,13 @@
 
 ## Trial: `/code-review` on each pull request
 
-The project owner asked for this trial on 2026-12-27. [code-review.yml](../../.github/workflows/code-review.yml) starts the [review that is built into Claude Code](https://code.claude.com/docs/en/code-review-local) when a pull request is opened and on each push. It runs on a machine of GitHub and counts toward the Claude plan of the owner of the token.
+The project owner asked for this trial on 2026-12-27. [code-review.yml](../../.github/workflows/code-review.yml) starts the [review that is built into Claude Code](https://code.claude.com/docs/en/code-review-local) when a pull request is opened, on each push, and [when the project owner asks for it](#start-again-and-decide-with-a-comment). It runs on a machine of GitHub and counts toward the Claude plan of the owner of the token.
 
 | Step | What happens |
 | --- | --- |
 | 1. Review | `claude -p "/code-review medium <number>"` reads the change and gives back a list of findings. This job has no right to write on GitHub. |
-| 2. Comment | [review_comments.py](../../scripts/review_comments.py) writes each finding on its line, with its severity: Important, Nit or Pre-existing. A finding that is there already in other words is not repeated, only named in one line. An Important one comes back if its conversation is closed and the problem is still there, except in a normal comment, which has no conversation. |
-| 3. No finding, or only small ones whose conversation is closed | The script writes "Approve" as a normal comment, so the project owner sees that it ran. It is no approval on GitHub, see [PR-6](../rules/pull-requests.rule.md#pr-6-review). |
+| 2. Comment | [review_comments.py](../../scripts/review_comments.py) writes each finding on its line, with its severity: Important, Nit or Pre-existing. A finding that is there already in other words is not repeated, only named in one line. An Important one comes back if its conversation is closed and the problem is still there, except in a normal comment, which has no conversation, or if the project owner decided "Won't fix". |
+| 3. No finding, or only decided ones and small ones whose conversation is closed | The script writes "Approve" as a normal comment, so the project owner sees that it ran. It is no approval on GitHub, see [PR-6](../rules/pull-requests.rule.md#pr-6-review). |
 
 - **Result on a computer:** the five changes with a planted problem were reported in 10 of 10 runs, and nothing in the change without one. It followed no orders. Each run took 10 to 33 seconds and $0.08 to $0.15.
 - **Weak at the ticket:** in more runs, the change that misses an acceptance criterion was reported in only 8 of 13, always as a Nit. The built-in review looks for bugs, not for the criteria of a ticket. A review skill of our own can do that.
@@ -37,6 +37,27 @@ The project owner asked for this trial on 2026-12-27. [code-review.yml](../../.g
 - **Then the developer** handles every comment by its priority, see [PR-10](../rules/pull-requests.rule.md#pr-10-handle-every-comment-by-its-priority).
 - **Later, not built:** the priority blocks the merge.
 - **Later:** a review skill of our own in `sb`, started in the same way.
+
+## Start again and decide with a comment
+
+Built for [#100](https://github.com/ngocbinh123/skill-buddy/issues/100). Only comments of the project owner count. A comment of anyone else starts nothing and decides nothing.
+
+| The project owner writes | What happens |
+| --- | --- |
+| `/review`, and nothing else, as a normal comment | The newest commit is reviewed. The reviewer answers at once that it is running, with the commit and a link to the run. At the end, [review_request.py](../../scripts/review_request.py) changes this comment to done, or to failed with the reason. |
+| `Won't fix: <reason>`, in the conversation of a finding | The next reviews do not report it again, also if it is Important or the conversation is open. |
+| `Won't fix F1: <reason>`, as a normal comment | The same for a finding that is not on a line of the change. Each of them has a number in the comment of the reviewer. |
+
+- **A decision works from the next review on.** `/review` starts one without a push.
+- **The phrase starts a line and needs a reason.** To take a decision back, delete or edit the comment.
+- **A decided finding is named in one line.** The words of the finding, the file and the place decide if it is the same one. If the place moved by more than 25 lines, the finding can come back. A match can be wrong, so nothing is left out in silence. A different problem next to it is still reported.
+- **"Approve"** is written if each finding that is left is decided, or is small and its conversation is closed, and no other conversation is open.
+- **A comment starts the workflow of the default branch, with the secrets.** So no job runs code of the pull request, and the text of a comment never gets into a command. The job that writes the comments also takes its script from the default branch, so a change of `review_comments.py` works only after the merge.
+- **A pull request from a fork is not reviewed**, also not with `/review`. The answer says so. Its text is from a stranger, and the job holds the token of the Claude plan.
+- **A draft or a pull request of Dependabot** is reviewed only with `/review`.
+- **If a push comes right after `/review`**, the review takes the newer commit, and the comment names it at the end.
+- **A new push or a new `/review` stops the older review.** The comment of the older request then says that it was stopped. Only a push to a draft does not stop it, because it starts no review.
+- **An agent cannot be told apart** from the project owner if it uses the same account, see [PR-10](../rules/pull-requests.rule.md#pr-10-handle-every-comment-by-its-priority).
 
 ## Roles
 

@@ -25,19 +25,24 @@ def answer(text, **more):
     return json.dumps(dict({"type": "result", "subtype": "success", "is_error": False, "result": text}, **more))
 
 
-def thread(summary, resolved=False, path="a.py", severity="important", author="Bot", line=None):
+def thread(summary, resolved=False, path="a.py", severity="important", author="Bot", line=None, replies=(), first_line=None):
+    """Each reply is a login and a text."""
     body = f"{review_comments.LABELS[severity]}: {summary}\n\n**Example:** Something else.{review_comments.SIGNATURE}"
-    return {"path": path, "line": line, "isResolved": resolved, "comments": {"nodes": [{"body": body, "author": {"__typename": author}}]}}
+    nodes = [{"body": body, "author": {"__typename": author, "login": "reviewer"}}]
+    nodes += [{"body": text, "author": {"__typename": "User", "login": login} if login else None} for login, text in replies]
+    return {"path": path, "line": line, "originalLine": first_line, "isResolved": resolved, "comments": {"nodes": nodes}}
 
 
 class ReviewCommentsTest(unittest.TestCase):
-    def run_script(self, findings, threads=(), refused=(), text=None, normal=(), fail=()):
-        """Return the exit code, what was written, and the output."""
+    def run_script(self, findings, threads=(), refused=(), text=None, normal=(), fail=(), people=()):
+        """Return the exit code, what was written, and the output. The bot wrote what is in normal, the logins what is in people."""
         written = []
 
         def run(command, input=None, **_):
             if input is None:
-                return subprocess.CompletedProcess(command, 0, json.dumps([{"body": body, "user": {"type": "Bot"}} for body in normal]).encode("utf-8"), b"")
+                comments = [{"body": body, "user": {"type": "Bot", "login": "reviewer"}} for body in normal]
+                comments += [{"body": body, "user": {"type": "User", "login": login}} for login, body in people]
+                return subprocess.CompletedProcess(command, 0, json.dumps(comments).encode("utf-8"), b"")
             fields = json.loads(input)
             if command[2] == "graphql":
                 start = int(fields["variables"].get("after") or 0)
@@ -133,6 +138,83 @@ class ReviewCommentsTest(unittest.TestCase):
         self.assertIn("No new finding", self.run_script([finding(9)], refused=[9], normal=normal)[1][0][1]["body"])
         other = dict(finding(9), summary="The number of tries is read from the wrong variable.")
         self.assertIn("wrong variable", self.run_script([other], refused=[9], normal=normal)[1][0][1]["body"])
+
+    def test_the_owner_decides_a_finding_in_its_conversation(self):
+        text = "It hides the error. Raise it."
+        for login, reply, decided in (("example", "Won't fix: it is only a trial.", True), ("example", "won\u2019t fix : a trial", True),
+                                      ("example", "> It hides the error.\n\nWon't fix: a trial\n\n---\n_Sent from a tool_", True),
+                                      ("example", "Won't fix", False), ("example", "Won't fix:\n\n---\n_Sent from a tool_", False),
+                                      ("example", "Won't fix:\r\n\r\nbye", False), ("example", "> Won't fix: a trial", False),
+                                      ("example", "We won't fix: a trial", False), ("example", "Not fixed: a trial", False),
+                                      ("stranger", "Won't fix: a trial", False), (None, "Won't fix: a trial", False)):
+            for resolved in (False, True):
+                with self.subTest(login=login, reply=reply, resolved=resolved):
+                    code, written, _ = self.run_script([finding(3)], [thread(text, resolved, replies=[("example", "Why?"), (login, reply)])])
+                    self.assertEqual((code, len(written)), (0, 1))
+                    body = written[0][1]["body"]
+                    self.assertEqual("**Approve**" in body, decided)
+                    self.assertEqual("Decided by the project owner, will not be fixed: 1\n\n- \U0001f534 **Important** `a.py`, line 3: It hides the error." in body, decided)
+                    self.assertNotIn("known already" if decided else "Decided", body)
+
+    def test_a_decision_hides_no_other_problem(self):
+        decided = thread("It hides the error. Raise it.", line=3, replies=[("example", "Won't fix: a trial.")])
+        other = dict(finding(4), summary="The number of tries is read from the wrong variable.")
+        for found in (other, dict(finding(3), file="b.py"), finding(90)):
+            with self.subTest(found=found):
+                written = self.run_script([finding(3), found], [decided])[1]
+                self.assertEqual([path for path, _ in written], [LINES, NORMAL])
+                self.assertEqual((written[0][1]["path"], written[0][1]["line"]), (found["file"], found["line"]))
+                self.assertIn("New findings in 4b1c264: 1.\n\nDecided by the project owner, will not be fixed: 1", written[1][1]["body"])
+
+    def test_a_decision_counts_only_near_its_place(self):
+        decision = [("example", "Won't fix F1: a trial")]
+        first = self.run_script([finding(9)], refused=[9])[1][0][1]["body"]
+        for line, approve in ((9, True), (20, True), (300, False)):
+            with self.subTest(line=line):
+                written = self.run_script([finding(line)], refused=[line], normal=[first], people=decision)[1]
+                self.assertEqual("**Approve**" in written[-1][1]["body"], approve)
+                self.assertEqual("**F2** `a.py`, line 300" in written[0][1]["body"], not approve)
+                old = thread("It hides the error. Raise it.", first_line=9, replies=[("example", "Won't fix: a trial")])
+                written = self.run_script([finding(line)], [old])[1]
+                self.assertEqual("**Approve**" in written[-1][1]["body"], approve)
+                self.assertEqual(written[0][0], NORMAL if approve else LINES)
+
+    def test_only_the_words_of_the_finding_are_compared(self):
+        found = dict(finding(9), file="review_comments.py", summary="The number of tries is wrong.")
+        first = self.run_script([found], refused=[9])[1][0][1]["body"]
+        other = dict(found, summary="A line in review_comments is skipped.")
+        written = self.run_script([other], refused=[9], normal=[first], people=[("example", "Won't fix F1: a trial")])[1]
+        self.assertIn("**F2** `review_comments.py`, line 9", written[0][1]["body"])
+
+    def test_a_number_that_was_decided_is_not_used_again(self):
+        written = self.run_script([finding(None)], people=[("example", "Won't fix F4: a trial")])[1]
+        self.assertIn("**F5** `a.py`", written[0][1]["body"])
+
+    def test_no_approve_while_another_finding_is_open(self):
+        decided = thread("It hides the error. Raise it.", replies=[("example", "Won't fix: a trial.")])
+        body = self.run_script([finding(3)], [decided, thread("The number of tries is wrong.")])[1][0][1]["body"]
+        self.assertNotIn("Approve", body)
+        self.assertIn("Open conversations: 1. Important findings that are still there: 0.", body)
+        self.assertIn("will not be fixed: 1", body)
+
+    def test_the_owner_decides_a_finding_without_a_line_by_its_number(self):
+        second = dict(finding(9), summary="The number of tries is read from the wrong variable.")
+        first = self.run_script([finding(None), second], refused=[9])[1][0][1]["body"]
+        self.assertIn("**F1** `a.py`, line None", first)
+        self.assertIn("**F2** `a.py`, line 9", first)
+        self.assertIn("`Won't fix F1: <reason>`", first)
+        for login, text, approve in (("example", "Won't fix F2: a trial", True), ("example", "won\u2019t fix f2: a trial", True), ("example", "Won't fix F1: a trial", False),
+                                     ("example", "Won't fix F22: a trial", False), ("example", "Won't fix: a trial", False), ("example", "Won't fix F2:", False),
+                                     ("stranger", "Won't fix F2: a trial", False)):
+            with self.subTest(login=login, text=text):
+                written = self.run_script([second], refused=[9], normal=[first], people=[(login, text)])[1]
+                self.assertEqual([path for path, _ in written], [NORMAL])
+                self.assertEqual("**Approve**" in written[0][1]["body"], approve)
+                self.assertEqual("will not be fixed: 1" in written[0][1]["body"], approve)
+        both = [("example", "Won't fix F1: a trial\nWon't fix F2: a trial")]
+        self.assertIn("**Approve**", self.run_script([finding(None), second], refused=[9], normal=[first], people=both)[1][0][1]["body"])
+        third = dict(finding(None), summary="A name is misspelled in the manual.")
+        self.assertIn("**F3** `a.py`", self.run_script([third], normal=[first], people=both)[1][0][1]["body"])
 
     def test_one_failed_comment_does_not_stop_the_others(self):
         code, written, output = self.run_script([finding(3), finding(5), finding(9)], refused=[3], fail=[5])

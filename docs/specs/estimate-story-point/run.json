@@ -9,14 +9,14 @@
     "pull-request": {
       "by": "user",
       "date": "2026-12-28",
-      "files": "ab2f95bb7d0c00679b2c3f2ce869412816a3ad27df79e2309b888bae11c07f33",
-      "fingerprint": "a911b26257692a1cc4fb963c20121277416fb79824d575d4255cc93f8476a885",
+      "files": "406813b0f43b427ab0f010d9c72609d2e214117ec3c64184dd217292df74b5a4",
+      "fingerprint": "02c69152fddd46b28365af498474d9ee52c83f7b3c532e06cff54beb9256a26e",
       "session": "5f58ca5efbfb"
     },
     "result": {
       "by": "model",
       "date": "2026-12-28",
-      "fingerprint": "a911b26257692a1cc4fb963c20121277416fb79824d575d4255cc93f8476a885",
+      "fingerprint": "02c69152fddd46b28365af498474d9ee52c83f7b3c532e06cff54beb9256a26e",
       "session": "5f58ca5efbfb"
     },
     "spec": {
@@ -277,6 +277,20 @@
     {
       "date": "2026-12-28",
       "fingerprint": "a911b26257692a1cc4fb963c20121277416fb79824d575d4255cc93f8476a885",
+      "result": "passed",
+      "skill": "skill-verify",
+      "subject": "result"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "02c69152fddd46b28365af498474d9ee52c83f7b3c532e06cff54beb9256a26e",
+      "result": "passed",
+      "skill": "skill-cook",
+      "subject": "result"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "02c69152fddd46b28365af498474d9ee52c83f7b3c532e06cff54beb9256a26e",
       "result": "passed",
       "skill": "skill-verify",
       "subject": "result"

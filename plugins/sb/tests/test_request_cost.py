@@ -83,10 +83,31 @@ class RequestCostTest(unittest.TestCase):
         self.write(ONE_REQUEST[:4] + [user(4, isSidechain=True)] + ONE_REQUEST[4:])
         self.assertEqual(self.cost(9)["seconds"], 9)
 
+    def test_a_summary_of_the_chat_does_not_start_a_request(self):
+        self.write(ONE_REQUEST[:4] + [user(4, isCompactSummary=True, isMeta=False)] + ONE_REQUEST[4:])
+        self.assertEqual(self.cost(9), {"tokens_in": 2204, "tokens_out": 80, "seconds": 9})
+
     def test_the_last_read_of_this_ticket_counts(self):
         other = [user(50), answer(52, "x", 5, READ.replace("12", "120"))]
         self.write(ONE_REQUEST[:3] + other + [user(700), answer(702, "c", 20, SET)])
         self.assertEqual(self.cost(705), {"tokens_in": 2204, "tokens_out": 70, "seconds": 7})
+
+    def test_an_estimate_that_was_reported_already_does_not_count_again(self):
+        change = [user(500), answer(503, "c", 20, SET)]
+        self.write(ONE_REQUEST + change)
+        self.assertEqual(self.cost(504), {"tokens_in": 1102, "tokens_out": 20, "seconds": 4})
+        self.write(TWO_REQUESTS + [user(900), answer(903, "d", 25, SET)])
+        self.assertEqual(self.cost(905), {"tokens_in": 1102, "tokens_out": 25, "seconds": 5})
+
+    def test_a_new_estimate_after_a_reported_one(self):
+        again = [user(500), answer(502, "x", 5, READ), user(600), answer(601, "y", 6, SET)]
+        self.write(ONE_REQUEST + again)
+        self.assertEqual(self.cost(603), {"tokens_in": 2204, "tokens_out": 11, "seconds": 5})
+
+    def test_a_label_of_another_ticket_in_between_changes_nothing(self):
+        other = [user(50), answer(52, "x", 5, SET.replace("set 12", "set 120"))]
+        self.write(ONE_REQUEST[:3] + other + [user(700), answer(702, "c", 20, SET)])
+        self.assertEqual(self.cost(705)["tokens_out"], 70)
 
     def test_every_way_to_name_the_ticket(self):
         for name in ("12", "'#12'", '"#12"', "https://github.com/example/notes/issues/12", '"https://github.com/example/notes/issues/12#top"'):

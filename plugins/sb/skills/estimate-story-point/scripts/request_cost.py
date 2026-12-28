@@ -46,8 +46,8 @@ def find_log() -> Optional[Path]:
 
 
 def starts_request(entry: Dict[str, Any]) -> bool:
-    """Results of tools, and texts that the tool adds itself, such as the text of a skill, are entries of the user too."""
-    if entry["type"] != "user" or entry.get("isMeta"):
+    """Results of tools, and texts that Claude Code adds itself, such as a skill or a summary of the chat, are entries of the user too."""
+    if entry["type"] != "user" or entry.get("isMeta") or entry.get("isCompactSummary"):
         return False
     content = entry["message"]["content"]
     return isinstance(content, str) or all(part["type"] != "tool_result" for part in content)
@@ -67,12 +67,23 @@ def read_requests(log: Path) -> List[Request]:
     return requests
 
 
+def find_reading(requests: List[Request], ticket: str) -> Optional[Request]:
+    """Find the request with the estimate. If its cost was reported with an earlier label, only the last request counts."""
+    last = requests[-1]
+    for request in reversed(requests):
+        if request is not last and ("set", ticket) in request.commands:
+            return last
+        if ("read", ticket) in request.commands:
+            return request
+    return None
+
+
 def add_up(requests: List[Request], ticket: int, now: datetime) -> Optional[Dict[str, int]]:
-    name = str(ticket)
-    reading = [request for request in requests if ("read", name) in request.commands]
-    if not reading or ("set", name) not in requests[-1].commands:
+    if not requests or ("set", str(ticket)) not in requests[-1].commands:
         return None
-    first, last = reading[-1], requests[-1]
+    first, last = find_reading(requests, str(ticket)), requests[-1]
+    if first is None:
+        return None
     last.end = now
     parts = [last] if first is last else [first, last]
     times = [(part.end - part.start).total_seconds() for part in parts]

@@ -106,7 +106,7 @@ Five skills build a skill or an agent. `skill-cook` starts the others for you. Y
 ```
 
 - Without a mode it tells you the number and sets the label, such as `SP-3`, only after your yes. You can ask why, or name another number. With `auto` it sets the label at once.
-- The label replaces an older story point label, also one in the older form `sp:3`. All other labels stay.
+- The label replaces an older story point label, also one in the older form `sp:3`. All other labels stay, also one such as `SP-42`, because 42 is no story point.
 - Each number has its color: 1 and 2 are green, 3 and 5 yellow, 8 orange, 13 red. If the label has another color in your repo, the skill corrects it.
 - The last message has the cost: the tokens in, the tokens out and the time, without the time in which it waits for your answer. If you have to allow a command, this wait is counted. The numbers come from the log of the chat that Claude Code keeps on your computer. Without such a log, for example in another tool, it says "not measured".
 - The number comes from the title and the text of the ticket. For 13 it suggests to split the ticket.

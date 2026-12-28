@@ -3,12 +3,12 @@
 - **Verdict:** GO
 - **Issue:** #116
 - **Plan:** [plan.md](plan.md)
-- **Plan fingerprint:** `75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158`
+- **Plan fingerprint:** `ab821db149ac05b1b854380d7b15a80b2cccd67ce9b42db9d44e2f8f465e0db8`
 - **Date:** 2026-12-28
 
 ## Summary
 
-The plan was updated after the spec changed. An agent that did not write it reviewed it twice. The first round had 1 High and 2 Medium findings. All are repaired, and the second round found nothing.
+One thing in P1 changed after the code review: labels with a number outside the scale stay. An agent that did not write the plan read it again and had 1 Medium and 2 Low findings. All are repaired as it proposed. It did not read the plan again after that.
 
 ## Checks
 

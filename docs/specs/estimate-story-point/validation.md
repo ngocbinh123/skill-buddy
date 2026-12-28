@@ -3,12 +3,12 @@
 - **Verdict:** GO
 - **Issue:** #116
 - **Spec:** [spec.md](spec.md)
-- **Spec fingerprint:** `0653efa48a62cd15a3fb2774178fd56db4d17b4f954e9a6cff33ebbaf763bbd1`
+- **Spec fingerprint:** `cfdea99064623214d159857149c9473bd524e0c63fb3ad58c191580ed42f99bc`
 - **Date:** 2026-12-28
 
 ## Summary
 
-The spec was changed after the first build, because the numbers for real tickets were less stable than before. It leaves out low effort, says how to decide between two rows, and has the new case E94. An agent that did not write it reviewed the new version twice. The first round had 1 High and 3 Low findings, the second one 1 Low. All are repaired. The last repair adds one part to E90, as the agent proposed. The agent did not read it again.
+One part of S9 changed after the code review, by a decision of the project owner: only a label with a number of the scale is a story point label. An agent that did not write the spec read all of it again and found nothing. The findings of the earlier rounds are repaired.
 
 ## Checks
 

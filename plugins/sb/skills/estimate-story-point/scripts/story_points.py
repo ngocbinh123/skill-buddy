@@ -22,7 +22,7 @@ import request_cost
 REPO = "repos/{owner}/{repo}"
 COLORS = {"1": "c2e0c6", "2": "7bc96f", "3": "fef2c0", "5": "f1c40f", "8": "f7941d", "13": "b60205"}  # from green for small to red for too large
 SCALE = list(COLORS)
-STORY_POINT_LABEL = re.compile(r"sp[-:]\d+", re.IGNORECASE)  # sp:3 is the older form of SP-3
+STORY_POINT_LABEL = re.compile(f"sp[-:]({'|'.join(SCALE)})", re.IGNORECASE)  # sp:3 is the older form of SP-3, SP-42 is something else
 NUMBER = re.compile(r"#?(\d+)")
 ADDRESS = re.compile(r"https://github\.com/[^/\s]+/[^/\s]+/issues/(\d+)", re.IGNORECASE)
 

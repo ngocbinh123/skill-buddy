@@ -19,7 +19,7 @@ Run test_story_points.py, test_request_cost.py and test_copies.py in plugins/sb/
 
 - [ ] The copies of `github_cli.py` are equal
 - [ ] Every number of the scale is set, and one outside of it is refused
-- [ ] A label that is absent in the repo is created; none, several older ones, one in the older form, the same number in the older form, and the same number in other letters on the ticket and only in the repo: exactly one story point label is left, and other labels stay
+- [ ] A label that is absent in the repo is created; none, several older ones, one in the older form, the same number in the older form, and the same number in other letters on the ticket and only in the repo: exactly one story point label is left, and other labels stay, also `SP-42` and `sp:21`
 - [ ] Each number has its color, a wrong color in the repo is corrected, and a color that GitHub refuses to correct does not stop the run
 - [ ] The cost is right for one request, and for two requests with a wait and a "why?" in between, also if an answer is on several lines or the skill is started in other words. A summary of the chat starts no request, and an estimate that was reported already does not count again, but one whose label was not set does. An estimate that the user gave up before does not count
 - [ ] The cost is not measured if the log is absent or broken, or has no such requests. A newer log of another chat is not used. The output has no text of the log

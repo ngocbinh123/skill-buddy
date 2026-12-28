@@ -3,7 +3,7 @@
 - **Status:** Approved
 - **Issue:** #116
 - **Spec:** [spec.md](spec.md)
-- **Spec fingerprint:** `0653efa48a62cd15a3fb2774178fd56db4d17b4f954e9a6cff33ebbaf763bbd1`
+- **Spec fingerprint:** `cfdea99064623214d159857149c9473bd524e0c63fb3ad58c191580ed42f99bc`
 
 ## Phases
 
@@ -17,7 +17,9 @@
 
 Paths without a folder in front are in `plugins/sb/`.
 
-P1, P2 and P4 were built with the first version of this plan, and nothing in the spec changed for them. Their files stay, except the time in `README.md`, and their evals and tests run again. P3 is built again, because the first short skill gave less stable numbers for real tickets.
+When P3 was built again, nothing in the spec had changed for P1, P2 and P4, which were built with the first version of this plan. Their files stayed, except the time in `README.md`, and their evals and tests ran again. P3 was built again, because the first short skill gave less stable numbers for real tickets.
+
+After the code review, one thing in P1 changes: only a label with a number of the scale is a story point label. The file of E86 gets this one addition. P2, P3 and P4 stay as they are otherwise, and their tests and evals run again where the script matters.
 
 ## P1: The label has its new name and its color
 
@@ -26,17 +28,17 @@ P1, P2 and P4 were built with the first version of this plan, and nothing in the
 | File | Change |
 | --- | --- |
 | `skills/estimate-story-point/scripts/story_points.py` | Changed: the name, the two forms of a story point label, a color for each number, the correction of a wrong color |
-| `tests/test_story_points.py` | Changed: the new names. New: the older form with the same number, each color, a wrong color, a color that GitHub refuses to correct |
+| `tests/test_story_points.py` | Changed: the new names. New: the older form with the same number, each color, a wrong color, a color that GitHub refuses to correct. After the code review: `sp:21` moves from the labels that are replaced to those that stay, and `SP-42` stays |
 
 **Steps:**
 
 - [ ] Write the tests of the script and run them: what is new fails, what must stay the same passes. The eval E86 follows in P2, because it needs both scripts
 - [ ] Change the script. It looks at the label in the repo, creates it with its color if it is absent, and adds it to the ticket. It corrects a wrong color after that. If GitHub refuses, it goes on and reports it in its answer
-- [ ] The comparison of names goes on without regard to capital letters. `sp-3` counts as `SP-3`, `sp:3` does not and is removed
+- [ ] The comparison of names goes on without regard to capital letters. `sp-3` counts as `SP-3`, `sp:3` does not and is removed. A label with a number outside the scale, such as `SP-42` or `sp:21`, stays
 - [ ] Run the tests: all pass
 - [ ] Clean up the files of this phase without a change of behavior, then run the tests again
 
-**Acceptance test:** A ticket with `bug`, `SP:8` and `sp:3`, in a repo with a gray `SP-3`, has `bug` and `SP-3` after `set 12 3`, and only the color of `SP-3` is changed.
+**Acceptance test:** A ticket with `bug`, `SP-42`, `SP:8` and `sp:3`, in a repo with a gray `SP-3`, has `bug`, `SP-42` and `SP-3` after `set 12 3`, and only the color of `SP-3` is changed.
 
 ## P2: A script finds the cost and writes the closing message
 

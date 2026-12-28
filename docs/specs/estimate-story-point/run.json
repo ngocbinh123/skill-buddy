@@ -1,38 +1,43 @@
 {
   "approvals": {
     "plan": {
-      "by": "user",
+      "by": "model",
       "date": "2026-12-28",
-      "fingerprint": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
+      "fingerprint": "ab821db149ac05b1b854380d7b15a80b2cccd67ce9b42db9d44e2f8f465e0db8",
       "session": "5f58ca5efbfb"
     },
     "pull-request": {
       "by": "user",
       "date": "2026-12-28",
-      "files": "c614c7dc44748ef7c2a63c57556ba73d79a577bf5861406a338486a18bdf25ee",
-      "fingerprint": "2f82866919843c0a169855a10250636b4cf02720eb51f560b4674607da380d4e",
+      "files": "b4364006639a76e7806a61bd67c9a722e5db8cc1b67cf94992197323014bc0db",
+      "fingerprint": "ec6039b60de4239718bf5884bf33eb54c4799f8a96c5e2b33d8bb88729880221",
       "session": "5f58ca5efbfb"
     },
     "result": {
       "by": "model",
       "date": "2026-12-28",
-      "fingerprint": "2f82866919843c0a169855a10250636b4cf02720eb51f560b4674607da380d4e",
+      "fingerprint": "ec6039b60de4239718bf5884bf33eb54c4799f8a96c5e2b33d8bb88729880221",
       "session": "5f58ca5efbfb"
     },
     "spec": {
-      "by": "user",
+      "by": "model",
       "date": "2026-12-28",
-      "fingerprint": "0653efa48a62cd15a3fb2774178fd56db4d17b4f954e9a6cff33ebbaf763bbd1",
+      "fingerprint": "cfdea99064623214d159857149c9473bd524e0c63fb3ad58c191580ed42f99bc",
       "session": "5f58ca5efbfb"
     }
   },
-  "changes_by_model": 0,
+  "changes_by_model": 1,
   "check_again": [],
   "decisions": [
     {
       "choice": "Build, verify and open the pull request without more questions",
       "point": "How to go on after the approval of the updated plan",
       "reason": "The project owner said in the chat to do all of it"
+    },
+    {
+      "choice": "They stay. Only a label with a number of the scale is a story point label",
+      "point": "Labels such as SP-42",
+      "reason": "The project owner decided it in the chat after a finding of the code review"
     }
   ],
   "files_written": [
@@ -78,7 +83,7 @@
     "P1": {
       "date": "2026-12-28",
       "evals": [],
-      "plan": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
+      "plan": "ab821db149ac05b1b854380d7b15a80b2cccd67ce9b42db9d44e2f8f465e0db8",
       "tool": "Claude"
     },
     "P2": {
@@ -86,7 +91,7 @@
       "evals": [
         "E86"
       ],
-      "plan": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
+      "plan": "ab821db149ac05b1b854380d7b15a80b2cccd67ce9b42db9d44e2f8f465e0db8",
       "tool": "Claude"
     },
     "P3": {
@@ -108,7 +113,7 @@
         "E93",
         "E94"
       ],
-      "plan": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
+      "plan": "ab821db149ac05b1b854380d7b15a80b2cccd67ce9b42db9d44e2f8f465e0db8",
       "tool": "Claude"
     },
     "P4": {
@@ -116,7 +121,7 @@
       "evals": [
         "E87"
       ],
-      "plan": "75dacad70dc09b5bfe08a43fcc8f467e9cf452b769cebcd0baf35fc2fd599158",
+      "plan": "ab821db149ac05b1b854380d7b15a80b2cccd67ce9b42db9d44e2f8f465e0db8",
       "tool": "Claude"
     }
   },
@@ -319,6 +324,48 @@
     {
       "date": "2026-12-28",
       "fingerprint": "2f82866919843c0a169855a10250636b4cf02720eb51f560b4674607da380d4e",
+      "result": "passed",
+      "skill": "skill-verify",
+      "subject": "result"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "cfdea99064623214d159857149c9473bd524e0c63fb3ad58c191580ed42f99bc",
+      "result": "passed",
+      "skill": "skill-brainstorm",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "cfdea99064623214d159857149c9473bd524e0c63fb3ad58c191580ed42f99bc",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "spec"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "7bc82ff4c748580bfc15f9c000b5645c5aaf54f26f4b8abd007bf7f6fcc9d984",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "ab821db149ac05b1b854380d7b15a80b2cccd67ce9b42db9d44e2f8f465e0db8",
+      "result": "passed",
+      "skill": "skill-plan",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "ab821db149ac05b1b854380d7b15a80b2cccd67ce9b42db9d44e2f8f465e0db8",
+      "result": "passed",
+      "skill": "skill-validate",
+      "subject": "plan"
+    },
+    {
+      "date": "2026-12-28",
+      "fingerprint": "ec6039b60de4239718bf5884bf33eb54c4799f8a96c5e2b33d8bb88729880221",
       "result": "passed",
       "skill": "skill-verify",
       "subject": "result"

@@ -104,11 +104,11 @@ class StoryPointsTest(unittest.TestCase):
             self.assertIn("1, 2, 3, 5, 8, 13", answer)
 
     def test_older_labels_are_replaced_and_others_stay(self):
-        others = ["bug", "sp", "SP", "sp:high", "SP-high", "wasp:3", "wasp-3", "SP-3a", "priority:high"]
-        older = ["sp:5", "SP:8", "sp:21", "SP-8", "sp-13", "sp:3"]
+        others = ["bug", "sp", "SP", "sp:high", "SP-high", "wasp:3", "wasp-3", "SP-3a", "SP-42", "sp:21", "SP-33", "sp:4", "priority:high"]
+        older = ["sp:5", "SP:8", "SP-8", "sp-13", "sp:3"]
         github = FakeGitHub(on_ticket=others + older, in_repo=("SP-3",))
         code, answer = self.run_script(github, "set", "12", "3")
-        self.assertEqual((code, answer), (0, "#12: **3 story points**. The label `SP-3` is set and replaces `sp:5`, `SP:8`, `sp:21`, `SP-8`, `sp-13`, `sp:3`.\n"
+        self.assertEqual((code, answer), (0, "#12: **3 story points**. The label `SP-3` is set and replaces `sp:5`, `SP:8`, `SP-8`, `sp-13`, `sp:3`.\n"
                                              "Cost: not measured."))
         self.assertEqual(github.on_ticket, others + ["SP-3"])
         self.assertEqual(set(github.in_repo), set(others + older + ["SP-3"]))

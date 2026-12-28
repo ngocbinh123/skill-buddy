@@ -303,7 +303,7 @@ class ReadTest(unittest.TestCase):
     def test_what_only_looks_like_a_separator_needs_no_second_reason(self):
         path, reason = ".github/workflows/example.yml", "# privacy-copyright: ignore[LIB-3] made up"
         for lines in (("npx a \\", f"2>&1 {reason}"), ("npx a \\", f"&>file {reason}"), ("npx a \\", f"--b &>>file {reason}"), ("npx a >&2 \\", f"--b {reason}"), ("npx a <&3 \\", f"--b {reason}"), ("npx a 2>&1 | cat \\", f"| npx b {reason}"),
-                      ("npx a |& cat \\", f"|& npx b {reason}"), ("find . -exec npx a {} \\; \\", f"-print {reason}"), ("npx a 'https://example.com/?a&b' \\", f"--b {reason}"), ('npx a --b="https://example.com/?c;d" \\', f"--e {reason}"),
+                      ("npx a |& cat \\", f"|& npx b {reason}"), ("find . -exec npx a {} \\; \\", f"-print {reason}"), ("npx a 'https://example.com/?a&b' \\", f"--b {reason}"), ('npx "git+https://example.com/r?a&b" \\', f"--b {reason}"), ("npx 'git+ssh://example.com/r?a&b' \\", f"--b {reason}"), ('npx a --b="https://example.com/?c;d" \\', f"--e {reason}"),
                       ("npx a --b=${{ github.ref && 'c' || 'd' }} \\", f"--e {reason}"), ("npx a \\", f"--b {reason}; more & more"), ("npx a \\", f"--b # one; two && privacy-copyright: ignore[LIB-3] made up"),
                       (f"npx a && npx b; npx c {reason}",), ("npx a \\", f"--b && {reason}", f"npx c {reason}"), ("echo y \\", f"z && npx a; npx b {reason}"), ("echo y; echo z & \\", f"npx a {reason}")):
             with self.subTest(lines=lines):

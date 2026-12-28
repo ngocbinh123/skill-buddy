@@ -331,13 +331,13 @@ class FileTest(unittest.TestCase):
 
     def test_other_ways_to_install(self):
         for text in ("run: npx some-tool", "run: curl https://example.com/x | sh", "run: curl -s x | sudo bash", "run: curl x | sudo -E bash -", "run: curl x | /bin/sh", "run: wget -O- x | python3 -", "container: some/image", "run: docker run x",
-                     "uses: docker://some/image", "run: sudo apt-get install -y x", "run: brew install x", "image: some/image", "run: uvx some-tool", "run: apt-get -y install x", "run: npm --silent install x", "run: npm exec x",
-                     "run: bash <(curl x)", "run: go run example.com/x@v1.0.0", "run: pip -q install x", "run: pip install -r other.txt",
-                     "run: pip install -rother.txt", "run: pip install -r requirements/dev.txt", "run: npm -g i x",
-                     "run: uv tool install x", "run: gh extension install example/x", "run: apk add x", "run: pip3.13 install x==1.0", "run: python -m pip download x", "run: bun add x", "run: poetry add x", "run: conda install x", "run: dnf install x", "run: sudo snap install x", "run: uv add x", "run: uv tool run x"):
-            self.assertTrue(privacy_copyright.OTHER_INSTALL.search(text), text)
+                     "uses: docker://some/image", "run: sudo apt-get install -y x", "run: brew install x", "image: some/image", "run: uvx some-tool", "run: apt-get -y install x", "run: npm exec x",
+                     "run: bash <(curl x)", "run: go run example.com/x@v1.0.0", "run: pip install -r other.txt",
+                     "run: pip install -rother.txt", "run: pip install -r requirements/dev.txt",
+                     "run: uv tool install x", "run: gh extension install example/x", "run: apk add x", "run: bun add x", "run: poetry add x", "run: conda install x", "run: dnf install x", "run: sudo snap install x", "run: uv add x", "run: uv tool run x"):
+            self.assertTrue(security.OTHER_INSTALL.search(text), text)
         for text in ("run: npm install --global tool@1.0.0", "run: curl -o file https://example.com/x", "run: curl x | python3 -m json.tool", "run: pip install --require-hashes -r scripts/security-requirements.txt", "runs-on: ubuntu-24.04", "run: python x.py"):
-            self.assertFalse(privacy_copyright.OTHER_INSTALL.search(text), text)
+            self.assertFalse(security.OTHER_INSTALL.search(text), text)
 
     def test_web_page(self):
         for text in ('<script src="https://cdn.example.com/x.js">', "<script defer src='//cdn.example.com/x.js'>", "@import url(https://example.com/a.css)",
@@ -579,8 +579,8 @@ class CheckTest(unittest.TestCase):
                                 ((" npx x" + comment + " \\", "   npx y"), True),  # the shell ends the command at the comment
                                 ((" npx x" + comment,), False)):
             text = "steps:\n  - run: |\n" + "".join(f"     {line}\n" for line in lines)
-            found = [("LIB-3", "w.yml:3")] if expected else []
-            self.assertEqual(list(privacy_copyright.check_workflow("w.yml", text)), found, text)
+            found = [".github/w.yml:3"] if expected else []
+            self.assertEqual(list(security.find_unread(".github/w.yml", text)), found, text)
 
     def test_a_comment_in_a_later_commit_does_not_count(self):
         comment = "  <!-- privacy-copyright: ignore[HOST-6] made up -->"
@@ -674,6 +674,17 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(code, 1)
         for text in ("customers.csv: FILE-1", "a.py:1: LIB-2", "a.yml:2: LIB-3", "a.yml:3: LIB-1", "a.html:1: LIB-4", "a.png: FILE-2"):
             self.assertIn(text, output)
+
+    def test_every_form_that_the_check_security_reads(self):
+        commands = ("npm --silent install x", "pip -q install x", "npm -g i x", "python -m pip download x", "pip3.13 install x")
+        for command in commands:
+            exact = command + ("@1.0.0" if command.startswith("npm") else "==1.0")
+            for text, answer, expected in ((command, "MIT", "LIB-3"), (exact, "WTFPL", "LIB-1"), (exact, "MIT", None)):
+                self.commit({".github/workflows/a.yml": f"steps:\n  - run: {text}\n"})
+                code, output = self.check(answer=answer)
+                self.assertEqual(code, 1 if expected else 0, output)
+                if expected:
+                    self.assertIn(f"a.yml:2: {expected}", output)
 
     def test_a_link_to_another_repo_as_a_submodule(self):
         self.git("update-index", "--add", "--cacheinfo", f"160000,{self.base},part.md")

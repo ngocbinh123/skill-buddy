@@ -135,10 +135,9 @@ def find_first_versions(repo: Path, versions: List[Version], names: List[str], v
 
 def read_skill_names(repo: Path, version: Version) -> Set[str]:
     """Return the names of the skills in a published version."""
-    # With -z, Git gives each path as it is. Without it, a path with an accent comes in quotes.
-    files = git(repo, "ls-tree", "-r", "-z", "--name-only", version.tag, "--", skill_catalog.SKILLS_FOLDER).split("\0")
-    paths = [Path(file).relative_to(skill_catalog.SKILLS_FOLDER) for file in files if file]
-    return {path.parts[0] for path in paths if path.parts[1:] == ("SKILL.md",)}
+    # Git puts a path with other characters than ASCII in quotes, so it never matches. The name of a skill has none.
+    files = git(repo, "-c", "core.quotePath=true", "ls-tree", "-r", "--name-only", version.tag, "--", skill_catalog.SKILLS_FOLDER)
+    return set(re.findall(rf"^{re.escape(skill_catalog.SKILLS_FOLDER)}/([^/\n]+)/SKILL\.md$", files, re.MULTILINE))
 
 
 def write_json(path: Path, content: Dict[str, object]) -> None:

@@ -233,6 +233,15 @@ class PublishTest(unittest.TestCase):
         self.beta()
         self.assertEqual(self.pages["sb-v0.2.3-beta.1"][0], "- [#2] design\n\n## New skills\n\n- sb:design")
 
+    def test_a_file_name_that_is_not_utf_8_does_not_stop_the_notes(self):
+        self.add_skill("design")
+        # Not every computer can store such a file, so it goes directly into Git.
+        entry = f"100644 {self.git('rev-parse', 'HEAD:plugins/sb/code.txt')}\tplugins/sb/skills/design/caf".encode() + b"\xe9.md\n"
+        subprocess.run(["git", "update-index", "--index-info"], cwd=str(self.repo), input=entry, check=True)
+        self.git("commit", "-q", "-m", "[#2] add a file")
+        self.git("tag", "sb-v0.2.3-beta.1")
+        self.assertEqual(publish.read_skill_names(self.repo, publish.Version((0, 2, 3), 1)), {"design"})
+
     def test_a_changed_skill_is_not_named(self):
         self.add_skill("design")
         self.beta()

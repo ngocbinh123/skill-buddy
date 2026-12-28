@@ -265,10 +265,10 @@ class ReadTest(unittest.TestCase):
 
     def test_a_question_if_programs_are_there_installs_nothing(self):
         path = ".github/workflows/example.yml"
-        for command in ("which npx pnpm", "command -v npm npx >/dev/null", "command -v npx yarn pnpm", "which -a npx pnpm", "which npx pnpm && echo y", "if which npm pnpm; then echo y; fi", "which a.b npx pnpm", "which npx pnpm > log 2>&1"):
+        for command in ("which npx pnpm", "command -v npm npx >/dev/null", "command -v npx yarn pnpm", "which -a npx pnpm", "which npx pnpm && echo y", "if which npm pnpm; then echo y; fi", "which a.b npx pnpm", "which npx pnpm > log 2>&1", "(command -v npm npx)", "which npx pnpm || { echo \"1) install node\"; exit 1; }", "which npx pnpm; case y in y) echo z;; esac", "which npx pnpm || x=$(date)"):
             self.assertEqual(list(security.find_unread(path, f"- run: {command}\n")), [], command)
         for command in ("which npx pnpm && npx x", "which npx pnpm; npx x", "which npx pnpm || npx x", "which npx pnpm | npx x", "which npx pnpm & npx x", "command -v npx pnpm >/dev/null || npm ci", "which npx pnpm $(npx x)", "which npx pnpm `npx x`",
-                        "which npx pnpm # npx x", "which npx && npx x", "command -v npx || npx x", "$(which npx pnpm) x", "$(command -v pnpm yarn | head -1) add x", "`which npx pnpm` x"):
+                        "which npx pnpm # npx x", "which npx && npx x", "command -v npx || npx x", "$(which npx pnpm) x", "$(command -v pnpm yarn | head -1) add x", "`which npx pnpm` x", '$(which pnpm yarn || echo "(none)") add x', '$(which bunx npx | grep -v "$(pwd)" | head -1) x', '$(echo ")"; which npx yarn) x', "$(case y in y) which npx yarn;; esac) x", "`(date); which npx yarn` x"):
             self.assertEqual(list(security.find_unread(path, f"- run: {command}\n")), [f"{path}:1"], command)
         self.assertEqual(list(security.find_unread(path, "- run: |\n    which npx pnpm\n    npx x\n")), [f"{path}:3"])
         self.assertEqual([item[:3] for item in security.read_command("which pip npm && pip install x", "file:1")], [("pip", "x", None)])

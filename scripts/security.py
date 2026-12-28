@@ -134,6 +134,7 @@ OTHER_SOURCE = {
     "pip": re.compile(rf"\s--(?!index-s|extra[\s=])(?:in|ext|default-i|cons|build-c|fi|group|over|config-f)[a-z-]*[\s=]|\s-{FLAGS}[bicf]|\s--extra[\s=]*\S*(?:://|[$`])"),
 }
 SUBSTITUTION = re.compile(r"\$\(([^()]*)\)|`([^`]*)`")
+QUESTION = re.compile(r"((?:^|[&|;(!`{]|\brun:)\s*(?:(?:if|elif|while|until|then|do|else|!)\s+)*)(?:command\s+-[vV]|which)\s+[\w-]+([\w.-]*(?:\s+[\w.-]+)*)")
 KEY = r"""(\s*(?:-\s+)?)["']?%s["']?:"""
 PROPERTY = re.compile(r"""^(\s*(?:-\s+)?)(?:[&!]\S*\s+)*(["']?[\w-]+["']?:)(?:\s+[&!]\S*)*(?=\s|$)""")  # an anchor or a tag of YAML before a key or its value
 STEP_NAME = re.compile(KEY % "(?:name|run-name|description|if)" + r"\s+[^\s#&!]")  # without a value, it can be the name of a job
@@ -244,14 +245,23 @@ def is_in_repo(name: str, paths: Optional[Collection[str]]) -> bool:
     return paths is None or any(path == name or path.endswith(f"/{name}") for path in paths)
 
 
+def leave_out_questions(text: str) -> str:
+    """Leave out "which" and "command -v" with the names behind them: they only ask if programs are there.
+
+    The answer inside $(...) or `...` can be the program that runs, so there only the first name is left out.
+    To know for sure where they end, the check would need a shell parser. So everything behind their start counts as inside."""
+    opening = re.search(r"\$\(|`", text)
+    inside_from = opening.start() if opening else len(text)
+    return QUESTION.sub(lambda found: f"{found.group(1)} " + (found.group(2) if found.end(1) > inside_from else ""), text)
+
+
 def split_commands(text: str) -> List[str]:
     """Give the text, without a redirect that would look like the end of a command, and each command inside $(...) or `...` by itself too."""
     text = re.sub(r"&>>?|>&(?![\d-])", ">", re.sub(r"\d*[<>]&(?:\d+-?|-)", " ", text))
     text = re.sub(r"""(\bnpm\s[^&|;<>"']*)(?:\s\d*(?:>>?|<)\s*[^\s&|;()<>"']+)+""", r"\1", text)  # the file of a redirect is no package
     text = re.sub(r"""["']?(?:\$\(|`)\s*(?:which|command\s+-[vV])\s+([\w.-]+)\s*[)`]["']?""", r"\1", text)  # the program itself
     text = re.sub(r"""(["'])([^"'\s]*\b(?:npm|npx|yarn|pnpm|go|uv|uvx|bun|bunx|pipx|pipenv|poetry|conda|cargo|gem|brew|snap|apt|apt-get|apk|dnf|yum|gh|docker|pip[\d.]*))\1(?=\s)""", r"\2", text)  # a program in quotes
-    # It only asks if programs are there. In $(...) or `...`, the first name that is found can be the program that runs, so only one name is left out there.
-    text = re.sub(r"((?:^|[&|;(!`{]|\brun:)\s*(?:(?:if|elif|while|until|then|do|else|!)\s+)*)(?:command\s+-[vV]|which)\s+[\w-]+(?:[\w.-]*(?:\s+[\w.-]+)*(?![\w.-]|[^()`]*[)`]))?", r"\1 ", text)
+    text = leave_out_questions(text)
     return [text, *(first or second for first, second in SUBSTITUTION.findall(text))]
 
 

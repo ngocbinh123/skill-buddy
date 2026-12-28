@@ -105,9 +105,12 @@ class RequestCostTest(unittest.TestCase):
             self.write(ONE_REQUEST + ending + again)
             self.assertEqual(self.cost(504), {"tokens_in": 3306, "tokens_out": 100, "seconds": 10})
 
-    def test_a_ticket_that_is_read_again_loses_no_request(self):
-        self.write(TWO_REQUESTS[:-1] + [answer(707, "again", 7, READ), answer(708, "c", 20, SET)])
-        self.assertEqual(self.cost(710), {"tokens_in": 4408, "tokens_out": 107, "seconds": 10})
+    def test_an_estimate_that_the_user_gave_up_does_not_count(self):
+        given_up = [user(-4000), answer(-3990, "old", 7000, READ)]
+        self.write(given_up + ONE_REQUEST)
+        self.assertEqual(self.cost(9), {"tokens_in": 2204, "tokens_out": 80, "seconds": 9})
+        self.write(given_up + TWO_REQUESTS)
+        self.assertEqual(self.cost(710), {"tokens_in": 3306, "tokens_out": 100, "seconds": 10})
 
     def test_a_new_estimate_after_a_reported_one(self):
         again = [user(500), answer(502, "x", 5, READ), user(600), answer(601, "y", 6, SET)]

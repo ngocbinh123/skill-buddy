@@ -83,17 +83,16 @@ def read_requests(log: Path) -> List[Request]:
 
 
 def find_estimate(requests: List[Request], ticket: str) -> List[Request]:
-    """Find the last request, and those before it that read the ticket. A cost that was reported with an earlier label does not count."""
+    """Find the last request, and the one that read the ticket last. A cost that was reported with an earlier label does not count."""
     if not requests or not requests[-1].runs("set", ticket):
         return []
-    found, is_known = [requests[-1]], requests[-1].runs("read", ticket)
-    for request in reversed(requests[:-1]):
-        if request.has_set(ticket):
-            return found
+    last = requests[-1]
+    for request in reversed(requests):
+        if request is not last and request.has_set(ticket):
+            return [last]
         if request.runs("read", ticket):
-            found.append(request)
-            is_known = True
-    return found if is_known else []
+            return [last] if request is last else [last, request]
+    return []
 
 
 def add_up(requests: List[Request], now: datetime) -> Optional[Dict[str, int]]:

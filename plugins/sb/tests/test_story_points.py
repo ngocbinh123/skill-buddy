@@ -136,6 +136,18 @@ class StoryPointsTest(unittest.TestCase):
         self.assertEqual((code, github.on_ticket), (0, ["bug", "SP-3"]))
         self.assertIn("\nThe color of `SP-3` is wrong in this repo, and could not be corrected.\n", answer)
 
+    def test_no_word_about_a_color_that_was_not_read(self):
+        github = FakeGitHub(on_ticket=("bug", "SP-3"))
+        github.fail_color, run = True, github.run
+
+        def lose_the_label(program, arguments, text=None):
+            if arguments[1].endswith("/labels/SP-3") and "GET" in arguments:
+                return subprocess.CompletedProcess(arguments, 1, b"", b"gh: HTTP 502")
+            return run(program, arguments, text)
+        github.run = lose_the_label
+        code, answer = self.run_script(github, "set", "12", "3")
+        self.assertEqual((code, answer), (0, "#12: **3 story points**. The label `SP-3` is set.\nCost: not measured."))
+
     def test_closing_message_has_the_cost(self):
         cost = {"tokens_in": 65014, "tokens_out": 823, "seconds": 9}
         answer = self.run_script(FakeGitHub(on_ticket=("bug", "sp:8")), "set", "12", "3", cost=cost)[1]

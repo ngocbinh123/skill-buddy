@@ -143,7 +143,7 @@ def run_set(arguments: argparse.Namespace) -> str:
     if [name.lower() for name in stored] != [wanted.lower()]:
         raise StoryPointError(f"The ticket {ticket['number']} has these story point labels now: {', '.join(stored) or 'none'}. "
                               f"It should have only {wanted}. Run the same command again.{problem}")
-    has_color = correct_color(wanted, label.get("color", ""), color)
+    has_color = not label or correct_color(wanted, label["color"], color)
     return write_closing_message(ticket["number"], arguments.points, stored[0], removed, has_color)
 
 

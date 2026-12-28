@@ -396,6 +396,15 @@ class ReadTest(unittest.TestCase):
             self.assertEqual(self.read("a/requirements.txt", f"# a{mark}b\nx==1.0\n"), [("pip", "b", None, "a/requirements.txt:1"), ("pip", "x", "1.0", "a/requirements.txt:2")], repr(mark))  # pip reads b too
         self.assertEqual(self.read("a/requirements.txt", "# a\r\nx==1.0\r\n"), [("pip", "x", "1.0", "a/requirements.txt:2")])
 
+    def test_a_line_of_requirements_behind_another_kind_of_line_break_is_found(self):
+        path, reason = "a/requirements.txt", "# privacy-copyright: ignore[LIB-3] made up"
+        for mark in ("\u2028", "\u2029", "\x85", "\x0c", "\x0b", "\r"):
+            for line, is_found in ((f"# a{mark}-r other.txt", True), (f"# a{mark}--index-url https://example.com", True), (f"x==1.0{mark}-e .", True), (f"# a{mark}dist/x.whl", True), (f"{reason}{mark}-r other.txt", True), (f"-r other.txt{mark}{reason}", True),
+                                   (f"-r a.txt{mark}-r b.txt", True), (f"# a{mark}-r other.txt {reason}", False), (f"# a{mark}x==1.0", False), (f"x==1.0{mark}# a", False), (f"x==1.0 \\{mark}    --hash=sha256:0", False)):
+                with self.subTest(line=line):
+                    self.assertEqual(list(security.find_unread(path, f"# why\n{line}\ny==1.0\n")), [f"{path}:2"] if is_found else [])
+        self.assertEqual(list(security.find_unread(path, "# a\r\n\r\nx==1.0\r\n-r other.txt\r\n")), [f"{path}:4"])
+
     def test_tools_that_the_skills_install(self):
         text = json.dumps({"dependencies": [{"name": "Git"}, {"install": ["npm", "install", "--global", "tool@1.2.3"]}]})
         self.assertEqual(self.read("a/dependencies.json", text), [("npm", "tool", "1.2.3", "a/dependencies.json")])

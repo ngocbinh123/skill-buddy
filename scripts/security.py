@@ -481,7 +481,8 @@ def find_unread(path: str, text: str, paths: Optional[Collection[str]] = None) -
                     reported = first
     elif path.endswith("requirements.txt"):
         for number, line in enumerate(text.split("\n"), 1):
-            if (not READ_REQUIREMENT.match(line) or line[:1].isalnum() and is_unread(read_requirement(line))) and not is_ignored("LIB-3", text, number):
+            # pip knows more line breaks than Git and GitHub do, so each piece needs its own reason
+            if any((not READ_REQUIREMENT.match(piece) or piece[:1].isalnum() and is_unread(read_requirement(piece))) and not has_reason("LIB-3", piece) for piece in line.splitlines()):
                 yield f"{path}:{number}"
     elif path.rsplit("/", 1)[-1] == "dependencies.json":
         yield from (path for command in read_skill_commands(text) if is_unread(command, paths))

@@ -9,6 +9,7 @@ docs/
 ├── changelog.html                         # the page /changelog: it reads the release pages from GitHub
 ├── skill-catalog.md                       # only on beta and stable, written by the workflow Beta
 ├── architecture/<topic>.architecture.md   # how the library is designed
+├── pocs/<topic>/<name>.poc.md             # what was tried for a decision, and the result
 ├── rules/<topic>.rule.md                  # what must or must not happen
 ├── guidelines/<topic>.guideline.md        # how to do a task well
 ├── templates/<name>.template.md           # forms to copy and fill in
@@ -37,12 +38,15 @@ flowchart TD
     C -->|yes| R[rules/]
     C -->|no| D{Does it explain how to do a task?}
     D -->|yes| G[guidelines/]
-    D -->|no, it explains the design| H[architecture/]
+    D -->|no| E{Was something tried to prepare a decision?}
+    E -->|yes| P[pocs/]
+    E -->|no, it explains the design| H[architecture/]
 ```
 
 | Folder | Question it answers | Example | Start from |
 | --- | --- | --- | --- |
 | [architecture/](architecture/overview.architecture.md) | How is it designed, and why? | How the second brain works | None yet |
+| [pocs/](pocs) | What did we try, and what do we propose? | [Where to run E2E for real](pocs/e2e/real-e2e-runs.poc.md) | None yet |
 | [rules/](rules/README.md) | What must I do or not do? | How to name a branch | [rule.template.md](templates/rule.template.md) |
 | [guidelines/](guidelines) | How do I do this well? | [How to deliver a plugin to Cursor](guidelines/deliver-to-cursor.guideline.md) | None yet |
 | [templates/](templates) | What form do I fill in? | The form of a plan | [template.template.md](templates/template.template.md) |

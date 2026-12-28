@@ -14,6 +14,7 @@ skill-buddy/
 ├── .claude/settings.json                # Claude Code settings: no AI signature
 ├── docs/                                # see docs/README.md
 │   ├── architecture/
+│   ├── pocs/<topic>/
 │   ├── rules/
 │   ├── guidelines/
 │   ├── templates/

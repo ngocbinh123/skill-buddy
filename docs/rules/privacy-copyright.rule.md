@@ -47,9 +47,9 @@ What looks copied is written again in your own way or removed. Only the project 
 
 ## PUBLIC-4: A false alarm needs a reason
 
-**Rule:** Turn off a false alarm only in its own line, only for one rule, and with the reason. A private name (NAME-1) and a license (LIB-1) can never be turned off there: only the project owner decides about them.
+**Rule:** Turn off a false alarm only in its own line, only for one rule, and with the reason. The comment is in the same commit as the line. A private name (NAME-1) and a license (LIB-1) can never be turned off there: only the project owner decides about them.
 
-**Why:** The project owner sees in the review what was turned off, and why.
+**Why:** The project owner sees in the review what was turned off, and why. Most rules read each commit, so there a comment in a later commit comes too late.
 
 **Check:** Script
 
@@ -71,7 +71,7 @@ What looks copied is written again in your own way or removed. Only the project 
 | PRIV-5 | Bank card or account | The check digits of a card or an IBAN. Another account number only next to a word such as "STK". |
 | PRIV-6 | Date of birth | A date next to a word such as "ngày sinh" |
 | PRIV-7 | Postal address | A number and at least two parts of an address, such as street and ward |
-| PRIV-8 | Vietnamese full name | A common family name and more words with a capital. `Nguyễn Văn A` is allowed. |
+| PRIV-8 | Vietnamese full name | A common family name and more words with a capital. `Nguyễn Văn A` is allowed, and common words such as `Hồ Sơ`, which are in a list in the script. |
 | PRIV-9 | Vehicle plate | The Vietnamese form |
 | HOST-1 | Home folder with a user name | macOS, Linux and Windows. `/home/user` is allowed. |
 | HOST-2 | Computer name | The names that macOS and Windows give |
@@ -85,7 +85,7 @@ What looks copied is written again in your own way or removed. Only the project 
 | LIB-1 | Library without an allowed license | Asks npm, PyPI or GitHub about exactly this version, also for the actions of the workflows |
 | LIB-2 | Python code that needs a package | Each `import` |
 | LIB-3 | A library that the check cannot read | One without an exact version, another kind of package file, a Git submodule, or another way to install in a workflow or in `dependencies.json` |
-| LIB-4 | Page or image that loads something from another site | The address of scripts, styles, fonts and images |
+| LIB-4 | Page or image that loads something from another site | The address of scripts, styles, fonts and images, also of `<use>` and `<feImage>` in an SVG |
 | COPY-1 | License or copyright note of someone else | Common words of such notes. Our own `LICENSE` is allowed. |
 | COPY-2 | Words that name a source | Such as "copied" or "adapted" together with a source |
 | COPY-3 | Hidden characters | They often come with text from a web page or a chat |
@@ -118,7 +118,9 @@ https://github.com/some-owner/some-project
 ### If something is found
 
 - **It is real:** Change it and amend the commit. If it was pushed already, tell the project owner at once: GitHub [can still show old commits](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
-- **It is a false alarm in a file:** See [PUBLIC-4](#public-4-a-false-alarm-needs-a-reason). In Markdown and HTML, write `<!-- privacy-copyright: ignore[HOST-3] the number of a version -->`. A JSON file has no comments: write it in another way, or ask the project owner. A new kind of file or ticket ID goes into the lists of the script.
+- **It is a false alarm in a file:** See [PUBLIC-4](#public-4-a-false-alarm-needs-a-reason). In Markdown and HTML, write `<!-- privacy-copyright: ignore[HOST-3] the number of a version -->`. A JSON file has no comments: write it in another way, or ask the project owner. A new kind of file, ticket ID or common word that looks like a name goes into the lists of the script.
+- **It is in a command of a workflow that goes on over several lines with `\`:** Write the comment for LIB-3 at the end of the last line. This is only for another way to install, such as `npx`. A library without an exact version needs one, and no comment turns that off. In any other line it would break the command, so it does not count there.
+- **The comment is not in the same commit as the line:** Bring both into one commit. In the last commit, use `git commit --amend`. In an older one, squash the commits of the branch, as [PR-8](pull-requests.rule.md#pr-8-one-commit) asks. If the branch was pushed already, push it again with `git push --force-with-lease`.
 - **It is a false alarm in a message, a title or a description:** Use other words.
 - **It is a pull request of Dependabot:** It has no line about the origin. The project owner adds it to the description.
 - **It is the author of a commit made on the web page of GitHub:** Turn on "Keep my email addresses private" in [the email settings](https://github.com/settings/emails), then make the commit again.

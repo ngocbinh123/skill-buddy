@@ -90,6 +90,30 @@ FOUND = [
     ("HOST-6", "https://example.com/browse/SHOP-1234"),  # privacy-copyright: ignore[HOST-6] made up
     ("COPY-1", "Copyright Example Person 2021"),  # privacy-copyright: ignore[COPY-1] made up
     ("COPY-1", "Licensed under MIT"),  # privacy-copyright: ignore[COPY-1] made up
+    ("PRIV-8", "Hồ Văn Tám agrees"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "HỒ THỊ HOA"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "Hồ Sơn Hoa agrees"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "Hồ Hoa"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "Dương Thị Hoa agrees"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "Lý Văn Tám agrees"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "Hồ Sơ Dương Văn Tám"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "Quản Lý Hồ Văn Tám"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "Trợ Lý Nguyễn Thị Hoa"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "Nguyễn Tâm Lý"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "Dương Cầm"),  # privacy-copyright: ignore[PRIV-8] a word that can be a name too
+    ("PRIV-8", "Dương Cầm Anh"),  # privacy-copyright: ignore[PRIV-8] a word that can be a name too
+    ("PRIV-8", "Dương Tính"),  # privacy-copyright: ignore[PRIV-8] a word that can be a name too
+    ("PRIV-8", "Dương Lịch"),  # privacy-copyright: ignore[PRIV-8] a word that can be a name too
+    ("PRIV-8", "Lý Lịch"),  # privacy-copyright: ignore[PRIV-8] a word that can be a name too
+    ("PRIV-8", "Lý Tưởng"),  # privacy-copyright: ignore[PRIV-8] a word that can be a name too
+    ("PRIV-8", "Lý Luận"),  # privacy-copyright: ignore[PRIV-8] a word that can be a name too
+    ("PRIV-8", "Lý Thuyết"),  # privacy-copyright: ignore[PRIV-8] a word that can be a name too
+    ("PRIV-8", "Võ Thuật"),  # privacy-copyright: ignore[PRIV-8] a word that can be a name too
+    ("PRIV-8", "Vũ Trụ"),  # privacy-copyright: ignore[PRIV-8] a word that can be a name too
+    ("PRIV-8", "Thanh Lý Thị Hoa"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "Tâm Lý Văn Tám"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "Đại Dương Văn Tám"),  # privacy-copyright: ignore[PRIV-8] made up
+    ("PRIV-8", "PHÁP LÝ THỊ HOA"),  # privacy-copyright: ignore[PRIV-8] made up
     ("COPY-3", "a\u200bb"),
     ("COPY-3", "a\u202eb"),
     ("COPY-3", "a\U000e0041b"),
@@ -104,6 +128,8 @@ NOT_FOUND = [
     "Claude Code (https://code.claude.com/docs)", "npm install --global @anthropic-ai/claude-code@2.1.358",
     "self.local = threading.local", ".claude/settings.local.json", "git@github.com:example/repo.git", "from 1900 2024 on", "logo@2x.png 2x",
     "Repair CVE-2026-1234 and CWE-79", "PEP-8, GPT-4 and HTTP-2", "LGPL-3 or AGPL-3", "dependabot[bot] <support@github.com>", "if args.local:", "value = options.internal", "https://example.com/home/settings",
+    "Hồ Sơ", "HỒ SƠ KỸ THUẬT", "Hồ Sơ Kỹ Thuật", "Lý Do Hủy", "LÝ DO", "Vũ Khí", "Quản Lý Dự Án", "QUẢN LÝ HỒ SƠ", "Xử Lý Đơn Hàng", "Dương Xỉ", "DƯƠNG CỰC", "Địa Lý Việt Nam",
+    unicodedata.normalize("NFD", "Hồ Sơ"),
 ]
 
 
@@ -318,9 +344,12 @@ class FileTest(unittest.TestCase):
                      '<link rel="stylesheet" href="https://example.com/a.css">', '<link href="https://example.com/a.css" rel="stylesheet">',
                      "src: url('https://example.com/a')", "<script src=https://cdn.example.com/x.js>", "<link rel=stylesheet href=https://example.com/a.css>", 'import x from "https://cdn.example.com/x.js"', "await import('//example.com/x.js')",
                      '<link rel="shortcut icon" href="https://example.com/a">', '<script defer\n  src="//cdn.example.com/x.js">', '<iframe src="https://example.com">', '<video src="https://example.com/a.mp4">', '<object data="https://example.com/a">',
-                     '<source srcset="own.png 1x, https://example.com/a.png 2x">', '<video poster="//example.com/a.png">'):
+                     '<source srcset="own.png 1x, https://example.com/a.png 2x">', '<video poster="//example.com/a.png">',
+                     '<use href="https://example.com/a.svg#shape">', '<use x="1"\n  xlink:href="//example.com/a.svg#shape"/>', "<feImage href='https://example.com/a.png'/>", '<video-js poster="https://example.com/a.png">',
+                     '<feImage xlink:href="https://example.com/a.png"/>'):
             self.assertTrue(privacy_copyright.LOADED.search(text), text)
-        for text in ('<a href="https://example.com">', '<script src="own.js">', '<link rel="canonical" href="https://example.com">', "url(#shape)"):
+        for text in ('<a href="https://example.com">', '<script src="own.js">', '<link rel="canonical" href="https://example.com">', "url(#shape)", '<use href="#shape">', '<use xlink:href="#shape"/>', '<use href="own.svg#shape"/>',
+                     '<feImage href="#shape"/>', '<use-case href="https://example.com">', '<use href="#shape"/><a href="https://example.com">'):
             self.assertFalse(privacy_copyright.LOADED.search(text), text)
 
 
@@ -540,6 +569,27 @@ class CheckTest(unittest.TestCase):
         with mock.patch.object(privacy_copyright, "read_library", return_value=set(privacy_copyright.read_code(CopiedCodeTest.SOURCE))):
             code, output = self.check()
         self.assertEqual(code, 0, output)
+
+    def test_a_command_over_several_lines_is_turned_off_in_its_last_line(self):
+        comment = "  # privacy-copyright: ignore[LIB-3] made up"
+        for lines, expected in (((" npx x \\", "   --one \\", "   --two" + comment), False),
+                                ((" npx x \\", "   --one \\", "   --two"), True),
+                                ((" npx x \\", "   --one", " echo" + comment), True),  # the comment is in another command
+                                ((" npx x \\", comment, " npx y"), True),
+                                ((" npx x" + comment + " \\", "   npx y"), True),  # the shell ends the command at the comment
+                                ((" npx x" + comment,), False)):
+            text = "steps:\n  - run: |\n" + "".join(f"     {line}\n" for line in lines)
+            found = [("LIB-3", "w.yml:3")] if expected else []
+            self.assertEqual(list(privacy_copyright.check_workflow("w.yml", text)), found, text)
+
+    def test_a_comment_in_a_later_commit_does_not_count(self):
+        comment = "  <!-- privacy-copyright: ignore[HOST-6] made up -->"
+        self.commit({"a.md": "Fix SHOP-1\n"})  # privacy-copyright: ignore[HOST-6] made up
+        self.commit({"a.md": f"Fix SHOP-1{comment}\n"})  # privacy-copyright: ignore[HOST-6] made up
+        self.assertIn("a.md:1: HOST-6", self.check()[1])
+        self.git("reset", "-q", "--soft", self.base)
+        self.commit({})
+        self.assertEqual(self.check()[0], 0)
 
     def test_a_comment_turns_off_only_its_own_block(self):
         source = CopiedCodeTest.SOURCE

@@ -22,7 +22,7 @@ After a merge that changes the plugin, the workflow **Beta** publishes the next 
    | `major` | Users must change something | 1.0.0 |
 
 3. Select the green button **Run workflow**. It publishes the last beta. Code that was merged later and has no beta yet is not in it.
-4. The notes on the [release page](https://github.com/ngocbinh123/skill-buddy/releases) list the merged changes. Edit them if users must do something.
+4. The notes on the [release page](https://github.com/ngocbinh123/skill-buddy/releases) list the merged changes and name the new and the removed skills. Edit them if users must do something. Use only headings, lists and plain text, because the [changelog](https://skillbuddy.ngocbinh.dev/changelog) shows other Markdown as it was typed.
 5. Test with an empty `CLAUDE_CONFIG_DIR`. Follow only the `README.md` of the plugin: install, start a skill, and update from the version before.
 
 ## If a workflow fails

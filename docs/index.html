@@ -46,6 +46,7 @@ table{border-collapse:collapse;width:100%;min-width:540px;font-size:.99rem}
 th{text-align:left;font-family:var(--head);padding:0 18px 10px 0;border-bottom:2px solid var(--navy)}
 td{padding:14px 18px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 td code{white-space:nowrap}
+#catalog table{min-width:960px}#catalog td:last-child{white-space:nowrap}
 .tour{display:grid;grid-template-columns:minmax(270px,.9fr) 1.1fr;gap:28px;margin-top:36px;align-items:start}
 .tree{background:var(--navy);border-radius:18px;padding:16px;display:grid;gap:2px}
 .tree button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;color:#D5DFEC;font:.93rem/1.5 var(--mono);padding:8px 12px;border-radius:9px;padding-left:calc(12px + var(--d,0)*20px)}
@@ -65,7 +66,7 @@ footer{background:var(--navy);color:#C9D5E5;padding:36px 0;font-size:.97rem}foot
 </head>
 <body>
 <header class="top"><div class="w">
-<nav aria-label="Main"><a class="logo" href="#"><img src="assets/logo.svg" alt="sb"></a><a href="#run">A run</a><a href="#skills">Skills</a><a href="#code">Codebase</a><a href="#install">Install</a><a href="https://github.com/ngocbinh123/skill-buddy">GitHub</a></nav>
+<nav aria-label="Main"><a class="logo" href="#"><img src="assets/logo.svg" alt="sb"></a><a href="#run">A run</a><a href="#skills">Skills</a><a href="#code">Codebase</a><a href="#install">Install</a><a href="changelog">Changelog</a><a href="https://github.com/ngocbinh123/skill-buddy">GitHub</a></nav>
 <div class="hero"><div>
 <h1><span class="y">You</span> decide.<br><span class="b">sb</span> builds the skill.</h1>
 <p>Say your idea for an agent skill in one sentence. sb, short for skill-buddy, asks what is not clear, writes the spec and the tests, builds it and opens the pull request. For Claude Code and Cursor.</p>
@@ -97,17 +98,11 @@ footer{background:var(--navy);color:#C9D5E5;padding:36px 0;font-size:.97rem}foot
 </ol></div></section>
 
 <section id="skills" class="alt"><div class="w">
-<h2>Seven skills in one plugin</h2>
-<p class="lead">Type <code>/skill-cook</code> and it starts the next four. Each one also works alone.</p>
-<div class="scroll"><table><thead><tr><th>Skill</th><th>What it does</th><th>What you get</th></tr></thead><tbody>
-<tr><td><code>/skill-cook</code></td><td>Leads the whole way and builds</td><td>The skill or agent</td></tr>
-<tr><td><code>/skill-brainstorm</code></td><td>Turns an idea or an issue into a spec</td><td><code>spec.md</code></td></tr>
-<tr><td><code>/skill-validate</code></td><td>Checks the spec or the plan</td><td>GO or NO-GO, with a fix for each finding</td></tr>
-<tr><td><code>/skill-plan</code></td><td>Splits the spec into small phases</td><td><code>plan.md</code></td></tr>
-<tr><td><code>/skill-verify</code></td><td>Tests the result and measures it</td><td><code>benchmark.md</code> and the pull request</td></tr>
-<tr><td><code>/create-ticket</code></td><td>Turns a request or a problem into a ticket</td><td>A ticket on your GitHub board</td></tr>
-<tr><td><code>/estimate-story-point</code></td><td>Sizes a ticket in story points</td><td>A label such as <code>sp:3</code> on the ticket</td></tr>
-</tbody></table></div></div></section>
+<h2 id="skill-count">Skills in one plugin</h2>
+<p class="lead">Type <code>/skill-cook</code> and it starts the other skills whose names begin with <code>skill-</code>. Each one also works alone.</p>
+<p class="lead" id="fallback">The table cannot be shown here right now. Read the <a href="https://github.com/ngocbinh123/skill-buddy/blob/stable/docs/skill-catalog.md">skill catalog on GitHub</a>.</p>
+<p class="lead" id="loading" role="status" hidden>Reading the skills from GitHub.</p>
+<div class="scroll" id="catalog" hidden><table><thead><tr><th>Skill</th><th>Introduction</th><th>Example</th><th>Since</th></tr></thead><tbody></tbody></table></div></div></section>
 
 <section id="code"><div class="w">
 <h2>Inside the codebase</h2>
@@ -167,5 +162,42 @@ pane.setAttribute('aria-labelledby','t'+i);pane.innerHTML=`<h3>${h}</h3><p>${t}<
 T.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.id='t'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls','pane');b.style.setProperty('--d',x[1]);b.textContent=x[0];b.onclick=()=>show(i);tree.append(b)});
 tree.onkeydown=e=>{const i=[...tree.children].indexOf(document.activeElement),k={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:T.length-1}[e.key];if(k===undefined)return;e.preventDefault();show((k+T.length)%T.length,true)};show(1);
 document.querySelectorAll('.cmd button').forEach(b=>b.onclick=async()=>{const c=b.previousElementSibling;try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(c);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1600)});
+
+// The skills of the last release. scripts/skill_catalog.py writes this file.
+const CATALOG='https://raw.githubusercontent.com/ngocbinh123/skill-buddy/stable/docs/skill-catalog.md',TIMEOUT=10000;
+const ROW=/^\| \[`([^`]+)`\]\([^)]*\) \| ((?:\\\||[^|])+) \| `((?:\\\||[^|])+)` \| (\S+) \|$/;
+
+// Undo what escape() and read_skills() in scripts/skill_catalog.py do. An example is code, so only its pipes are escaped.
+function readRow(line){
+  const row=ROW.exec(line);
+  if(!row)throw new Error(`This row of the skill catalog cannot be read: ${line}`);
+  const [name,introduction,example,since]=row.slice(1).map(text=>text.replaceAll('\\|','|'));
+  return {name,introduction:introduction.replaceAll('&lt;','<'),example,since};
+}
+
+// A text of the catalog is only ever set as text, so HTML in it is shown and never runs.
+function add(parent,name,text){const element=document.createElement(name);element.textContent=text;parent.append(element);return element}
+
+function showSkill(skill){
+  const row=document.createElement('tr');
+  add(add(row,'td',''),'code',skill.name);add(row,'td',skill.introduction);add(add(row,'td',''),'code',skill.example);add(row,'td',skill.since);
+  return row;
+}
+
+async function showSkills(){
+  const fallback=document.getElementById('fallback'),loading=document.getElementById('loading'),catalog=document.getElementById('catalog');
+  fallback.hidden=true;loading.hidden=false;
+  try{
+    const answer=await fetch(CATALOG,{signal:AbortSignal.timeout(TIMEOUT)});
+    if(!answer.ok)throw new Error(`GitHub answered ${answer.status}`);
+    const skills=(await answer.text()).split(/\r?\n/).filter(line=>line.startsWith('| [')).map(readRow);
+    if(!skills.length)throw new Error('The skill catalog has no skill');
+    catalog.querySelector('tbody').append(...skills.map(showSkill));
+    document.getElementById('skill-count').textContent=`${skills.length} ${skills.length===1?'skill':'skills'} in one plugin`;
+    catalog.hidden=false;
+  }catch(error){console.error(error);fallback.hidden=false}
+  loading.hidden=true;
+}
+showSkills();
 </script>
 </body></html>

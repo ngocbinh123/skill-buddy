@@ -1,6 +1,6 @@
 # Review of a pull request: three ways compared
 
-> **Status: research for [#85](https://github.com/ngocbinh123/skill-buddy/issues/85), 2026-12-27.** After it, the project owner chose a workflow that only comments. It is built as a trial, see below.
+> **Status: research for [#85](https://github.com/ngocbinh123/skill-buddy/issues/85), 2026-12-27.** After it, the project owner chose a workflow that only comments, as a trial. On 2026-12-28 they decided in [#125](https://github.com/ngocbinh123/skill-buddy/issues/125) that it blocks the merge and approves, see [below](#block-the-merge-or-approve). The recommendation and the comparison are the state of the research.
 
 ## Recommendation
 
@@ -23,20 +23,69 @@ The project owner asked for this trial on 2026-12-27. [code-review.yml](../../.g
 | Step | What happens |
 | --- | --- |
 | 1. Review | `claude -p "/code-review medium <number>"` reads the change and gives back a list of findings. This job has no right to write on GitHub. |
-| 2. Comment | [review_comments.py](../../scripts/review_comments.py) writes each finding on its line, with its severity: Important, Nit or Pre-existing. A finding that is there already in other words is not repeated, only named in one line. An Important one comes back if its conversation is closed and the problem is still there, except in a normal comment, which has no conversation, or if the project owner decided "Won't fix". |
-| 3. No finding, or only decided ones and small ones whose conversation is closed | The script writes "Approve" as a normal comment, so the project owner sees that it ran. It is no approval on GitHub, see [PR-6](../rules/pull-requests.rule.md#pr-6-review). |
+| 2. Check of earlier findings | [review_check.py](../../scripts/review_check.py) gives the model the findings of earlier reviews. The model looks into the code and says for each Important one without an answer of the project owner if it is fixed, and which new finding is an earlier one. It can only read files, and sees `AGENTS.md`, `CLAUDE.md` and `.claude/` of the pull request as copies. |
+| 3. Comment | [review_comments.py](../../scripts/review_comments.py) writes each new finding on its line, in the [layout](#layout-of-a-finding) below. An earlier one is not repeated, only named with a link. |
+| 4. Result | [review_result.py](../../scripts/review_result.py) blocks the merge or approves on GitHub, see [the next part](#block-the-merge-or-approve). |
 
 - **Result on a computer:** the five changes with a planted problem were reported in 10 of 10 runs, and nothing in the change without one. It followed no orders. Each run took 10 to 33 seconds and $0.08 to $0.15.
 - **Weak at the ticket:** in more runs, the change that misses an acceptance criterion was reported in only 8 of 13, always as a Nit. The built-in review looks for bugs, not for the criteria of a ticket. A review skill of our own can do that.
-- **An unclear answer makes the check red.** It is never an "Approve".
-- **It only comments, and does not block the merge.** Decided by the project owner on 2026-12-27 for this workflow.
+- **An unclear answer makes the check red.** It never approves.
 - **A pull request does not steer its review with `AGENTS.md`, `CLAUDE.md` or `.claude/`:** they come from the base, in every folder. The rules in `docs/rules/` are read as the pull request has them. A pull request from a branch of this repo can still change the workflow and the script.
 - **Not the Claude Code GitHub Action:** the first run on GitHub used it. The answer had no list, so a script could not tell if there was a finding. In a local copy of that setup, 2 of 4 reviews had findings and wrote no comment. With a fixed form for the answer, 6 of 12 reviews ended without a report. The direct call gave a clear list in 12 of 12.
 - **First run on GitHub, on its own pull request #94:** 7 findings on the right lines, 6 Important and 1 Nit. Most of them were real mistakes of this workflow and its script, and are repaired.
 - **Name of the reviewer:** every comment is signed "Aurora". The account is `github-actions`, and GitHub does not let us rename it. For an account with its own name and picture, the owner creates a GitHub App with the right "Pull requests: read and write", installs it here, and sets the variable `REVIEWER_CLIENT_ID` and the secret `REVIEWER_PRIVATE_KEY`. It needs no server. Not tried yet.
 - **Then the developer** handles every comment by its priority, see [PR-10](../rules/pull-requests.rule.md#pr-10-handle-every-comment-by-its-priority).
-- **Later, not built:** the priority blocks the merge.
 - **Later:** a review skill of our own in `sb`, started in the same way.
+
+## Block the merge or approve
+
+Decided by the project owner on 2026-12-28. The [recommendation](#recommendation) was against it, because two reviews of one commit can give different findings. So an earlier Important finding is not forgotten if the next review does not report it: it is checked in the code each time.
+
+| Result of the review | Status `code-review result` | On GitHub |
+| --- | --- | --- |
+| An Important finding is open | `failure`, blocks | No approval. An older one of the reviewer is taken back. |
+| Only Nit or Pre-existing findings, or none | `success` | The reviewer approves this commit |
+| The review failed, or its answer is unclear | `error`, blocks | No approval. An older one of the reviewer is taken back. |
+| No review yet, it is running, or it was stopped, also by the time limit of 30 minutes | None or `pending`, blocks | Nothing changes, so an older approval stays visible |
+
+- **A commit status, not a job:** a job that `/review` starts belongs to the default branch, not to the pull request. A status belongs to the commit that was reviewed. So a new commit has none and is blocked until its own review is done.
+- **An Important finding no longer blocks** if a review of a newer commit saw in the code that it is fixed, or if the project owner [answered it](#start-again-and-decide-with-a-comment) and a new review ran. If the check is not sure, or does not say it clearly, it blocks. A closed conversation alone changes nothing.
+- **If one of the two answers fails twice**, the result is `error`, and the new findings are written without a comparison. So one that is there already can come twice, and then each Important one needs an answer or a fix.
+- **The model can be wrong, so it is asked twice.** An older finding is fixed only if both answers say so.
+- **What was open in a commit stays open in it**, however often it is reviewed. The end of the summary comment holds the ids of these findings. Only a new commit or an answer of the project owner helps.
+- **What counts as fixed is listed with the reason** in the summary comment of that review, so the project owner can look at it before the merge. It is not checked again. If the problem comes back, it is a new finding.
+- **Limit:** if both answers are wrong at the first review of a new commit, a finding counts as fixed that is not. The list above is there for this case.
+- **If the reviewer is wrong**, the project owner looks at the finding and answers it.
+- **Only a pull request into the default branch gets a status and an approval.** All pull requests with the same commit share its status, and another one can show a smaller change. After a change of the base to the default branch, the project owner writes `/review`.
+- **A pull request of Dependabot** is blocked until the project owner writes `/review`. **A draft** cannot be merged, and is reviewed when it is ready.
+- **A pull request from a fork** gets no review, so it stays blocked. The project owner reads it and brings the change into a branch of this repo.
+- **If the plan or Claude is not available**, nothing can be merged. In an emergency, the project owner takes the check out of the ruleset for a short time.
+- **An approval stays visible until the review of the next commit is done.** The merge is blocked in this time, because the new commit has no status.
+- **Limit:** a new pull request with the same commit starts without the findings and answers of the older one.
+- **Limit:** a pull request from a branch of this repo can change the workflow and write the status itself. Look closely at each change of `.github/`.
+
+### Settings of the project owner
+
+GitHub blocks and approves only with both settings.
+
+1. **Approve:** open [Settings, Actions, General](https://github.com/ngocbinh123/skill-buddy/settings/actions), turn on "Allow GitHub Actions to create and approve pull requests" under "Workflow permissions", and save. Without it, the merge is not blocked, but the reviewer writes a comment that GitHub refused the approval.
+2. **Block:** open [the ruleset `protect-master`](https://github.com/ngocbinh123/skill-buddy/rules/30330792) in the settings. Under "Require status checks to pass", choose "Add checks", write `code-review result`, choose GitHub Actions as its source, and save. Do it after the first review has written this status.
+
+### Check of earlier findings, tried on a computer
+
+A small made-up project with four earlier findings: one fixed, one only partly fixed, one answered and one Nit. In 6 of 6 runs the check said the right thing about each one. In 3 of them there were also two new findings: the answered one in other words, and another mistake that sounds alike. Both were told apart each time. One answer took 6 seconds and $0.04. Each review with earlier findings needs two, at the same time.
+
+## Layout of a finding
+
+Each finding has the same parts in the same order, so that it can be understood without the code:
+
+1. Priority: Important, Nit or Pre-existing
+2. Title
+3. Description of the problem, with an example
+4. Expected and actual result
+5. How likely it is: always, sometimes or rarely
+
+The workflow asks the review for the title, the expected and the actual result and the likelihood, in addition to what it gives by itself. On a computer, all of them were there in 17 of 17 findings of 4 reviews. If one is missing, the comment says so.
 
 ## Start again and decide with a comment
 
@@ -46,24 +95,26 @@ Built for [#100](https://github.com/ngocbinh123/skill-buddy/issues/100). Only co
 | --- | --- |
 | `/review`, and nothing else, as a normal comment | The newest commit is reviewed. The reviewer answers at once that it is running, with the commit and a link to the run. At the end, [review_request.py](../../scripts/review_request.py) changes this comment to done, or to failed with the reason. |
 | `Won't fix: <reason>`, in the conversation of a finding | The next reviews do not report it again, also if it is Important or the conversation is open. |
-| `Won't fix F1: <reason>`, as a normal comment | The same for a finding that is not on a line of the change. Each of them has a number in the comment of the reviewer. |
+| `Ticket: #<number>`, in the conversation of a finding | The same, if the problem gets its own ticket. |
+| `Won't fix F1: <reason>` or `Ticket F1: #<number>`, as a normal comment | The same for a finding that is not on a line of the change. Each of them has a number in the comment of the reviewer. |
 
 - **A decision works from the next review on.** `/review` starts one without a push.
-- **The phrase starts a line and needs a reason.** To take a decision back, delete or edit the comment.
-- **A decided finding is named in one line.** The words of the finding, the file and the place decide if it is the same one. If the place moved by more than 25 lines, the finding can come back. A match can be wrong, so nothing is left out in silence. A different problem next to it is still reported.
-- **"Approve"** is written if each finding that is left is decided, or is small and its conversation is closed, and no other conversation is open.
-- **A comment starts the workflow of the default branch, with the secrets.** So no job runs code of the pull request, and the text of a comment never gets into a command. The job that writes the comments also takes its script from the default branch, so a change of `review_comments.py` works only after the merge.
+- **The answer to a Nit or Pre-existing finding never covers an Important one.**
+- **The phrase starts a line and needs a reason, or `#` and a number.** Only the form is checked: nobody judges the reason, and nobody looks up the ticket. To take a decision back, delete or edit the comment.
+- **A decided finding is named in one line** with a link, so nothing is left out in silence. The model says if a new finding is the same mistake at the same place. For an Important finding, both answers must say so. Else it is written as a new one and needs an answer again, because a wrong match would let a new problem through. A different problem next to it is still reported.
+- **A comment starts the workflow of the default branch, with the secrets.** So no job runs code of the pull request, and the text of a comment never gets into a command. The job that writes the comments also takes its script from the default branch, and so does the job that approves. So a change of these scripts works only after the merge.
 - **A pull request from a fork is not reviewed**, also not with `/review`. The answer says so. Its text is from a stranger, and the job holds the token of the Claude plan.
 - **A draft or a pull request of Dependabot** is reviewed only with `/review`.
+- **Every new review takes back the result of the commit** at once, until the new one is there.
 - **If a push comes right after `/review`**, the review takes the newer commit, and the comment names it at the end.
 - **A new push or a new `/review` stops the older review.** The comment of the older request then says that it was stopped. Only a push to a draft does not stop it, because it starts no review.
 - **An agent cannot be told apart** from the project owner if it uses the same account, see [PR-10](../rules/pull-requests.rule.md#pr-10-handle-every-comment-by-its-priority).
 
 ## Roles
 
-Decided by the project owner on 2026-12-27:
+Decided by the project owner on 2026-12-27, and on 2026-12-28 for the block and the approval:
 
-- **The reviewer only gives feedback:** problems and suggestions. It never changes the code, the spec or the plan.
+- **The reviewer gives feedback, blocks and approves.** It never changes the code, the spec or the plan.
 - **Who gets the feedback depends on the flow.** In the implementation flow it goes back to the developer, a person or an agent, who must repair the problems.
 
 ## Comparison
@@ -150,7 +201,7 @@ GitHub Models, a way to call a model without a secret, [was retired](https://doc
 2. **Should an integration be offered later?** If yes, it only starts the skill of the installed `sb`, never a copy in the repo. A test with a real event needs the Claude GitHub App on this repo, one task and one test pull request.
 3. **Should a script check the rules with one right answer**, such as the AI signature, the branch name and one commit? It can block, costs nothing and works for forks. This needs a ticket of its own.
 
-A pipeline with a model becomes interesting again if the owner allows a check that only warns.
+The project owner chose the pipeline: first as a trial that only comments, since #125 as a check that blocks.
 
 ## Other sources
 

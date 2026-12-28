@@ -26,6 +26,8 @@ skill-buddy/
 ├── scripts/security-requirements.txt    # the tools of security.py, with pinned versions
 ├── scripts/review_comments.py           # writes the findings of the code review as comments
 ├── scripts/review_request.py            # answers the comment /review of the owner
+├── scripts/review_check.py              # asks if the findings of earlier reviews are fixed
+├── scripts/review_result.py             # blocks the merge or approves after the code review
 ├── tests/                               # unit tests of scripts/
 ├── manual_install.py                    # planned: list, install and update skills by hand
 ├── .claude-plugin/marketplace.json      # list of plugins for Claude

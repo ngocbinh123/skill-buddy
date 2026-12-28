@@ -1,6 +1,7 @@
 name: Code review
 
-# It only comments on the pull request. It is no required check, so it never blocks the merge.
+# It comments on the pull request, then blocks the merge or approves. The result is the commit status "code-review result".
+# The ruleset of the default branch requires this status, not a job: a job that /review starts does not belong to the commit.
 # Never pull_request_target: it would give the secret to the pull request of a stranger.
 on:
   pull_request:
@@ -44,6 +45,34 @@ jobs:
           python3 scripts/review_request.py start "$GITHUB_REPOSITORY" "$NUMBER" \
             "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
 
+  pending:
+    name: code-review pending
+    needs: request
+    # The same condition as for the review. It takes back an older result of the commit until the new one is there.
+    if: >-
+      !cancelled() && (needs.request.result == 'success'
+      || (github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && !github.event.pull_request.draft))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number || needs.request.outputs.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha || needs.request.outputs.commit }}
+        run: |
+          python3 scripts/review_request.py pending "$GITHUB_REPOSITORY" "$NUMBER" "$COMMIT" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
   code-review:
     name: code-review
     needs: request
@@ -58,17 +87,19 @@ jobs:
       group: code-review-${{ github.event.pull_request.number || needs.request.outputs.number || github.run_id }}
       cancel-in-progress: true
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     # The reviewer gives feedback and never changes the code. This job reads text of the pull request, so it has no
-    # right to write on GitHub. The next job writes the comments.
+    # right to write on GitHub. The next jobs write the comments and the result.
     permissions:
       contents: read
       issues: read
       pull-requests: read
     outputs:
       answer: ${{ steps.review.outputs.answer }}
+      check: ${{ steps.check.outputs.check }}
       problem: ${{ steps.review.outputs.problem }}
       commit: ${{ steps.target.outputs.commit }}
+      base_branch: ${{ steps.target.outputs.base_branch }}
     env:
       NUMBER: ${{ github.event.pull_request.number || needs.request.outputs.number }}
     steps:
@@ -79,12 +110,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           COMMIT: ${{ github.event.pull_request.head.sha }}
           BASE: ${{ github.event.pull_request.base.sha }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
         run: |
           if [ -z "$COMMIT" ]; then
-            gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq '"commit=" + .head.sha, "base=" + .base.sha' >> "$GITHUB_OUTPUT"
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq '"commit=" + .head.sha, "base=" + .base.sha, "base_branch=" + .base.ref' >> "$GITHUB_OUTPUT"
           else
-            printf 'commit=%s\nbase=%s\n' "$COMMIT" "$BASE" >> "$GITHUB_OUTPUT"
+            printf 'commit=%s\nbase=%s\nbase_branch=%s\n' "$COMMIT" "$BASE" "$BASE_BRANCH" >> "$GITHUB_OUTPUT"
           fi
+      # The scripts for the check of earlier findings come from the default branch, and stay outside of the code of the pull request.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - run: cp -r scripts "$RUNNER_TEMP/scripts"
       # Before the checkout, so that no file of the pull request, such as .npmrc, has a say in it.
       - run: npm install --global @anthropic-ai/claude-code@2.1.358
       # The commit of the pull request, not its merge, so that the line numbers fit.
@@ -98,10 +136,23 @@ jobs:
           BASE: ${{ steps.target.outputs.base }}
         run: |
           instructions='(^|/)(CLAUDE\.md|CLAUDE\.local\.md|AGENTS\.md|\.claude(/.*)?)$'
+          # The check of earlier findings reads the ones of the pull request as copies with another name, which nothing loads.
+          copies="$RUNNER_TEMP/pull-request-files"
+          mkdir -p "$copies"
+          git ls-files -z | grep -zE "$instructions" | while IFS= read -r -d '' file; do
+            mkdir -p "$copies/$(dirname "$file")"
+            if [ -L "$file" ]; then
+              printf 'A symbolic link to %s\n' "$(readlink -- "$file")" > "$copies/$file.txt"
+            elif [ -f "$file" ]; then
+              cp -- "$file" "$copies/$file.txt"
+            fi
+          done
           git ls-files -z | grep -zE "$instructions" | xargs -0 -r rm -f --
           git ls-tree -r -z --name-only "$BASE" | grep -zE "$instructions" | xargs -0 -r git checkout "$BASE" --
       # /code-review is part of Claude Code. It counts toward the Claude plan of the owner of the token.
       - id: review
+        # Leaves time for the check of earlier findings.
+        timeout-minutes: 15
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           GH_TOKEN: ${{ github.token }}
@@ -122,13 +173,51 @@ jobs:
           # /proc holds the token of the Claude plan. GitHub also drops an answer with a secret in it.
           lines="The line of a finding is its line number in the file at the head of the pull request,
           never a line number of the diff output. Open the file and take the number from there.
-          AGENTS.md, CLAUDE.md and .claude/ are here as they are in the base: for them, take the text and the line from the diff."
+          AGENTS.md, CLAUDE.md and .claude/ are here as they are in the base: for them, take the text and the line from the diff.
+          Each finding in the final JSON list has four more keys, all of them text.
+          title: the problem in at most ten words, without the fix.
+          expected: what should happen in the example of failure_scenario, in one sentence.
+          actual: what happens there instead, in one sentence.
+          likelihood: how likely someone hits it, one of the words always, sometimes or rarely.
+          Write summary and failure_scenario so that a reader who does not open the code understands them,
+          with concrete values in failure_scenario."
           answer=$(claude -p "/code-review medium $NUMBER" --output-format json --model sonnet --max-turns 60 \
             --setting-sources project --strict-mcp-config \
             --append-system-prompt "$lines" --append-subagent-system-prompt "$lines" \
             --disallowedTools "Read(//proc/**)" \
             --allowedTools "Agent,Bash(gh pr view $NUMBER),Bash(gh pr diff $NUMBER)") || true
           echo "answer=$answer" | tr -d '\r' | head -n 1 >> "$GITHUB_OUTPUT"
+      # A review can miss what an earlier one found. So the model checks each earlier Important finding in the code.
+      # If this step fails, the next job still runs. It has no clear answer then, so it blocks.
+      - id: check
+        continue-on-error: true
+        # Less than the job, so that a slow check does not throw away the review.
+        timeout-minutes: 8
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          ANSWER: ${{ steps.review.outputs.answer }}
+          COMMIT: ${{ steps.target.outputs.commit }}
+        run: |
+          printf '%s' "$ANSWER" > "$RUNNER_TEMP/answer.json"
+          python3 "$RUNNER_TEMP/scripts/review_check.py" "$RUNNER_TEMP/answer.json" "$GITHUB_REPOSITORY" "$NUMBER" "$COMMIT" "$RUNNER_TEMP"
+          if [ -s "$RUNNER_TEMP/prompt.txt" ]; then
+            # It can only read files, and gets no token of GitHub.
+            ask() {
+              env -u GH_TOKEN claude -p --output-format json --model sonnet --max-turns 60 \
+                --setting-sources project --strict-mcp-config --tools "Read,Grep,Glob" --add-dir "$RUNNER_TEMP/pull-request-files" \
+                --disallowedTools "Read(//proc/**)" --json-schema "$(cat "$RUNNER_TEMP/schema.json")" < "$RUNNER_TEMP/prompt.txt"
+            }
+            again() {
+              ask > "$1" || ask > "$1"
+            }
+            # Twice, because the model can be wrong. An older finding is fixed only if both answers say so.
+            again "$RUNNER_TEMP/first.json" & first=$!
+            again "$RUNNER_TEMP/second.json" & second=$!
+            wait "$first"
+            wait "$second"
+            echo "check=[$(cat "$RUNNER_TEMP/first.json"),$(cat "$RUNNER_TEMP/second.json")]" | tr -d '\r' | head -n 1 >> "$GITHUB_OUTPUT"
+          fi
 
   comments:
     name: code-review comments
@@ -145,6 +234,7 @@ jobs:
       pull-requests: write
     outputs:
       problem: ${{ steps.write.outputs.problem }}
+      blocking: ${{ steps.write.outputs.blocking }}
     steps:
       # The default branch, not the pull request, because this job can hold the key of the GitHub App.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -163,20 +253,63 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
           ANSWER: ${{ needs.code-review.outputs.answer }}
+          CHECK: ${{ needs.code-review.outputs.check }}
           NUMBER: ${{ github.event.pull_request.number || needs.request.outputs.number }}
           COMMIT: ${{ needs.code-review.outputs.commit }}
         run: |
           printf '%s' "$ANSWER" > "$RUNNER_TEMP/answer.json"
+          printf '%s' "$CHECK" > "$RUNNER_TEMP/check.json"
           if ! python3 scripts/review_comments.py "$RUNNER_TEMP/answer.json" "$GITHUB_REPOSITORY" "$NUMBER" "$COMMIT" \
-            2> "$RUNNER_TEMP/problem.txt"; then
+            > "$RUNNER_TEMP/result.txt" 2> "$RUNNER_TEMP/problem.txt"; then
             cat "$RUNNER_TEMP/problem.txt" >&2
             echo "problem=$(tr '\r\n' '  ' < "$RUNNER_TEMP/problem.txt")" >> "$GITHUB_OUTPUT"
             exit 1
           fi
+          cat "$RUNNER_TEMP/problem.txt" >&2
+          # Without this line the next job has no clear result, so it blocks.
+          grep '^blocking=' "$RUNNER_TEMP/result.txt" >> "$GITHUB_OUTPUT" || echo "The script gave no result."
+
+  verdict:
+    name: code-review verdict
+    needs: [request, pending, code-review, comments]
+    # Also if the review failed, because that blocks too. If it was stopped, a newer one decides.
+    if: always() && (needs.code-review.result == 'success' || needs.code-review.result == 'failure')
+    concurrency:
+      group: code-review-verdict-${{ github.event.pull_request.number || needs.request.outputs.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read # to see if another run of the review still works
+      contents: read
+      pull-requests: write
+      statuses: write
+    outputs:
+      problem: ${{ steps.result.outputs.problem }}
+    steps:
+      # The default branch, so that a pull request does not bring the script that approves it.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      # Always the token of GitHub Actions, because the ruleset takes the result only from there.
+      - id: result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number || needs.request.outputs.number }}
+          COMMIT: ${{ needs.code-review.outputs.commit || github.event.pull_request.head.sha || needs.request.outputs.commit }}
+          PENDING: ${{ needs.pending.result }}
+          REVIEW: ${{ needs.code-review.result }}
+          WRITE: ${{ needs.comments.result }}
+          BLOCKING: ${{ needs.comments.outputs.blocking }}
+          BASE: ${{ needs.code-review.outputs.base_branch }}
+        run: |
+          python3 scripts/review_result.py "$GITHUB_REPOSITORY" "$NUMBER" "$COMMIT" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$PENDING" "$REVIEW" "$WRITE" --blocking="$BLOCKING" --base="$BASE" >> "$GITHUB_OUTPUT"
 
   request-end:
     name: code-review request end
-    needs: [request, code-review, comments]
+    needs: [request, code-review, comments, verdict]
     # Also if a job failed or was stopped, so that the owner always gets an answer.
     if: always() && needs.request.outputs.comment != ''
     runs-on: ubuntu-24.04
@@ -195,7 +328,8 @@ jobs:
           COMMIT: ${{ needs.code-review.outputs.commit || needs.request.outputs.commit }}
           REVIEW: ${{ needs.code-review.result }}
           WRITE: ${{ needs.comments.result }}
-          PROBLEM: ${{ needs.code-review.outputs.problem || needs.comments.outputs.problem }}
+          VERDICT: ${{ needs.verdict.result }}
+          PROBLEM: ${{ needs.code-review.outputs.problem || needs.comments.outputs.problem || (needs.comments.result == 'success' && needs.verdict.outputs.problem) || '' }}
         run: |
           python3 scripts/review_request.py end "$GITHUB_REPOSITORY" "$COMMENT" "$COMMIT" \
-            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$REVIEW" "$WRITE" --problem="$PROBLEM"
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$REVIEW" "$WRITE" "$VERDICT" --problem="$PROBLEM"

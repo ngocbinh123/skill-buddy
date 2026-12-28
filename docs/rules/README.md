@@ -11,7 +11,7 @@ A rule says what must or must not happen, so that someone else can tell if it wa
 | ID and name | Use the ID to refer to the rule, for example `BRANCH-1`. An ID never changes its meaning. |
 | Rule | What must or must not happen |
 | Why | The problem it prevents |
-| Check | `Script` if there is one correct answer, `Review` if a person must judge. Not every script exists yet. Some do, for example `documents.py` of `sb` and the checks `tests` and `security`. |
+| Check | `Script` if there is one correct answer, `Review` if a person must judge. Not every script exists yet. Some do, for example `documents.py` of `sb` and the checks `tests`, `security` and `privacy-copyright`. |
 | Good, Bad | One example each. Examples explain the rule. They do not describe features that exist. |
 
 A rule is not a template. A template is a form to fill in.
@@ -33,12 +33,13 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [commits.rule.md](commits.rule.md) | Commit messages, content and author | commit |
 | [pull-requests.rule.md](pull-requests.rule.md) | Title, description, review, merge | open or review a pull request |
 | [coding.rule.md](coding.rule.md) | Scripts, names, errors, tests, simple design | write a script |
-| [skills.rule.md](skills.rule.md) | Harness, evals, benchmark, lessons, languages | design or build a skill |
+| [skills.rule.md](skills.rule.md) | Harness, evals, benchmark, lessons, languages, catalog | design or build a skill |
 | [evals.rule.md](evals.rule.md) | Eval cases, guard cases, results | write or run an eval |
 | [validation.rule.md](validation.rule.md) | Verdict, severity, findings | review a spec or a plan |
 | [installation.rule.md](installation.rule.md) | Plugins, health check, installers | package or install a plugin |
 | [releases.rule.md](releases.rule.md) | Betas, releases, tags, marketplaces | merge or release |
 | [writing.rule.md](writing.rule.md) | Language and style | write any text |
+| [privacy-copyright.rule.md](privacy-copyright.rule.md) | Sensitive information, licenses, copied parts | push or open a pull request |
 
 ## All rules
 
@@ -75,6 +76,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [PR-7](pull-requests.rule.md#pr-7-no-ai-signature) | No AI signature | Script |
 | [PR-8](pull-requests.rule.md#pr-8-one-commit) | One commit | Script |
 | [PR-9](pull-requests.rule.md#pr-9-check-every-acceptance-criterion) | Check every acceptance criterion | Review |
+| [PR-10](pull-requests.rule.md#pr-10-handle-every-comment-by-its-priority) | Handle every comment by its priority | Review |
 | [CODE-1](coding.rule.md#code-1-scripts-before-ai) | Scripts before AI | Review |
 | [CODE-2](coding.rule.md#code-2-run-anywhere) | Run anywhere | Script |
 | [CODE-3](coding.rule.md#code-3-python-39-standard-library-only) | Python 3.9+ standard library only | Script |
@@ -94,6 +96,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [SKILL-7](skills.rule.md#skill-7-a-skill-replies-in-the-language-the-user-writes-in) | A skill replies in the language the user writes in | Review |
 | [SKILL-8](skills.rule.md#skill-8-users-can-start-a-skill-in-english-or-vietnamese) | Users can start a skill in English or Vietnamese | Script |
 | [SKILL-9](skills.rule.md#skill-9-every-skill-has-the-modes-manual-and-auto) | Every skill has the modes `manual` and `auto` | Review |
+| [SKILL-10](skills.rule.md#skill-10-every-skill-has-what-the-catalog-needs) | Every skill has what the catalog needs | Script |
 | [EVAL-1](evals.rule.md#eval-1-one-case-one-file-both-tools) | One case, one file, both tools | Review |
 | [EVAL-2](evals.rule.md#eval-2-new-cases-and-guard-cases) | New cases and guard cases | Script |
 | [EVAL-3](evals.rule.md#eval-3-record-both-results) | Record both results | Script |
@@ -117,3 +120,7 @@ To add a rule, start from [rule.template.md](../templates/rule.template.md). To 
 | [WRITE-4](writing.rule.md#write-4-rules-and-templates-are-separate-files) | Rules and templates are separate files | Script |
 | [WRITE-5](writing.rule.md#write-5-every-document-has-one-home) | Every document has one home | Script |
 | [WRITE-6](writing.rule.md#write-6-general-and-original) | General and original | Review |
+| [PUBLIC-1](privacy-copyright.rule.md#public-1-check-before-the-push-and-in-the-pull-request) | Check before the push and in the pull request | Script |
+| [PUBLIC-2](privacy-copyright.rule.md#public-2-a-second-look-for-copied-parts) | A second look for copied parts | Review |
+| [PUBLIC-3](privacy-copyright.rule.md#public-3-allowed-licenses) | Allowed licenses | Script |
+| [PUBLIC-4](privacy-copyright.rule.md#public-4-a-false-alarm-needs-a-reason) | A false alarm needs a reason | Script |

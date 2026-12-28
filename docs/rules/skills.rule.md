@@ -115,3 +115,21 @@ Keep each layer in its own file in `harness/`. A small skill may keep all six in
 
 - **Good:** Without a mode, the skill shows its draft and waits for a yes. With `auto`, it finishes the work and shows the result.
 - **Bad:** The skill has no `auto`, or it runs in `auto` although the user named no mode.
+
+## SKILL-10: Every skill has what the catalog needs
+
+**Rule:** Nobody writes in the skill catalog. A script makes the row of a skill from four parts, and every skill has all of them:
+
+| Part | Where | In the catalog |
+| --- | --- | --- |
+| `description`, on one line | `SKILL.md` | The introduction: the text up to the first colon or full stop. It says what the skill does. An abbreviation such as "e.g." would cut it. |
+| `argument-hint`, on one line | `SKILL.md` | The example, after the name of the skill |
+| Spec | `docs/specs/<skill>/spec.md`. The skills `skill-*` share the one of `sb`. | The link |
+| `## Use cases` | The spec | The place that the link opens |
+
+**Why:** Users find every skill in one table, and nobody has to remember to update it. See [releases.rule.md](releases.rule.md#the-skill-catalog).
+
+**Check:** Script
+
+- **Good:** The description starts with "Turn an idea into a spec: ask until ...". The introduction is "Turn an idea into a spec".
+- **Bad:** The description starts with "Use this for ideas.", so the catalog does not say what the skill does.

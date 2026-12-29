@@ -71,15 +71,32 @@ class Repo:
     def __init__(self) -> None:
         self.notes: List[str] = []
         owner, name = self.read_name()
-        try:
-            found = graphql(REPO_QUERY, owner=owner, repo=name)["repository"]
-        except GitHubError as error:  # the login may not have the right to see boards
-            found = graphql(TYPES_QUERY, owner=owner, repo=name)["repository"]
-            self.notes.append(f"The boards cannot be read, so no status is set. The user can give the right with: gh auth refresh -s "
-                              f"project. ({error})")
+        found = self.read_all(owner, name)
         self.name = found["nameWithOwner"]
         self.types = [item["name"] for item in (found.get("issueTypes") or {}).get("nodes", [])]
         self.boards = [item for item in (found.get("projectsV2") or {}).get("nodes", []) if item and not item["closed"]]
+
+    def read_all(self, owner: str, name: str) -> Dict[str, Any]:
+        """The boards and types. A ticket needs neither, so it is also created if they can never be read."""
+        try:
+            return graphql(REPO_QUERY, owner=owner, repo=name)["repository"]
+        except GitHubError:
+            pass  # the types show if only the boards cannot be read
+        try:
+            types = graphql(TYPES_QUERY, owner=owner, repo=name)["repository"]
+        except GitHubError as error:
+            if "graphql is not available" not in str(error).lower():
+                raise GitHubError(f"{error}. This run created nothing. Run the same command again.")
+            self.notes.append("The boards and types of the repo cannot be read here, so board, status and type are not set. "
+                              "The user can set them on GitHub. For the next tickets, the skill can set them if it runs on the "
+                              f"user's own computer. ({str(error).split(';')[0]})")
+            return {"nameWithOwner": f"{owner}/{name}"}
+        try:  # GitHub answers, so a short failure is over now
+            return graphql(REPO_QUERY, owner=owner, repo=name)["repository"]
+        except GitHubError as error:
+            self.notes.append("The boards cannot be read, so no status is set. If the right to see them is absent, the user can give it "
+                              f"with: gh auth refresh -s project. ({error})")
+            return types
 
     @staticmethod
     def read_name() -> List[str]:

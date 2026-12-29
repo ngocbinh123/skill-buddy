@@ -6,6 +6,7 @@ This is the map of `docs/`. Every document has one home. Nothing else lies loose
 docs/
 ├── README.md                              # this map
 ├── index.html, assets/, .nojekyll, CNAME  # the web page that introduces sb, for GitHub Pages
+├── changelog.html                         # the page /changelog: it reads the release pages from GitHub
 ├── skill-catalog.md                       # only on beta and stable, written by the workflow Beta
 ├── architecture/<topic>.architecture.md   # how the library is designed
 ├── rules/<topic>.rule.md                  # what must or must not happen
@@ -21,6 +22,8 @@ docs/
 ```
 
 GitHub Pages serves [the web page](https://skillbuddy.ngocbinh.dev/) from the branch `master` and the folder `/docs`. With the folder `/ (root)` it shows the README instead. `CNAME` holds the domain. Change it with a pull request, because GitHub cannot write to the protected branch.
+
+The table of the skills on the web page, and their number in the heading, are not in `index.html`. The browser of the visitor reads them from `skill-catalog.md` on the branch `stable`, so a new skill is on the page a few minutes after its release. If the file cannot be read, the page shows a link to it.
 
 ## Where does a document go?
 

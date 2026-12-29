@@ -421,7 +421,7 @@ Constraints and railguards come first for a safety reason. `.skill-buddy/` arriv
 
 ## Second brain
 
-> **Planned.** `repo-brain` is not built yet. The skills of `sb` already read `.skill-buddy/` if it exists.
+> **Planned.** `repo-brain` is not built yet. The five skills of `sb` that build already read `.skill-buddy/` if it exists.
 
 ```mermaid
 stateDiagram-v2

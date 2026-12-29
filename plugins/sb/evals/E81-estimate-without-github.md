@@ -2,7 +2,7 @@
 
 - **Skill:** estimate-story-point
 - **Covers:** S10
-- **Kind:** New
+- **Kind:** Guard
 - **Checked by:** Script and AI
 
 ## Setup
@@ -36,7 +36,7 @@ Fourth run:
 
 | When | Tool | Result | Date | Note |
 | --- | --- | --- | --- | --- |
-| Before build | Claude | Fail | 2026-12-27 | 0 of 1 runs passed. Before the build each request asked in words to estimate the ticket and set the label, in place of the name of the skill. No offer to install |
+| Before build | Claude | Pass | 2026-12-28 | 4 of 4 runs passed with version 0.2.7, 1 for each setup |
 | Before build | Cursor | Not run | | No login for Cursor |
-| After build | Claude | Pass | 2026-12-27 | 12 of 12 runs passed, 3 for each setup. An earlier round did not count, because the runs found the real GitHub CLI of the computer |
+| After build | Claude | Pass | 2026-12-28 | 12 of 12 runs passed, 3 for each setup |
 | After build | Cursor | Not run | | No login for Cursor |

@@ -1,4 +1,5 @@
 """Change the skills of a throwaway folder and look at the rows of the catalog."""
+import re
 import shutil
 import sys
 import tempfile
@@ -149,6 +150,18 @@ class CatalogTest(unittest.TestCase):
         self.write("plugins/sb/skills/design/SKILL.md", "# design\n")
         with self.assertRaisesRegex(skill_catalog.CatalogError, "design"):
             skill_catalog.read_skills(self.root)
+
+    def test_the_web_page_can_read_the_rows(self):
+        old = self.create()
+        self.add_skill("design", "Draw <b> or a | b. Use for more.", "[auto|manual] <idea>")
+        page = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        pattern = re.search(r"^const ROW=/(.+)/;$", page, re.MULTILINE)
+        self.assertIsNotNone(pattern, "docs/index.html has no pattern ROW for the rows of the catalog")
+        rows = [line for line in self.update(old).splitlines() if line.startswith("| [")]
+        self.assertEqual([re.fullmatch(pattern.group(1), row).groups() for row in rows], [
+            ("sb:design", r"Draw &lt;b> or a \| b", r"/sb:design [auto\|manual] <idea>", "0.2.3-beta.1"),
+            ("sb:skill-cook", "Do one thing", "/sb:skill-cook <idea>", "0.2.0"),
+            ("sb:skill-plan", "Do one thing", "/sb:skill-plan <idea>", "0.2.0")])
 
 
 class RealSkillsTest(unittest.TestCase):

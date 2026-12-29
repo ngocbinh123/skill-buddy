@@ -123,7 +123,7 @@ FOUND = [
 NOT_FOUND = [
     "a@example.com, b@shop.example, 1+owner@users.noreply.github.com", "Order 1234567890", "at 1735300000", "2026-12-27T10:00:00Z",
     "192.0.2.10 and 127.0.0.1", "version 1.2.3", "sha256:0123456789012345678901234567890", "4cbc7dc1234567890", "Nguyễn Văn A and Project A", "Le Van A", "Phan ấy, Phan ạ", "2 đường ở phường ấy", "2001:db8::1 and ::1 at 10:20:30", "00:1b:44:11:3a:b7", "a::b::c", "a::b", "std::vector", "2001:db8:1::", "Do This First", "Ho Chi Minh City", "NGUYỄN VĂN A", "CC-BY-SA-4.0",
-    "The district of a city", "UTF-8, SHA-256, ISO-8601, CODE-1, PRIV-1, AB-1", "/home/user/repo and /Users/alex/project",
+    "The district of a city", "UTF-8, SHA-256, ISO-8601, CODE-1, PRIV-1, AB-1", "Set the label SP-3 or SP-13", "/home/user/repo and /Users/alex/project",
     "The tokens are taken from the output", "This project uses the MIT license", "a class derived from the base",
     "Claude Code (https://code.claude.com/docs)", "npm install --global @anthropic-ai/claude-code@2.1.358",
     "self.local = threading.local", ".claude/settings.local.json", "git@github.com:example/repo.git", "from 1900 2024 on", "logo@2x.png 2x",

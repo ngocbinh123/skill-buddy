@@ -68,6 +68,21 @@ flowchart TD
 - Published versions do not hold the folder `.github`.
 - The first commit of a published branch follows the last release, so nothing is ever pushed with force.
 
+### The release page
+
+Each beta and each release has a page under [Releases](https://github.com/ngocbinh123/skill-buddy/releases) on GitHub. `scripts/publish.py` writes it. A beta is compared with the version before it, a release with the last release.
+
+| Part | Holds |
+| --- | --- |
+| The list of changes | The title of each commit that changed the plugin |
+| New skills | Each skill that the compared version does not have |
+| Removed skills | Each skill that only the compared version has |
+
+- A part without a skill is left out.
+- A release also names the skills that came with its betas. A skill that is added and removed between two releases is named only in the betas.
+- A skill with a new name is one new and one removed skill.
+- [The changelog](https://skillbuddy.ngocbinh.dev/changelog) on the web page shows the release pages of `sb`. It reads them from GitHub when a visitor opens it, so nobody updates it by hand.
+
 ### The skill catalog
 
 `docs/skill-catalog.md` has one row for each skill, the newest first. It is only on `beta` and `stable`. [scripts/skill_catalog.py](../../scripts/skill_catalog.py) makes the rows. What a skill needs for its row: see [SKILL-10](skills.rule.md#skill-10-every-skill-has-what-the-catalog-needs).

@@ -191,6 +191,58 @@ class CreateTicketsTest(unittest.TestCase):
         self.assertEqual((code, answer["tickets"][0]["type"], answer["tickets"][0]["status"]), (0, None, None))
         self.assertIn("board", " ".join(answer["notes"]))
 
+    def test_tickets_are_created_if_graphql_is_blocked(self):
+        self.github.graphql = mock.Mock(side_effect=create_tickets.GitHubError("GraphQL is not available; use REST. (HTTP 403)"))
+        files = self.write(FEATURE, FEATURE.replace("type:", "parent: 1.md\ntype:").replace("subfolders\n", "archives\n", 1))
+        for _ in range(2):  # the second run creates nothing twice
+            code, answer = self.run_script("create", "--board", "first", *files)
+            self.assertEqual(code, 0, answer)
+            self.assertEqual(len(self.made()), 2)
+            self.assertEqual(self.github.links, [(13, 14)])
+            notes = " ".join(answer["notes"])
+            self.assertIn("board, status and type are not set. The user can set them on GitHub. For the next tickets, the skill can set "
+                          "them if it runs on the user's own computer. (GraphQL is not available)", notes)
+            self.assertNotIn("gh auth refresh", notes)
+        ticket = answer["tickets"][0]
+        self.assertEqual((answer["repo"], ticket["labels"], ticket["assignees"], ticket["type"], ticket["board"], ticket["status"]),
+                         ("example/notes", ["enhancement", "priority:medium"], ["me"], None, None, None))
+
+    def test_nothing_is_created_if_graphql_fails_for_a_short_time(self):
+        for error in ("HTTP 502", "GitHub does not answer: timeout", "API rate limit exceeded (HTTP 403)",
+                      "Please wait a few minutes before you try again. (HTTP 403)"):
+            self.github.graphql = mock.Mock(side_effect=create_tickets.GitHubError(error))
+            code, answer = self.run_script("create", *self.write(FEATURE))
+            self.assertEqual((code, self.made()), (2, []), error)
+            self.assertIn(error, answer)
+            self.assertIn("This run created nothing. Run the same command again.", answer)
+
+    def test_board_is_set_if_the_second_try_can_read_it(self):
+        self.fail_boards("error connecting to api.github.com", times=1)
+        code, answer = self.run_script("create", *self.write(FEATURE))
+        self.assertEqual((code, answer["tickets"][0]["board"], answer["tickets"][0]["status"]), (0, "board 1", "Todo"))
+
+    def test_ticket_is_created_if_the_boards_can_never_be_read(self):
+        for error in ("Your token has not been granted the required scopes: ['read:project'].", "Field 'projectsV2' doesn't exist"):
+            self.github = FakeGitHub()
+            self.fail_boards(error, times=2)
+            code, answer = self.run_script("create", *self.write(FEATURE))
+            self.assertEqual((code, answer["tickets"][0]["type"], answer["tickets"][0]["status"]), (0, "Feature", None))
+            self.assertIn("gh auth refresh -s project", " ".join(answer["notes"]))
+            self.assertIn(error, " ".join(answer["notes"]))
+
+    def fail_boards(self, error, times):
+        """Only the boards fail. The types can be read."""
+        answer_all, failures = self.github.graphql, [error] * times
+
+        def graphql(query, **values):
+            if query == create_tickets.REPO_QUERY and failures:
+                raise create_tickets.GitHubError(failures.pop())
+            if query != create_tickets.TYPES_QUERY:
+                return answer_all(query, **values)
+            found = answer_all("projectsV2", **values)["repository"]
+            return {"repository": {name: value for name, value in found.items() if name != "projectsV2"}}
+        self.github.graphql = graphql
+
     def test_several_boards(self):
         self.github = FakeGitHub(boards=2)
         files = self.write(FEATURE)

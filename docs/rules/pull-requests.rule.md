@@ -70,9 +70,9 @@
 
 ## PR-6: Review
 
-**Rule:** Answer every comment, as [PR-10](#pr-10-handle-every-comment-by-its-priority) says. Only the project owner approves and merges.
+**Rule:** Answer every comment, as [PR-10](#pr-10-handle-every-comment-by-its-priority) says. The code review blocks the merge while an Important finding is open, and approves on GitHub if there is none. Each review also checks in the code if the Important findings of earlier reviews are fixed. Only the project owner merges. The approval of the reviewer does not replace the look of the project owner at the change.
 
-**Why:** An open comment is an open problem.
+**Why:** An open comment is an open problem, and an important one must not depend on someone seeing it.
 
 **Check:** Review
 
@@ -118,17 +118,18 @@
 
 | Priority | What to do | The answer |
 | --- | --- | --- |
-| Blocker, Important, or the same in other words, such as Critical or High | Fix it before the merge | What was fixed |
+| Blocker, Important, or the same in other words, such as Critical or High | Fix it before the merge. One of the code review blocks the merge until a review of a newer commit saw that it is fixed, or the project owner decided it and a new review ran. | What was fixed |
 | Medium, Nit, or the same in other words, such as Low | Judge the effect, and how likely it is to happen. If it is likely and the fix is small, fix it now. Otherwise decide: ignore it, or propose a ticket. | What was fixed, or the decision with the reason |
 | Pre-existing: it was there before the change | Do not fix it here. Propose a ticket. | "A ticket is proposed", with one line about the problem |
 
 - If a comment has no priority, the developer gives it one first.
 - Check that a finding is true before you fix it. If it is wrong, say why. This is also an answer.
-- The reviewer only comments. The developer fixes and answers.
+- The reviewer comments, blocks and approves. It never changes the code. The developer fixes and answers.
 - Only write that a ticket is proposed. The project owner decides about the ticket.
 - A comment that cannot be resolved, because it is not on a line, only needs the answer. A notice of a tool that asks for nothing needs none.
-- Only the project owner decides that a finding of the code review is not reported again, also an Important one. The answer starts with `Won't fix: <reason>`. For a finding that is not on a line, it is a normal comment with its number: `Won't fix F1: <reason>`.
-- An agent often writes with the account of the project owner. It uses the phrase "Won't fix" only if the project owner decided it. For its own decision about a small finding it uses other words, such as "Not fixed".
+- Only the project owner decides that a finding of the code review stays as it is, also an Important one. The answer starts with `Won't fix: <reason>`, or with `Ticket: #<number>` if the problem gets its own ticket. For a finding that is not on a line, it is a normal comment with its number: `Won't fix F1: <reason>` or `Ticket F1: #<number>`. The next review does not report it again, and it no longer blocks.
+- Only the form of this answer is checked. Nobody judges the reason, and nobody looks up the ticket.
+- An agent often writes with the account of the project owner. It never writes one of these two answers by itself, only if the project owner decided it. For its own decision about a small finding it uses other words, such as "Not fixed" or "A ticket is proposed".
 - The project owner starts a new code review of the newest commit with the comment `/review`, and nothing else in it.
 
 **Why:** An important problem never reaches the default branch, and no comment is forgotten.

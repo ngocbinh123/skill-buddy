@@ -1,10 +1,12 @@
-"""Write the findings of a code review as comments on a pull request, or "Approve" if there is none.
+"""Write the findings of a code review as comments on a pull request, and count the ones that block the merge.
 
 Usage: review_comments.py <answer file> <owner/repo> <number> <commit>
 
 The answer file is the output of: claude -p "/code-review <number>" --output-format json
+If the pull request has findings of earlier reviews, check.json next to it is a list of two answers to the question of review_check.py.
 
-The workflow code-review.yml runs it. "Approve" is only a comment: the project owner approves on GitHub.
+The workflow code-review.yml runs it. It prints the number of open Important findings, in the form of GITHUB_OUTPUT.
+review_result.py then blocks or approves.
 Exit code: 0 if every finding is on the pull request, 1 if not.
 """
 import argparse
@@ -22,19 +24,25 @@ SIGNATURE = f"\n\n— {NAME}, the reviewer <!-- code-review -->"
 LABELS = {"important": "🔴 **Important**", "nit": "🟡 **Nit** (optional)", "pre_existing": "🟣 **Pre-existing**"}
 OTHER_CHANGE = "Could not read GitHub pull request"
 MENTION = re.compile(r"(```.*?```|`[^`\n]*`)|@(?=\w)", re.DOTALL)
-WORD = re.compile(r"[a-z_]{4,}")
-# Measured with 175 pairs of findings of the trial: 38 of 39 equal ones share more words, all different ones share fewer.
-SAME_FROM = 0.42
-NEAR = 25  # lines
 SEPARATOR = "\n\n---\n\n"
-# The project owner writes it at the start of a line, with a reason. A phone writes another apostrophe.
-# The number is for a finding in a normal comment, because that has no conversation.
-WONT_FIX = re.compile(r"^[ \t]*won['\u2019]t fix(?: F(\d+))?[ \t]*:[^\S\n]*\S", re.IGNORECASE | re.MULTILINE)
-NUMBERED = re.compile(r"\*\*F(\d+)\*\* `(.+?)`, line (.+?): ")
+LIKELIHOODS = ("always", "sometimes", "rarely")
+DECIDED = "Decided by the project owner"
+# The end of a summary, which later reviews read: the ids of the older findings that are still open in this commit, and of the fixed ones.
+STILL_OPEN = "\n\n<!-- still open in {commit}: {ids} -->"
+FIXED = "\n\n<!-- fixed: {ids} -->"
+MARK = re.compile(r"(?:\n\n<!-- still open in ([0-9a-f]{7}): ((?:[CF]\d+ ?)+) -->)?(?:\n\n<!-- fixed: ((?:[CF]\d+ ?)+) -->)?$")
+NEXT_NUMBER = re.compile(re.escape(SEPARATOR) + r"(?=\*\*F\d+\*\* `)")
+NOT_SAID = "The review did not say."
+# The project owner writes one of the two at the start of a line. A phone writes another apostrophe.
+# Only the form counts: nobody judges the reason, and nobody looks up the ticket.
+# The number behind F is for a finding in a normal comment, because that has no conversation.
+DECISION = re.compile(r"^[ \t]*(?:won['\u2019]t fix(?: F(\d+))?[ \t]*:[^\S\n]*\S|ticket(?: F(\d+))?[ \t]*:[^\S\n]*#\d+\b)",
+                      re.IGNORECASE | re.MULTILINE)
+NUMBERED = re.compile(r"\*\*F(\d+)\*\* `(.+?)`, line (.+?)(?: in ([0-9a-f]{7}))?: ")
 THREADS = """query($owner: String!, $name: String!, $number: Int!, $after: String) {
   repository(owner: $owner, name: $name) { pullRequest(number: $number) { reviewThreads(first: 100, after: $after) {
     pageInfo { hasNextPage endCursor }
-    nodes { isResolved path line originalLine comments(first: 100) { nodes { body author { __typename login } } } } } } } }"""
+    nodes { isResolved path line originalLine comments(first: 100) { nodes { fullDatabaseId url body originalCommit { oid } author { __typename login } } } } } } } }"""
 NEXT_STEP = "Read the log of the job code-review, then re-run all jobs, not only the failed one."
 LIST = re.compile(r"```json\s*\n(.*?)\n\s*```", re.DOTALL)
 Finding = Dict[str, Any]
@@ -89,26 +97,39 @@ def quiet(text: str) -> str:
 
 
 def describe(finding: Finding) -> str:
-    return quiet(f"{LABELS[finding['severity']]}: {finding.get('summary')}\n\n**Example:** {finding.get('failure_scenario')}") + SIGNATURE
+    """Priority, title, description with an example, expectation and actual result, how likely it is."""
+    title = " ".join(str(finding.get("title") or "Finding without a title").split())
+    likelihood = str(finding.get("likelihood")).strip().lower()
+    return quiet("\n\n".join((
+        f"{LABELS[finding['severity']]}: {title}",
+        str(finding.get("summary") or NOT_SAID),
+        f"**Example:** {finding.get('failure_scenario') or NOT_SAID}",
+        f"**Expected:** {finding.get('expected') or NOT_SAID}",
+        f"**Actual:** {finding.get('actual') or NOT_SAID}",
+        f"**How likely:** {likelihood if likelihood in LIKELIHOODS else NOT_SAID}"))) + SIGNATURE
+
+
+def read_title(text: str) -> str:
+    """Return the first paragraph without the priority. In older comments this is the whole problem."""
+    first = text.split("\n\n")[0]
+    return next((first[len(label) + 2:] for label in LABELS.values() if first.startswith(label)), first)
 
 
 def list_known(title: str, findings: List[Finding]) -> str:
-    """Name each finding that is not written again, so that a wrong match never hides one."""
+    """Name each finding that is not written again, so that nothing is left out in silence."""
     if not findings:
         return ""
-    lines = [f"- {LABELS[item['severity']]} `{item.get('file')}`, line {item.get('line')}: {' '.join(str(item.get('summary')).split())}"
+    lines = [f"- {LABELS[item['severity']]} `{item.get('file')}`, line {item.get('line')}, {item['place']}: {' '.join(str(item.get('summary')).split())}"
              for item in findings]
     return quiet(f"\n\n{title}: {len(findings)}\n\n" + "\n".join(lines))
 
 
-def is_same(finding: Finding, text: str) -> bool:
-    """The review words the same problem differently each time. So compare the words."""
-    new, old = (set(WORD.findall(part.lower())) for part in (str(finding.get("summary")), text))
-    return len(new & old) >= SAME_FROM * max(1, min(len(new), len(old)))
+def read_severity(text: str) -> str:
+    return next((severity for severity, label in LABELS.items() if text.startswith(label)), "important")
 
 
-def read_threads(repo: str, number: int) -> List[Dict[str, Any]]:
-    """Return the conversations of earlier reviews, with the summary of the finding."""
+def read_threads(repo: str, number: int) -> List[Finding]:
+    """Return the findings of earlier reviews that have a conversation."""
     owner, name = repo.split("/")
     variables: Dict[str, Any] = {"owner": owner, "name": name, "number": number}
     threads: List[Dict[str, Any]] = []
@@ -118,70 +139,101 @@ def read_threads(repo: str, number: int) -> List[Dict[str, Any]]:
         page = answer["data"]["repository"]["pullRequest"]["reviewThreads"]
         threads += page["nodes"]
         more, variables["after"] = page["pageInfo"]["hasNextPage"], page["pageInfo"]["endCursor"]
-    first = [(thread, thread["comments"]["nodes"][0]) for thread in threads]
+    first = [(thread, with_plain_line_breaks(thread["comments"]["nodes"][0])) for thread in threads]
 
     def is_from_owner(comment: Dict[str, Any]) -> bool:
         return (comment["author"] or {}).get("login") == owner
 
     # A person can copy the signature, but cannot write as a bot. The author is empty if the account is gone.
-    return [{"path": thread["path"], "line": thread["line"], "place": thread["line"] or thread["originalLine"], "open": not thread["isResolved"],
-             "text": comment["body"].split("**Example:**")[0],
-             "important": comment["body"].startswith(LABELS["important"]),
-             "decided": any(is_from_owner(reply) and WONT_FIX.search(reply["body"]) for reply in thread["comments"]["nodes"])}
+    return [{"id": f"C{comment['fullDatabaseId']}", "file": thread["path"], "line": thread["line"] or thread["originalLine"],
+             "place": f"[conversation]({comment['url']})", "details": comment["body"][:-len(SIGNATURE)],
+             "summary": read_title(comment["body"]), "severity": read_severity(comment["body"]),
+             "commit": (comment["originalCommit"] or {}).get("oid", "")[:7],
+             "decided": any(is_from_owner(reply) and DECISION.search(reply["body"]) for reply in thread["comments"]["nodes"])}
             for thread, comment in first
             if (comment["author"] or {}).get("__typename") == "Bot" and comment["body"].endswith(SIGNATURE)]
 
 
-def read_numbered(repo: str, number: int) -> Tuple[List[Dict[str, Any]], int]:
-    """Return the findings of earlier reviews in normal comments, in the form of a conversation that nobody can close,
-    and the next free number."""
+def with_plain_line_breaks(comment: Dict[str, Any]) -> Dict[str, Any]:
+    """Who edits a comment on the web page of GitHub changes its line breaks."""
+    return dict(comment, body=comment["body"].replace("\r\n", "\n"))
+
+
+def read_old(repo: str, number: int, commit: str) -> Tuple[List[Finding], int]:
+    """Return the findings of earlier reviews without the ones that were fixed, and the next free number for one without a conversation."""
+    comments = [with_plain_line_breaks(comment) for comment in ask_github(f"repos/{repo}/issues/{number}/comments?per_page=100")]
+    numbered, following = read_numbered(repo, comments)
+    marks = [MARK.search(comment["body"][:-len(SIGNATURE)]) for comment in comments
+             if (comment["user"] or {}).get("type") == "Bot" and comment["body"].endswith(SIGNATURE)]
+    seen = {place for mark in marks if mark and mark.group(1) == commit[:7] for place in mark.group(2).split()}
+    # Else the check of a long pull request gets longer each time. If the problem comes back, it is a new finding.
+    fixed = {place for mark in marks if mark for place in (mark.group(3) or "").split()}
+    # What was open in this commit once stays open in it, as if it was written here.
+    old = [dict(finding, commit=commit[:7]) if finding["id"] in seen else finding
+           for finding in read_threads(repo, number) + numbered]
+    # The comment with a number can be gone, but the number stays in the marks. It must not get another finding.
+    marked = [int(place[1:]) for mark in marks if mark for places in mark.group(2, 3) for place in (places or "").split() if place[0] == "F"]
+    following = max([following] + [number + 1 for number in marked])
+    # A push can go back to the commit in which it was open.
+    return [finding for finding in old if finding["id"] not in fixed or finding["commit"] == commit[:7]], following
+
+
+def read_numbered(repo: str, comments: List[Dict[str, Any]]) -> Tuple[List[Finding], int]:
+    """Return the findings of earlier reviews in normal comments, and the next free number."""
     owner = repo.split("/")[0]
-    comments = ask_github(f"repos/{repo}/issues/{number}/comments?per_page=100")
-    decided = {int(found) for comment in comments if (comment["user"] or {}).get("login") == owner for found in WONT_FIX.findall(comment["body"]) if found}
-    parts = [part for comment in comments if (comment["user"] or {}).get("type") == "Bot" and comment["body"].endswith(SIGNATURE)
-             for part in comment["body"].split(SEPARATOR)]
-    matches = [match for match in map(NUMBERED.match, parts) if match]
+    decided = {int(found) for comment in comments if (comment["user"] or {}).get("login") == owner
+               for groups in DECISION.findall(comment["body"]) for found in groups if found}
+    parts = [(part, comment["html_url"]) for comment in comments
+             if (comment["user"] or {}).get("type") == "Bot" and comment["body"].endswith(SIGNATURE) for part in NEXT_NUMBER.split(comment["body"])]
+    matches = [(match, url) for match, url in ((NUMBERED.match(part), url) for part, url in parts) if match]
     # A number that the owner has decided already must not get another finding, also if the comment with it is gone.
-    following = 1 + max(decided | {int(match.group(1)) for match in matches}, default=0)
-    return [{"path": match.group(2), "line": None, "place": int(match.group(3)) if match.group(3).isdigit() else None, "open": True,
-             "text": match.string[match.end():].split("**Example:**")[0], "important": LABELS["important"] in match.string,
-             "decided": int(match.group(1)) in decided} for match in matches], following
+    following = 1 + max(decided | {int(match.group(1)) for match, _ in matches}, default=0)
+    return [{"id": f"F{match.group(1)}", "file": match.group(2), "line": match.group(3), "place": f"[F{match.group(1)}]({url})",
+             "details": match.string[match.end():].replace(SIGNATURE, ""), "summary": read_title(match.string[match.end():]), "severity": read_severity(match.string[match.end():]),
+             "commit": match.group(4) or "", "decided": int(match.group(1)) in decided} for match, url in matches], following
 
 
-def find_same(finding: Finding, threads: List[Dict[str, Any]], where: str = "line") -> List[Dict[str, Any]]:
-    """GitHub moves the line of a conversation with each push. It is empty if the line has changed since."""
-    def is_near(line: Optional[int]) -> bool:
-        return line is None or not isinstance(finding.get("line"), int) or abs(line - finding["line"]) <= NEAR
-
-    return [thread for thread in threads if thread["path"] == str(finding.get("file")) and is_near(thread[where]) and is_same(finding, thread["text"])]
+def is_open(finding: Finding) -> bool:
+    """An earlier Important finding without an answer of the project owner blocks until it is fixed."""
+    return finding["severity"] == "important" and not finding["decided"]
 
 
-def is_handled(finding: Finding, threads: List[Dict[str, Any]]) -> bool:
-    """A closed conversation is a decision. But only an open and important one is enough for an important problem."""
-    same = find_same(finding, threads)
-    if finding["severity"] == "important":
-        return any(thread["open"] and thread["important"] for thread in same)
-    return bool(same)
+def needs_check(old: List[Finding], new: List[Finding]) -> bool:
+    return any(map(is_open, old)) or bool(old and new)
 
 
-def is_decided(finding: Finding, threads: List[Dict[str, Any]]) -> bool:
-    """A small finding is decided if someone closed its conversation. An important one is decided only when it is gone."""
-    same = find_same(finding, threads)
-    return finding["severity"] != "important" and bool(same) and not any(thread["open"] for thread in same)
+def read_check(path: Path, old: List[Finding], new: List[Finding], commit: str) -> Dict[str, Any]:
+    """Return which open Important findings are still there, which are fixed, and which new finding is an old one.
+    The model was asked twice, because it can be wrong. Only what both answers say counts."""
+    try:
+        first, second = json.loads(path.read_text(encoding="utf-8")) if path.exists() else ()
+        if first["is_error"] or second["is_error"]:
+            raise ValueError
+        reasons, others = ({item["id"]: str(item["reason"]) for item in answer["structured_output"]["old"] if item["fixed"] is True} for answer in (first, second))
+        same, again = ({item["number"]: item["same_as"] for item in answer["structured_output"]["new"]} for answer in (first, second))
+    except (ValueError, KeyError, TypeError):
+        raise ReviewError(f"The check of the earlier findings gave no clear answer. {NEXT_STEP}")
+    by_id = {finding["id"]: finding for finding in old}
+
+    def find_match(number: int) -> Optional[Finding]:
+        """For a small finding one answer is enough, because a match only saves a comment. An Important one would not be checked again
+        if the match is wrong, so there both must agree."""
+        places = [answer.get(number) for answer in (same, again)]
+        if new[number]["severity"] == "important" and places[0] != places[1]:
+            return None
+        return next((by_id[place] for place in places if place in by_id), None)
+
+    # In the same commit nothing can be fixed, whatever the check says.
+    fixed = [dict(finding, summary=finding["summary"].rstrip(".") + ". " + reasons[finding["id"]]) for finding in old
+             if is_open(finding) and finding["id"] in reasons and finding["id"] in others and finding["commit"] != commit[:7]]
+    fixed_ids = {finding["id"] for finding in fixed}
+    return {"still_there": [finding for finding in old if is_open(finding) and finding["id"] not in fixed_ids], "fixed": fixed,
+            "same": {number: match for number, match in ((number, find_match(number)) for number in range(len(new))) if match}}
 
 
-def is_wont_fix(finding: Finding, threads: List[Dict[str, Any]]) -> bool:
-    """The project owner decided it, so it also counts for an important finding.
-    But only near the last place that is known, because here a wrong match ends in an approve."""
-    return any(thread["decided"] for thread in find_same(finding, threads, "place"))
-
-
-def write_findings(repo: str, number: int, commit: str, findings: List[Finding], threads: List[Dict[str, Any]],
-                   numbered: List[Dict[str, Any]], following: int) -> List[Finding]:
-    """Return the findings that are on the pull request already."""
-    elsewhere, problems = [], []
-    new = [finding for finding in findings if not is_handled(finding, threads)]
-    for finding in new:
+def write_findings(repo: str, number: int, commit: str, findings: List[Finding], following: int) -> None:
+    elsewhere = []
+    for finding in findings:
         try:
             if not finding.get("file") or not isinstance(finding.get("line"), int):
                 raise NotInChangeError
@@ -190,50 +242,60 @@ def write_findings(repo: str, number: int, commit: str, findings: List[Finding],
         except NotInChangeError:
             elsewhere.append(finding)
         except ReviewError as error:
-            problems.append(str(error))
-    known = [finding for finding in findings if finding not in new]
-    try:
-        known += write_elsewhere(repo, number, elsewhere, numbered, following) if elsewhere else []
-    except ReviewError as error:
-        problems.append(str(error))
-    if problems:
-        raise ReviewError(f"Not every finding is written. Problems: {len(problems)}. {NEXT_STEP} The first one: {problems[0]}")
-    return known
-
-
-def write_elsewhere(repo: str, number: int, findings: List[Finding], numbered: List[Dict[str, Any]], following: int) -> List[Finding]:
-    """Findings without a line in the change go into one normal comment. Return those that are in one already."""
-    new = [finding for finding in findings if not is_handled(finding, numbered)]
-    if new:
-        hint = ("These findings are not on a line of the change, so they have no conversation. "
-                f"To decide one, the project owner writes a normal comment with its number: `Won't fix F{following}: <reason>`")
-        parts = [f"**F{place}** `{finding.get('file')}`, line {finding.get('line')}: {describe(finding)}" for place, finding in enumerate(new, following)]
-        ask_github(f"repos/{repo}/issues/{number}/comments", {"body": SEPARATOR.join([hint] + parts)})
-    return [finding for finding in findings if finding not in new]
-
-
-def write_result(repo: str, number: int, commit: str, findings: List[Finding]) -> None:
-    """Say what is not written again, and if there is nothing new, so that everyone sees that the review ran."""
-    threads = read_threads(repo, number)
-    numbered, following = read_numbered(repo, number)
-    wont_fix = [finding for finding in findings if is_wont_fix(finding, threads + numbered)]
-    left = [finding for finding in findings if finding not in wont_fix]
-    # A decision that is too far away says nothing about the finding, so it must not make it known either.
-    threads, numbered = ([thread for thread in some if not thread["decided"]] for some in (threads, numbered))
-    decided = all(is_decided(finding, threads) for finding in left)
-    known = left if decided else write_findings(repo, number, commit, left, threads, numbered, following)
-    still_open = sum(thread["open"] for thread in threads)
-    important = sum(finding["severity"] == "important" for finding in known)
-    if decided and not still_open:
-        text = f"✅ **Approve**: the code review found no open problem in {commit[:7]}."
-    elif len(known) == len(left):
-        text = f"No new finding in {commit[:7]}. Open conversations: {still_open}. Important findings that are still there: {important}."
-    elif known or wont_fix:
-        text = f"New findings in {commit[:7]}: {len(left) - len(known)}."
-    else:
+            # Then it goes into the normal comment, where it has a number and can be answered.
+            print(error, file=sys.stderr)
+            elsewhere.append(finding)
+    if not elsewhere:
         return
-    lists = list_known("Taken as known already", known) + list_known("Decided by the project owner, will not be fixed", wont_fix)
-    ask_github(f"repos/{repo}/issues/{number}/comments", {"body": text + lists + SIGNATURE})
+    hint = ("These findings have no conversation, because they are not on a line of the change or GitHub did not take the comment. "
+            f"To decide one, the project owner writes a normal comment with its number: `Won't fix F{following}: <reason>` or `Ticket F{following}: #<number>`")
+    parts = [f"**F{place}** `{finding.get('file')}`, line {finding.get('line')} in {commit[:7]}: {describe(finding)}"
+             for place, finding in enumerate(elsewhere, following)]
+    ask_github(f"repos/{repo}/issues/{number}/comments", {"body": SEPARATOR.join([hint] + parts)})
+
+
+def write_result(repo: str, number: int, commit: str, findings: List[Finding], check: Path) -> int:
+    """Write the new findings, and name the older ones. Return how many Important ones block the merge."""
+    old, following = read_old(repo, number, commit)
+    try:
+        checked = read_check(check, old, findings, commit) if needs_check(old, findings) else {"still_there": [], "fixed": [], "same": {}}
+    except ReviewError:
+        # The next review may miss one of them. So each is written, although it can be there already.
+        write_findings(repo, number, commit, findings, following)
+        raise
+    new, open_ids = [], {finding["id"] for finding in checked["still_there"]}
+    again: Dict[str, List[str]] = {}
+    for place, finding in enumerate(findings):
+        same = checked["same"].get(place)
+        important = finding["severity"] == "important"
+        # An older small finding, or the answer to one, never covers an important problem. And what is fixed covers nothing.
+        if same is None or (important and same["severity"] != "important") or (not important and is_open(same) and same["id"] not in open_ids):
+            new.append(finding)
+            continue
+        again.setdefault(same["id"], []).append(str(finding.get("title") or finding.get("summary")))
+        if important and not same["decided"]:
+            open_ids.add(same["id"])  # the review found it again, so it is not fixed
+    write_findings(repo, number, commit, new, following)
+    # With the new words, so that everyone sees a wrong match.
+    old = [dict(finding, summary=f"{finding['summary']} (now: {'; '.join(again[finding['id']])})") if finding["id"] in again else finding for finding in old]
+    still_there = [finding for finding in old if finding["id"] in open_ids]
+    named = [finding for finding in old if finding["id"] in again and finding["id"] not in open_ids]
+    blocking = sum(finding["severity"] == "important" for finding in new) + len(still_there)
+    text = f"New findings in {commit[:7]}: {len(new)}. Open Important findings: {blocking}."
+    if blocking:
+        text += (" They block the merge into the default branch. Fix them, or the project owner answers each one in its conversation with "
+                 "`Won't fix: <reason>` or `Ticket: #<number>`, and then writes `/review`. "
+                 "A finding without a conversation has a number: `Won't fix F<its number>: <reason>` or `Ticket F<its number>: #<number>`, as a normal comment.")
+    fixed = [finding for finding in checked["fixed"] if finding["id"] not in open_ids]
+    lists = (list_known("Found earlier and not fixed", still_there)
+             + list_known("Found again, does not block", [finding for finding in named if not finding["decided"]])
+             + list_known(DECIDED, [finding for finding in named if finding["decided"]])
+             + list_known("Fixed since an earlier review, says the check. Look at them before the merge", fixed))
+    mark = STILL_OPEN.format(commit=commit[:7], ids=" ".join(finding["id"] for finding in still_there)) if still_there else ""
+    mark += FIXED.format(ids=" ".join(finding["id"] for finding in fixed)) if fixed else ""
+    if blocking or lists:
+        ask_github(f"repos/{repo}/issues/{number}/comments", {"body": text + lists + mark + SIGNATURE})
+    return blocking
 
 
 def main() -> int:
@@ -245,11 +307,11 @@ def main() -> int:
     arguments = parser.parse_args()
     try:
         findings = read_findings(arguments.answer.read_text(encoding="utf-8"))
-        write_result(arguments.repo, arguments.number, arguments.commit, findings)
+        blocking = write_result(arguments.repo, arguments.number, arguments.commit, findings, arguments.answer.with_name("check.json"))
     except ReviewError as error:
         print(error, file=sys.stderr)
         return 1
-    print(f"Findings: {len(findings)}.")
+    print(f"blocking={blocking}")
     return 0
 
 
